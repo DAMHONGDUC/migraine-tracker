@@ -36,14 +36,12 @@ class _NotificationTile extends ConsumerWidget {
     final bool isAlert = notification.type == NotificationType.pressureAlert;
     final DateTime at = notification.occurredAt.toLocal();
 
-    return SdCardV2(
+    return SDCard(
       onTap: () => _open(context),
       child: ListTile(
-        leading: SdIconBadgeV2(
-          icon: isAlert ? AppIconConstant.trendDown : AppIconConstant.reminder,
-          color: isAlert
-              ? context.colorScheme.secondary
-              : context.colorScheme.primary,
+        leading: SDRoundIcon(
+          isAlert ? AppIconConstant.trendDown : AppIconConstant.reminder,
+          color: isAlert ? context.palette.secondary : context.palette.primary,
         ),
         // One line, always: a long medication name would otherwise wrap and make one row twice the height of the one under it.
         title: Text(
@@ -57,14 +55,14 @@ class _NotificationTile extends ConsumerWidget {
           style: AppTextStyle.bodyMedium.secondary,
         ),
         // A dot, not a count: per row there is only ever one of it, so a number would say nothing the dot does not.
-        trailing: SdBadgeV2(
-          color: context.colorScheme.error,
-          showing: !notification.isRead,
-          child: SdIconV2(
-            icon: AppIconConstant.disclosure,
-            size: AppIconSize.small,
-            color: context.colorScheme.onSurfaceVariant,
-          ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: SDSpacingConstant.w8,
+          children: <Widget>[
+            if (!notification.isRead)
+              AppColourDot(color: context.palette.danger),
+            SDIcon(AppIconConstant.disclosure, color: context.palette.muted),
+          ],
         ),
       ),
     );

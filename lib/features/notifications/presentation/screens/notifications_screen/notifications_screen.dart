@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/navigation_utils.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_colour_dot.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../medications/providers.dart';
 import '../../../domain/entities/app_notification.dart';
@@ -21,73 +24,75 @@ part 'notifications_screen_tile.dart';
 class NotificationsScreen extends HookConsumerWidget {
   const NotificationsScreen({super.key});
 
+  /// An empty tab states no zero.
+  static String _counted(String label, int count) =>
+      count == 0 ? label : '$label $count';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
-    final ValueNotifier<int> selected = useState<int>(0);
+    final ValueNotifier<NotificationType> selected = useState<NotificationType>(
+      NotificationType.medicationReminder,
+    );
     final List<AppNotification> reminders = ref.watch(
       notificationsOfTypeProvider(NotificationType.medicationReminder),
     );
     final List<AppNotification> alerts = ref.watch(
       notificationsOfTypeProvider(NotificationType.pressureAlert),
     );
-    final List<AppNotification> shown = selected.value == 0
+    final List<AppNotification> shown =
+        selected.value == NotificationType.medicationReminder
         ? reminders
         : alerts;
     final int unread = ref.watch(unreadNotificationCountProvider).value ?? 0;
 
-    return SdScaffoldV2(
-      title: Text(l10n.notificationsTitle, style: AppTextStyle.titleLarge),
-      actions: unread == 0
-          ? null
-          : <Widget>[
-              _UnreadCount(unread: unread),
-              SizedBox(width: SdContentPaddingV2.horizontal),
-            ],
+    return SDScaffold(
+      header: AppHeader(
+        title: l10n.notificationsTitle,
+        actions: <Widget>[if (unread > 0) _UnreadCount(unread: unread)],
+      ),
       body: Column(
         children: <Widget>[
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              SdContentPaddingV2.top(context),
-              SdContentPaddingV2.horizontal,
-              0,
-            ),
-            child: SdSegmentedTabsV2(
-              selectedIndex: selected.value,
-              onSelected: (int index) => selected.value = index,
-              segments: <SdSegmentV2>[
-                SdSegmentV2(
-                  label: l10n.notificationsTabReminders,
-                  count: reminders.length,
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+            child: SDSegmented<NotificationType>(
+              selected: selected.value,
+              onChanged: (NotificationType type) => selected.value = type,
+              segments: <SDSegment<NotificationType>>[
+                SDSegment<NotificationType>(
+                  NotificationType.medicationReminder,
+                  _counted(l10n.notificationsTabReminders, reminders.length),
                 ),
-                SdSegmentV2(
-                  label: l10n.notificationsTabAlerts,
-                  count: alerts.length,
+                SDSegment<NotificationType>(
+                  NotificationType.pressureAlert,
+                  _counted(l10n.notificationsTabAlerts, alerts.length),
                 ),
               ],
             ),
           ),
           Expanded(
             child: shown.isEmpty
-                ? SdEmptyStateV2(
+                ? SDEmptyState(
                     icon: AppIconConstant.notifications,
-                    message: selected.value == 0
+                    title: selected.value == NotificationType.medicationReminder
                         ? l10n.notificationsEmptyReminders
                         : l10n.notificationsEmptyAlerts,
+                    kind: SDEmptyKind.page,
                   )
                 : ListView.separated(
                     padding: EdgeInsets.fromLTRB(
-                      SdContentPaddingV2.horizontal,
-                      SdContentPaddingV2.listItemGap,
-                      SdContentPaddingV2.horizontal,
-                      SdContentPaddingV2.bottom(context),
+                      AppPadding.horizontal,
+                      AppPadding.listItemGap,
+                      AppPadding.horizontal,
+                      AppPadding.bottom(context),
                     ),
                     itemCount: shown.length,
-                    separatorBuilder: (BuildContext context, int index) =>
-                        SizedBox(height: SdContentPaddingV2.listItemGap),
-                    itemBuilder: (BuildContext context, int index) =>
-                        _NotificationTile(notification: shown[index]),
+                    separatorBuilder: (BuildContext context, int index) {
+                      return SizedBox(height: AppPadding.listItemGap);
+                    },
+                    itemBuilder: (BuildContext context, int index) {
+                      return _NotificationTile(notification: shown[index]);
+                    },
                   ),
           ),
         ],
@@ -110,7 +115,7 @@ class _UnreadCount extends StatelessWidget {
         child: Text(
           '$unread',
           style: AppTextStyle.titleMedium.copyWith(
-            color: context.colorScheme.error,
+            color: context.palette.danger,
           ),
         ),
       ),

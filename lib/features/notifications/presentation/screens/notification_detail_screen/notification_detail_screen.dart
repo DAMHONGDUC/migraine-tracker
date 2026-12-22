@@ -1,16 +1,19 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_router.dart';
 import '../../../../../core/router/navigation_utils.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_action_view.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../medications/domain/entities/medication.dart';
 import '../../../../medications/providers.dart';
@@ -41,17 +44,18 @@ class NotificationDetailScreen extends HookConsumerWidget {
 
     // Wiped from under us, or a stale link: nothing to show.
     if (notification == null) {
-      return SdScaffoldV2(
-        title: Text(l10n.notificationsTitle, style: AppTextStyle.titleLarge),
-        body: SdEmptyStateV2(
+      return SDScaffold(
+        header: AppHeader(title: l10n.notificationsTitle),
+        body: SDEmptyState(
           icon: AppIconConstant.notifications,
-          message: l10n.notificationDetailMissing,
+          title: l10n.notificationDetailMissing,
+          kind: SDEmptyKind.page,
         ),
       );
     }
 
-    return SdScaffoldV2(
-      title: Text(l10n.notificationsTitle, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: l10n.notificationsTitle),
       body: _Body(notification: notification),
     );
   }
