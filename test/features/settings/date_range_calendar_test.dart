@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_colors.dart';
+import 'package:migraine_tracker/core/theme/app_theme.dart';
 import 'package:migraine_tracker/features/settings/presentation/widgets/date_range_calendar.dart';
 import 'package:migraine_tracker/l10n/gen/app_localizations.dart';
 
@@ -25,20 +26,23 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(393, 852),
         minTextAdapt: true,
-        builder: (BuildContext context, Widget? child) => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: DateRangeCalendar(
-              from: from,
-              to: to,
-              firstDate: firstDate ?? DateTime(2025),
-              lastDate: DateTime(2026, 3, 31),
-              initialMonth: DateTime(2026, 3),
-              onDateSelected: onDateSelected ?? (DateTime _) {},
+        builder: (BuildContext context, Widget? child) {
+          return MaterialApp(
+            theme: AppTheme.dark,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: DateRangeCalendar(
+                from: from,
+                to: to,
+                firstDate: firstDate ?? DateTime(2025),
+                lastDate: DateTime(2026, 3, 31),
+                initialMonth: DateTime(2026, 3),
+                onDateSelected: onDateSelected ?? (DateTime _) {},
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     await settleFrames(tester);
