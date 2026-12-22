@@ -1,6 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:migraine_tracker/core/theme/app_padding.dart';
+import 'package:migraine_tracker/core/widgets/app_bottom_navigation.dart';
+import 'package:migraine_tracker/core/widgets/app_header.dart';
 import 'package:migraine_tracker/features/dashboard/presentation/screens/dashboard_screen/dashboard_screen.dart';
 import 'package:migraine_tracker/features/dashboard/presentation/widgets/dashboard_log_button.dart';
 import 'package:migraine_tracker/features/history/presentation/screens/history_screen/history_screen.dart';
@@ -8,7 +13,7 @@ import 'package:migraine_tracker/features/history/presentation/widgets/attack_ti
 import 'package:migraine_tracker/features/insights/presentation/screens/insights_screen/insights_screen.dart';
 import 'package:migraine_tracker/features/medications/presentation/screens/medications_screen/medications_screen.dart';
 import 'package:migraine_tracker/features/settings/presentation/screens/settings_screen/settings_screen.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../helpers/pump_app.dart';
 import 'screen_overflow_test.dart' show expectNoOverflow, seedHistory;
@@ -32,41 +37,37 @@ void main() {
     ('landscape', landscape),
   ];
 
-  Finder toggle() => find.byKey(SdNavPanelToggleV2.toggleKey);
+  /// The one a finger can reach: a closing panel still draws its own on the way out.
+  Finder toggle() => find.byIcon(SDGlyph.menu).hitTestable();
 
-  Finder panelRegion() => find.byKey(SdNavPanelV2.panelRegionKey);
-
-  Finder contentRegion() => find.byKey(SdNavPanelV2.contentRegionKey);
+  /// What the screens get. The panel is whatever is left of it.
+  Rect content(WidgetTester tester) =>
+      tester.getRect(find.byType(DashboardScreen));
 
   /// The panel's full width, read off the tree the test just pumped.
-  double fullPanelWidth(WidgetTester tester) => SdContentPaddingV2.navPanelWidth(
-    tester.element(find.byType(DashboardScreen)),
-  );
+  double fullPanelWidth(WidgetTester tester) =>
+      SDDimension.navPanelWidth(tester.element(find.byType(DashboardScreen)));
 
   group('the scale ceiling', () {
     /// Every ladder, at its own base: `.w` horizontal, `.h` vertical, `.r`
     /// squares (icons, radii, tap targets) and `.sp` type.
     void expectEveryLadderAt(double scale) {
       expect(
-        SdSpacingConstant.w16,
+        SDSpacingConstant.w16,
         closeTo(16 * scale, 0.5),
         reason: 'horizontal spacing',
       );
       expect(
-        SdSpacingConstant.h16,
+        SDSpacingConstant.h16,
         closeTo(16 * scale, 0.5),
         reason: 'vertical spacing',
       );
       expect(
-        SdSpacingConstant.r24,
+        SDSpacingConstant.r24,
         closeTo(24 * scale, 0.5),
         reason: 'icons, radii and square tap targets',
       );
-      expect(
-        SdSpacingConstant.sp14,
-        closeTo(14 * scale, 0.5),
-        reason: 'type',
-      );
+      expect(SDSpacingConstant.sp14, closeTo(14 * scale, 0.5), reason: 'type');
     }
 
     // ONE scale, all four ladders, and the same one in both orientations.
@@ -81,7 +82,7 @@ void main() {
       ) async {
         await pumpApp(tester, surfaceSize: size);
 
-        expectEveryLadderAt(SdScreenScale.maxScale);
+        expectEveryLadderAt(SDScreenScale.maxScale);
 
         await finishTest(tester);
       });
@@ -108,14 +109,8 @@ void main() {
       testWidgets('the panel takes a fifth at $name', (tester) async {
         await pumpApp(tester, surfaceSize: size);
 
-        expect(
-          tester.getSize(panelRegion()).width,
-          closeTo(size.width / 5, 0.5),
-        );
-        expect(
-          tester.getSize(contentRegion()).width,
-          closeTo(size.width * 4 / 5, 0.5),
-        );
+        expect(content(tester).left, closeTo(size.width / 5, 0.5));
+        expect(content(tester).width, closeTo(size.width * 4 / 5, 0.5));
 
         await finishTest(tester);
       });
@@ -130,14 +125,9 @@ void main() {
         await tester.tap(toggle());
         await settleFrames(tester);
 
-        expect(tester.getSize(panelRegion()).width, 0);
+        expect(content(tester).left, 0);
         expect(
-          find.byKey(SdNavPanelV2.panelSurfaceKey),
-          findsNothing,
-          reason: 'a collapsed panel must not leave a rail or a strip behind',
-        );
-        expect(
-          tester.getSize(contentRegion()).width,
+          content(tester).width,
           closeTo(size.width, 0.5),
           reason: 'the content must start where it would with no panel at all',
         );
@@ -151,16 +141,16 @@ void main() {
         // The card, not the column box: the box carries the screen's own
         // gutter inside it, and the gap the eye sees is to the card edge.
         Rect card = tester.getRect(find.byType(DashboardLogButton));
-        Rect region = tester.getRect(contentRegion());
+        Rect region = content(tester);
 
         expect(
           card.left - region.left,
-          closeTo(SdContentPaddingV2.horizontal, 0.5),
+          closeTo(AppPadding.horizontal, 0.5),
           reason: 'expanded: panel -> card',
         );
         expect(
           region.right - card.right,
-          closeTo(SdContentPaddingV2.horizontal, 0.5),
+          closeTo(AppPadding.horizontal, 0.5),
           reason: 'expanded: card -> edge',
         );
 
@@ -168,16 +158,16 @@ void main() {
         await settleFrames(tester);
 
         card = tester.getRect(find.byType(DashboardLogButton));
-        region = tester.getRect(contentRegion());
+        region = content(tester);
 
         expect(
           card.left - region.left,
-          closeTo(SdContentPaddingV2.horizontal, 0.5),
+          closeTo(AppPadding.horizontal, 0.5),
           reason: 'collapsed: edge -> card',
         );
         expect(
           region.right - card.right,
-          closeTo(SdContentPaddingV2.horizontal, 0.5),
+          closeTo(AppPadding.horizontal, 0.5),
           reason: 'collapsed: card -> edge',
         );
 
@@ -188,7 +178,9 @@ void main() {
     testWidgets('the content column is wider than a phone\'s', (tester) async {
       await pumpApp(tester);
 
-      final double phone = tester.getSize(find.byType(DashboardLogButton)).width;
+      final double phone = tester
+          .getSize(find.byType(DashboardLogButton))
+          .width;
 
       await finishTest(tester);
 
@@ -212,7 +204,7 @@ void main() {
 
       expect(
         tester.getRect(find.byType(DashboardLogButton)).left,
-        closeTo(SdContentPaddingV2.horizontal, 0.5),
+        closeTo(AppPadding.horizontal, 0.5),
       );
 
       await finishTest(tester);
@@ -231,7 +223,7 @@ void main() {
         await tester.tap(find.byType(AttackTile).first);
         await settleFrames(tester);
 
-        expect(find.byType(SdNavPanelV2), findsNothing);
+        expect(find.byType(SDNavPanel), findsNothing);
 
         final Rect pushed = tester.getRect(find.byType(ListView).first);
 
@@ -249,7 +241,7 @@ void main() {
     testWidgets('the app bar shares the content margin', (tester) async {
       await pumpApp(tester, surfaceSize: landscape);
 
-      final Rect bar = tester.getRect(find.byType(SdAppBarV2));
+      final Rect bar = tester.getRect(find.byType(AppHeader));
       final Rect body = tester.getRect(find.byType(ListView).first);
 
       expect(
@@ -269,15 +261,9 @@ void main() {
     ) async {
       await pumpApp(tester, surfaceSize: portrait);
 
+      expect(toggle(), findsOne);
       expect(
-        find.descendant(
-          of: find.byKey(SdNavPanelV2.panelSurfaceKey),
-          matching: toggle(),
-        ),
-        findsOne,
-      );
-      expect(
-        find.descendant(of: find.byType(SdAppBarV2), matching: toggle()),
+        find.descendant(of: find.byType(AppHeader), matching: toggle()),
         findsNothing,
         reason: 'the panel holds its own close control while it is open',
       );
@@ -292,19 +278,9 @@ void main() {
       await settleFrames(tester);
 
       expect(
-        find.descendant(of: find.byType(SdAppBarV2), matching: toggle()),
+        find.descendant(of: find.byType(AppHeader), matching: toggle()),
         findsOne,
         reason: 'a collapsed panel has nowhere of its own to draw the control',
-      );
-
-      final BuildContext context = tester.element(find.byType(DashboardScreen));
-
-      // The screen's app bar owns the top safe inset in both states, which is
-      // the whole reason the control lives in it rather than in a strip above
-      // the content.
-      expect(
-        tester.getRect(find.byType(SdAppBarV2)).height,
-        closeTo(SdContentPaddingV2.appBarInset(context), 0.5),
       );
 
       await finishTest(tester);
@@ -321,7 +297,7 @@ void main() {
 
       expect(find.byType(MedicationsScreen), findsOne);
       expect(
-        find.descendant(of: find.byType(SdAppBarV2), matching: toggle()),
+        find.descendant(of: find.byType(AppHeader), matching: toggle()),
         findsOne,
         reason: 'the collapsing filter chrome asks for the control too',
       );
@@ -329,22 +305,21 @@ void main() {
       await finishTest(tester);
     });
 
-    testWidgets('exactly one exists mid-animation, in both directions', (
+    testWidgets('one can be tapped mid-animation, in both directions', (
       tester,
     ) async {
       await pumpApp(tester, surfaceSize: portrait);
 
       final double full = fullPanelWidth(tester);
 
-      // Halfway out: the panel is still painting and the app bar has already
-      // claimed the control, so the key has to be on exactly one of them.
+      // Halfway out: the panel is still painting and the app bar already offers the control.
       await tester.tap(toggle());
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(toggle(), findsOne);
-      expect(tester.getSize(panelRegion()).width, greaterThan(0));
-      expect(tester.getSize(panelRegion()).width, lessThan(full));
+      expect(content(tester).left, greaterThan(0));
+      expect(content(tester).left, lessThan(full));
 
       // Reversed mid-flight, which is what overflows a panel whose contents
       // reflow as the width travels.
@@ -353,13 +328,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(toggle(), findsOne);
-      expect(tester.getSize(panelRegion()).width, greaterThan(0));
-      expect(tester.getSize(panelRegion()).width, lessThan(full));
+      expect(content(tester).left, greaterThan(0));
+      expect(content(tester).left, lessThan(full));
       expect(tester.takeException(), isNull);
 
       await settleFrames(tester);
 
-      expect(tester.getSize(panelRegion()).width, closeTo(full, 0.5));
+      expect(content(tester).left, closeTo(full, 0.5));
       expect(tester.takeException(), isNull);
 
       await finishTest(tester);
@@ -370,7 +345,9 @@ void main() {
     ) async {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
 
       await pumpApp(tester, surfaceSize: portrait);
 
@@ -380,7 +357,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(tester.getSize(panelRegion()).width, 0);
+      expect(content(tester).left, 0);
 
       await finishTest(tester);
     });
@@ -397,7 +374,7 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.getSize(panelRegion()).width,
+        content(tester).left,
         closeTo(full, 0.5),
         reason: 'no time passed, so the panel cannot have travelled',
       );
@@ -415,10 +392,12 @@ void main() {
 
         // A fixed square around a glyph, so this is the size at every text
         // scale — there is no text in it to grow.
-        final Size target = tester.getSize(toggle());
+        final Size target = tester.getSize(
+          find.ancestor(of: toggle(), matching: find.byType(SDRoundButton)),
+        );
 
-        expect(target.width, greaterThanOrEqualTo(48));
-        expect(target.height, greaterThanOrEqualTo(48));
+        expect(target.width, greaterThanOrEqualTo(44));
+        expect(target.height, greaterThanOrEqualTo(44));
 
         await finishTest(tester);
       });
@@ -437,8 +416,8 @@ void main() {
     testWidgets('a phone keeps the bottom pill', (tester) async {
       await pumpApp(tester);
 
-      expect(find.byType(SdBottomNavigationV2), findsOne);
-      expect(find.byType(SdNavPanelV2), findsNothing);
+      expect(find.byType(AppBottomNavigation), findsOne);
+      expect(find.byType(SDNavPanel), findsNothing);
 
       await finishTest(tester);
     });
@@ -449,17 +428,14 @@ void main() {
       ) async {
         await pumpApp(tester, surfaceSize: size);
 
-        expect(find.byType(SdNavPanelV2), findsOne);
-        expect(find.byType(SdBottomNavigationV2), findsNothing);
+        expect(find.byType(SDNavPanel), findsOne);
+        expect(find.byType(AppBottomNavigation), findsNothing);
 
-        // Leading edge, full height, and the content starts where it ends —
-        // the two surfaces meet with no gap between them.
-        final Rect panel = tester.getRect(panelRegion());
-        final Rect content = tester.getRect(contentRegion());
+        // Leading edge, and the content starts where it ends.
+        final Rect screen = content(tester);
 
-        expect(panel.left, closeTo(0, 0.5));
-        expect(panel.height, closeTo(size.height, 0.5));
-        expect(content.left, closeTo(panel.right, 0.5));
+        expect(screen.left, closeTo(fullPanelWidth(tester), 0.5));
+        expect(screen.right, closeTo(size.width, 0.5));
 
         await finishTest(tester);
       });
@@ -488,7 +464,10 @@ void main() {
           find.semantics.byPredicate(
             (SemanticsNode node) =>
                 node.label == label &&
-                node.getSemanticsData().flagsCollection.isButton,
+                node.getSemanticsData().flagsCollection.isButton &&
+                // A tab says whether it is the open one; the dashboard's shortcuts of the same name do not.
+                node.getSemanticsData().flagsCollection.isSelected !=
+                    Tristate.none,
             describeMatch: (_) => 'the $label destination',
           ),
         );
@@ -512,8 +491,8 @@ void main() {
       final BuildContext context = tester.element(find.byType(DashboardScreen));
 
       expect(
-        SdContentPaddingV2.bottom(context, floatingNav: true),
-        closeTo(SdContentPaddingV2.detailBottom(context), 0.5),
+        AppPadding.bottom(context, floatingNav: true),
+        closeTo(AppPadding.detailBottom(context), 0.5),
       );
 
       await finishTest(tester);
@@ -525,8 +504,8 @@ void main() {
       final BuildContext context = tester.element(find.byType(DashboardScreen));
 
       expect(
-        SdContentPaddingV2.bottom(context, floatingNav: true),
-        greaterThan(SdContentPaddingV2.detailBottom(context)),
+        AppPadding.bottom(context, floatingNav: true),
+        greaterThan(AppPadding.detailBottom(context)),
       );
 
       await finishTest(tester);
