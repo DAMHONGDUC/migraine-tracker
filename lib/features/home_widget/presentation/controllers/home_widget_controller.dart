@@ -44,7 +44,7 @@ class HomeWidgetController extends Notifier<bool> {
         await widget.clear();
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.homeWidget,
         'Home widget toggle failed',
         error: error,
@@ -73,7 +73,7 @@ class HomeWidgetController extends Notifier<bool> {
 
       await widget.publish(_word(snapshot));
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.homeWidget,
         'Home widget refresh failed',
         error: error,
