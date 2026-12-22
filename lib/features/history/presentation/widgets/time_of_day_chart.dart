@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design_charts/system_design_charts.dart';
 
 import '../../../../core/extensions/chart_labels.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/charts/app_chart.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/services/chart_analytics.dart';
 
@@ -17,21 +18,17 @@ class TimeOfDayChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return SdChartFrameV2(
+    return AppChart(
       title: l10n.historyChartTimeTitle,
-      semanticsLabel: l10n.a11yChart(l10n.historyChartTimeTitle),
-      height: SdChartStyleV2.plotHeight,
-      child: SdBarChartV2(
-        bars: <SdBarV2>[
+      summary: l10n.a11yChart(l10n.historyChartTimeTitle),
+      height: SDChartStyle.plotHeight,
+      child: SDBarChart(
+        bars: <SDBar>[
           for (final DayPartCount entry in counts)
-            SdBarV2(
-              value: entry.count.toDouble(),
-              label: entry.part.label(l10n),
-            ),
+            SDBar(value: entry.count.toDouble(), label: entry.part.label(l10n)),
         ],
         color: AppColors.secondary,
-        barWidth: SdSpacingConstant.w20,
-        tooltip: (num value) => l10n.historyChartTooltip(value.toInt()),
+        tooltip: (double value) => l10n.historyChartTooltip(value.toInt()),
       ),
     );
   }

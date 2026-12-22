@@ -55,7 +55,7 @@ class AttackFiltersController extends Notifier<AttackFilters> {
 
   /// Every axis at once, from the all-filters sheet's Apply.
   void apply(AttackFilters next) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.history,
       'History filters applied',
       <String, Object>{'was': state.activeCount, 'now': next.activeCount},
@@ -65,7 +65,7 @@ class AttackFiltersController extends Notifier<AttackFilters> {
 
   /// Every axis back to "all", from the summary line's own action.
   void reset() {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.history,
       'History filters reset',
       <String, Object>{'was': state.activeCount},
@@ -79,7 +79,7 @@ class AttackFiltersController extends Notifier<AttackFilters> {
 
   /// One line per pick, naming the axis and what was picked — thirteen chips write here, so a console without the axis could not say which one moved.
   void _set(String axis, Object value, AttackFilters next) {
-    SdLogger.action(LogTagConstant.history, 'History filter', <String, Object>{
+    SDLogger.action(LogTagConstant.history, 'History filter', <String, Object>{
       'axis': axis,
       'value': value is Enum ? value.name : value,
     });

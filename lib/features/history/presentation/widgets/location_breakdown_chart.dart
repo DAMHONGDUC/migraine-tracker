@@ -1,11 +1,12 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/head_region_label.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/charts/app_chart.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/services/chart_analytics.dart';
 
@@ -23,19 +24,19 @@ class LocationBreakdownChart extends StatelessWidget {
       (int m, LocationCount c) => max(m, c.count),
     );
 
-    return SdChartFrameV2(
+    return AppChart(
       title: l10n.historyChartLocationTitle,
-      semanticsLabel: l10n.a11yChart(l10n.historyChartLocationTitle),
+      summary: l10n.a11yChart(l10n.historyChartLocationTitle),
       child: Column(
         children: <Widget>[
           for (final LocationCount entry in counts)
             Padding(
-              padding: EdgeInsets.only(bottom: SdSpacingConstant.h8),
-              child: SdProgressRowV2(
+              padding: EdgeInsets.only(bottom: SDSpacingConstant.h8),
+              child: SDProgressRow(
                 label: entry.region.label(l10n),
                 value: '${entry.count}',
                 fraction: maxCount == 0 ? 0 : entry.count / maxCount,
-                color: AppColors.chartSeries,
+                tone: AppColors.chartSeries,
               ),
             ),
         ],
