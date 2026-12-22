@@ -89,9 +89,8 @@ void main() {
     final Map<String, dynamic> template = files[templateLocale]!;
 
     for (final String key in messageKeys(template)) {
-      final Set<String> expected = placeholdersOf(
-        template[key] as String,
-      ).toSet();
+      final Set<String> expected = placeholdersOf(template[key] as String)
+          .toSet();
 
       for (final String locale in locales) {
         expect(
