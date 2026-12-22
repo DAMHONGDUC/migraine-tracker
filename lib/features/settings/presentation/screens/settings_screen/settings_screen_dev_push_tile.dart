@@ -19,10 +19,10 @@ class _DevPushTileState extends ConsumerState<_DevPushTile> {
     try {
       await ref.read(alertRegistrationRepositoryProvider).sendTestPush();
 
-      if (mounted) SdSnackBarUtilsV2.success(context, l10n.settingsDevPushSent);
+      if (mounted) SDNotice(message: l10n.settingsDevPushSent).show(context);
     } catch (error, stackTrace) {
       // The reason is the whole point of the row — the console keeps the stack trace the snackbar has no room for.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.devPush,
         'Test push failed',
         error: error,
@@ -30,7 +30,10 @@ class _DevPushTileState extends ConsumerState<_DevPushTile> {
       );
 
       if (mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.settingsDevPushFailed('$error'));
+        SDNotice(
+          message: l10n.settingsDevPushFailed('$error'),
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -41,12 +44,12 @@ class _DevPushTileState extends ConsumerState<_DevPushTile> {
   Widget build(BuildContext context) {
     return SettingsTile(
       icon: AppIconConstant.reminderActive,
-      iconColor: context.colorScheme.primary,
+      iconColor: context.palette.primary,
       title: context.l10n.settingsDevPush,
       trailing: _sending
           ? SizedBox(
-              width: SdSpacingConstant.r20,
-              height: SdSpacingConstant.r20,
+              width: SDSpacingConstant.r20,
+              height: SDSpacingConstant.r20,
               child: const CircularProgressIndicator(strokeWidth: 2),
             )
           : null,

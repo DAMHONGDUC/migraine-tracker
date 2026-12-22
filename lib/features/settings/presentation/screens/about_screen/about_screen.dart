@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
 import '../../../../../core/widgets/app_feature_list.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../app_config/domain/entities/installed_app_version.dart';
 import '../../../../app_config/providers.dart';
@@ -20,21 +22,21 @@ class AboutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
 
-    return SdScaffoldV2(
-      title: Text(l10n.aboutTitle, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: l10n.aboutTitle),
       body: ListView(
-        padding: SdContentPaddingV2.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
           const _AboutHeader(),
-          SizedBox(height: SdContentPaddingV2.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           const AppFeatureList(),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           // Hard rule 11: the app never promises diagnosis or treatment, and the screen that lists what it does is where that has to be said.
           Text(
             l10n.onboardingDisclaimer,
             style: AppTextStyle.bodySmall.secondary,
           ),
-          SizedBox(height: SdContentPaddingV2.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           Text(
             l10n.aboutHeadModelCredit,
             style: AppTextStyle.bodySmall.secondary,
