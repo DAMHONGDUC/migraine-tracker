@@ -24,9 +24,12 @@ class _DevSyncTileState extends ConsumerState<_DevSyncTile> {
 
       if (!mounted) return;
       if (synced) {
-        SdSnackBarUtilsV2.success(context, l10n.settingsDevSyncDone);
+        SDNotice(message: l10n.settingsDevSyncDone).show(context);
       } else {
-        SdSnackBarUtilsV2.error(context, l10n.settingsDevSyncFailed);
+        SDNotice(
+          message: l10n.settingsDevSyncFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (mounted) setState(() => _running = false);
@@ -43,8 +46,8 @@ class _DevSyncTileState extends ConsumerState<_DevSyncTile> {
       title: l10n.settingsDevSync,
       trailing: _running
           ? SizedBox(
-              width: SdSpacingConstant.r20,
-              height: SdSpacingConstant.r20,
+              width: SDSpacingConstant.r20,
+              height: SDSpacingConstant.r20,
               child: const CircularProgressIndicator(strokeWidth: 2),
             )
           : null,

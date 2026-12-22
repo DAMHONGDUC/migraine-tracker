@@ -7,13 +7,14 @@ class _DevLocationTile extends ConsumerWidget {
   Future<void> _pick(BuildContext context, WidgetRef ref) async {
     final AppLocalizations l10n = context.l10n;
     final DevLocation current = ref.read(devLocationProvider);
-    final DevLocation? picked = await showSdFilterSheetV2<DevLocation>(
-      context,
+    final DevLocation? picked = await SDOptionSheet<DevLocation>(
       title: l10n.settingsDevLocationSheetTitle,
-      options: DevLocation.values,
       selected: current,
-      labelBuilder: (DevLocation location) => location.label(l10n),
-    );
+      options: <SDOption<DevLocation>>[
+        for (final DevLocation location in DevLocation.values)
+          SDOption<DevLocation>(location, location.label(l10n)),
+      ],
+    ).show(context, closeLabel: context.l10n.commonClose);
 
     if (picked == null || picked == current) return;
 

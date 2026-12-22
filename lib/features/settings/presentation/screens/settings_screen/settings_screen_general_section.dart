@@ -10,13 +10,14 @@ class _GeneralSection extends ConsumerWidget {
     );
 
     // Inline: a LanguageSheet widget would wrap this and add nothing.
-    final AppLanguage? picked = await showSdFilterSheetV2<AppLanguage>(
-      context,
+    final AppLanguage? picked = await SDOptionSheet<AppLanguage>(
       title: context.l10n.settingsLanguage,
-      options: AppLanguage.values,
       selected: current,
-      labelBuilder: (AppLanguage language) => language.label(context),
-    );
+      options: <SDOption<AppLanguage>>[
+        for (final AppLanguage language in AppLanguage.values)
+          SDOption<AppLanguage>(language, language.label(context)),
+      ],
+    ).show(context, closeLabel: context.l10n.commonClose);
     if (picked == null) return;
 
     await ref.read(localeControllerProvider.notifier).set(picked.locale);
