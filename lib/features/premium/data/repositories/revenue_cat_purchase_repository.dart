@@ -126,7 +126,7 @@ class RevenueCatPurchaseRepository implements PurchaseRepository {
 
       // - Mapping drops the SDK's own code, which is the readable half. - Cancelling is the user's choice, not a failure.
       if (mapped != PurchaseError.cancelled) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.purchase,
           'RevenueCat call failed',
           error: error,
@@ -137,7 +137,7 @@ class RevenueCatPurchaseRepository implements PurchaseRepository {
       throw PurchaseException(mapped, error.message);
     } on StateError catch (error, stackTrace) {
       // The missing-key throw from RevenueCatClient.apiKey.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.purchase,
         'RevenueCat is not configured',
         error: error,
