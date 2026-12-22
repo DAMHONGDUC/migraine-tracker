@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../theme/app_icon_constant.dart';
-import '../theme/app_icon_size.dart';
 import '../theme/app_text_style.dart';
+import '../theme/app_theme_context.dart';
 
 /// One Settings row: icon, title, and — when the row leads somewhere — a chevron at the end.
 class SettingsTile extends StatelessWidget {
@@ -47,9 +47,9 @@ class SettingsTile extends StatelessWidget {
     final bool hasEnd = value != null || valueTag != null || hasChevron;
 
     return ListTile(
-      leading: SdIconV2(
-        icon: icon,
-        size: AppIconSize.medium,
+      leading: SDIcon(
+        icon,
+        size: SDIconSize.large,
         color: iconColor ?? titleColor,
       ),
       title: Text(
@@ -96,13 +96,9 @@ class _TileEnd extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (end != null) Flexible(child: end),
-        if (end != null && chevron) SizedBox(width: SdSpacingConstant.w4),
+        if (end != null && chevron) SizedBox(width: SDSpacingConstant.w4),
         if (chevron)
-          SdIconV2(
-            icon: AppIconConstant.disclosure,
-            size: AppIconSize.small,
-            color: context.colorScheme.onSurfaceVariant,
-          ),
+          SDIcon(AppIconConstant.disclosure, color: context.palette.muted),
       ],
     );
   }
