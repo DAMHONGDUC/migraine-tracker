@@ -38,7 +38,7 @@ class AppPermission {
 
 /// The platform gateway — overridden with a fake in tests.
 final appPermissionGatewayProvider = Provider<AppPermissionGateway>(
-  (ref) => PlatformPermissionGateway(),
+  (ref) => const PlatformPermissionGateway(),
 );
 
 /// The app-wide permission handler. Read it wherever a feature needs a permission: `await ref.read(appPermissionProvider).ensure(context, type)`.
