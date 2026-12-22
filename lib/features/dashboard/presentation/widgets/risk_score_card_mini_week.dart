@@ -35,7 +35,7 @@ class _MiniWeek extends StatelessWidget {
   final List<DailyRisk> days;
 
   /// The bar a 100% day would draw.
-  static double get _maxBar => SdSpacingConstant.h24;
+  static double get _maxBar => SDSpacingConstant.h24;
 
   /// The other days step back, so the eye starts on today.
   static const double _restAlpha = 0.45;
@@ -50,15 +50,14 @@ class _MiniWeek extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
             for (final (int index, DailyRisk day) in days.indexed) ...<Widget>[
-              if (index > 0) SizedBox(width: SdSpacingConstant.w4),
+              if (index > 0) SizedBox(width: SDSpacingConstant.w4),
               Expanded(
                 child: Container(
                   height: _maxBar * (day.score / 100).clamp(0.12, 1),
                   decoration: BoxDecoration(
-                    color: RiskBandStyle.color(
-                      day.band,
-                    ).withValues(alpha: index == 0 ? 1 : _restAlpha),
-                    borderRadius: BorderRadius.circular(SdSpacingConstant.r4),
+                    color: RiskBandStyle.color(day.band)
+                        .withValues(alpha: index == 0 ? 1 : _restAlpha),
+                    borderRadius: BorderRadius.circular(SDSpacingConstant.r4),
                   ),
                 ),
               ),
