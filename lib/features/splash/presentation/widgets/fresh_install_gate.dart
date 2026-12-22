@@ -14,7 +14,7 @@ import 'splash_dots.dart';
 /// `failed-precondition` once any of those has opened a stream.
 ///
 /// **An error resolves to the app, never to an error screen.** The check
-/// catches its own (`SdFreshInstall` never throws), so anything reaching here
+/// catches its own (`SDFreshInstall` never throws), so anything reaching here
 /// is the launch itself failing — and an unchecked device is still the one in
 /// the user's hand.
 class FreshInstallGate extends ConsumerWidget {
@@ -23,6 +23,9 @@ class FreshInstallGate extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(freshInstallProvider).isLoading ? const SplashDots() : child;
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ref.watch(freshInstallProvider).isLoading
+        ? const SplashDots()
+        : child;
+  }
 }
