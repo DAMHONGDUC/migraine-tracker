@@ -1,5 +1,5 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import 'bare_ease_app.dart';
 import 'core/bootstrap/app_bootstrap.dart';
@@ -8,7 +8,7 @@ import 'core/constants/log_tag_constant.dart';
 import 'core/env/app_env.dart';
 import 'core/storage/secure_store.dart';
 
-/// The launch, as a list of *what* happens — [SdBootstrap] owns the guarding,
+/// The launch, as a list of *what* happens — [SDBootstrap] owns the guarding,
 /// the logging, the three framework error hooks and `runApp`.
 ///
 /// **Nothing slow is in this list.** Every step runs before the first frame,
@@ -22,7 +22,7 @@ Future<void> main() async {
   assert(
     AppEnv.missingConfigKeys.isEmpty,
     'Missing required config: ${AppEnv.missingConfigKeys.join(', ')}. '
-    'Run with --dart-define-from-file=env/dev.json (or env/prod.json).',
+    'Run with --dart-define-from-file=env_assets/dev/env.json (or env_assets/prod/env.json).',
   );
 
   late final SecureStore store;
@@ -32,33 +32,38 @@ Future<void> main() async {
   // over as an override.
   final Map<String, Object> startupFailures = <String, Object>{};
 
-  await SdBootstrap.run(
+  await SDBootstrap.run(
     logTag: LogTagConstant.bootstrap,
-    steps: <SdBootstrapStep>[
+    steps: <SDBootstrapStep>[
       // Never throws — it answers a failed read with an empty store.
-      SdBootstrapStep(
+      SDBootstrapStep(
         name: 'Secure store',
         run: () async => store = await SecureStore.open(),
       ),
-      SdBootstrapStep(name: 'Firebase', run: AppBootstrap.initFirebase),
-      SdBootstrapStep(
+      const SDBootstrapStep(name: 'Firebase', run: AppBootstrap.initFirebase),
+      const SDBootstrapStep(
         name: 'Crash reporting',
         run: AppBootstrap.initCrashReporting,
       ),
-      SdBootstrapStep(name: 'Analytics', run: AppBootstrap.initAnalytics),
-      SdBootstrapStep(name: 'Push', run: AppBootstrap.initPushPresentation),
-      SdBootstrapStep(name: 'Timezone', run: AppBootstrap.initTimezone),
+      const SDBootstrapStep(name: 'Analytics', run: AppBootstrap.initAnalytics),
+      const SDBootstrapStep(
+        name: 'Push',
+        run: AppBootstrap.initPushPresentation,
+      ),
+      const SDBootstrapStep(name: 'Timezone', run: AppBootstrap.initTimezone),
     ],
     // Reporting, not refusing: the app still starts, and the gate inside it
     // decides whether what failed is something it can run without.
-    onStepFailed: (SdBootstrapStep step, Object error) =>
+    onStepFailed: (SDBootstrapStep step, Object error) =>
         startupFailures[step.name] = error,
-    builder: () => ProviderScope(
-      overrides: [
-        secureStoreProvider.overrideWithValue(store),
-        startupFailuresProvider.overrideWithValue(startupFailures),
-      ],
-      child: const BaroEaseApp(),
-    ),
+    builder: () {
+      return ProviderScope(
+        overrides: [
+          secureStoreProvider.overrideWithValue(store),
+          startupFailuresProvider.overrideWithValue(startupFailures),
+        ],
+        child: const BaroEaseApp(),
+      );
+    },
   );
 }

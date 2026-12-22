@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import 'core/analytics/app_analytics.dart';
 import 'core/bootstrap/startup_error_gate.dart';
@@ -57,7 +61,7 @@ class BaroEaseApp extends ConsumerWidget {
       _ => null,
     };
 
-    return SdDevWrapper(
+    return SDDevWrapper(
       envName: AppEnv.flavor,
       // Empty until the platform channel answers, and 0 is what the provider
       // reports for a build number it could not parse — the tag leaves out
@@ -81,7 +85,7 @@ class _BaroEaseAppView extends HookConsumerWidget {
 
   /// The size every screen in this app was drawn at — an iPhone 14/15/16.
   /// What a window wider than this does with the extra room is
-  /// `SdScreenScale`'s answer, not a second design.
+  /// `SDScreenScale`'s answer, not a second design.
   static const Size _designSize = Size(393, 852);
 
   /// Today's pressure reading, then the home-screen widget that shows it.
@@ -224,55 +228,64 @@ class _BaroEaseAppView extends HookConsumerWidget {
     });
 
     return ScreenUtilInit(
-      // iPhone 14/15/16-class logical size; .w/.h/.sp/.r scale from this — but only up to `SdScreenScale.maxScale`.
+      // iPhone 14/15/16-class logical size; .w/.h/.sp/.r scale from this — but only up to `SDScreenScale.maxScale`.
       // Handed the design straight, screenutil would scale an 820-wide iPad by 2.09 and a landscape one's gutters by 3.0.
-      // `SdScreenScale.designSize` grows the design instead, so the ratio caps out on BOTH axes: every iPhone is below the cap and gets the same numbers it does today.
+      // `SDScreenScale.designSize` grows the design instead, so the ratio caps out on BOTH axes: every iPhone is below the cap and gets the same numbers it does today.
       // Read through `MediaQuery`, not the view, so a rotation or a Split View resize rebuilds this and re-measures.
       // `minTextAdapt` is inert here and kept as a fallback: `ScreenUtilInit`'s default `fontSizeResolver` is `FontSizeResolvers.width`, and that is what type actually scales by.
-      designSize: SdScreenScale.designSize(
+      designSize: SDScreenScale.designSize(
         MediaQuery.sizeOf(context),
         _designSize,
       ),
       minTextAdapt: true,
       splitScreenMode: true,
-      builder: (context, child) => MaterialApp.router(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        // Fits-on-screen content must not scroll/bounce (calm UI).
-        scrollBehavior: const AppScrollBehavior(),
-        theme: AppTheme.dark,
-        darkTheme: AppTheme.dark,
-        themeMode: ThemeMode.dark,
-        locale: locale,
-        routerConfig: router,
-        // - Outermost, so a tap on nothing puts the keyboard away everywhere.
-        builder: (context, child) => DismissKeyboardOnTap(
-          // Above every listener and gate below it: they all read Firestore or
-          // the session, which is exactly what is missing when this shows.
-          child: StartupErrorGate(
-            child: NotificationTapListener(
-              child: HomeWidgetTapListener(
-                child: ForceUpdateWrapper(
-                  // Inside force update, so a user on an unsupported build is
-                  // told to update first: one of these has to win, and the
-                  // store link is the one that helps either way.
-                  child: RemoteErrorGate(
-                    // Outside the block, because the owner's notice is
-                    // addressed to everybody and the block to one account —
-                    // "the backend is down" is the more useful of the two
-                    // sentences to show a blocked user.
-                    child: BlockedAccountGate(
-                      child: child ?? const SizedBox.shrink(),
+      builder: (context, child) {
+        return MaterialApp.router(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          // Fits-on-screen content must not scroll/bounce (calm UI).
+          scrollBehavior: const AppScrollBehavior(),
+          theme: AppTheme.dark,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.dark,
+          locale: locale,
+          routerConfig: router,
+          // - Outermost, so a tap on nothing puts the keyboard away everywhere.
+          builder: (context, child) {
+            return DismissKeyboardOnTap(
+              // Above every listener and gate below it: they all read Firestore or
+              // the session, which is exactly what is missing when this shows.
+              child: StartupErrorGate(
+                child: NotificationTapListener(
+                  child: HomeWidgetTapListener(
+                    child: ForceUpdateWrapper(
+                      // Inside force update, so a user on an unsupported build is
+                      // told to update first: one of these has to win, and the
+                      // store link is the one that helps either way.
+                      child: RemoteErrorGate(
+                        // Outside the block, because the owner's notice is
+                        // addressed to everybody and the block to one account —
+                        // "the backend is down" is the more useful of the two
+                        // sentences to show a blocked user.
+                        child: BlockedAccountGate(
+                          child: child ?? const SizedBox.shrink(),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        debugShowCheckedModeBanner: false,
-      ),
+            );
+          },
+          localizationsDelegates: const <LocalizationsDelegate<Object>>[
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          debugShowCheckedModeBanner: false,
+        );
+      },
     );
   }
 }

@@ -2314,6 +2314,23 @@
       }
     }
   },
+  "a11yDaysLess": "One day fewer",
+  "@a11yDaysLess": {
+    "description": "VoiceOver label for the button that takes one day off a MIDAS answer"
+  },
+  "a11yDaysMore": "One day more",
+  "@a11yDaysMore": {
+    "description": "VoiceOver label for the button that adds one day to a MIDAS answer"
+  },
+  "a11yReminderDelete": "Delete the {time} reminder",
+  "@a11yReminderDelete": {
+    "description": "VoiceOver label for the bin on a medication reminder row",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "a11yViewList": "List view",
   "@a11yViewList": {
     "description": "VoiceOver label for the list segment of the history view toggle"
