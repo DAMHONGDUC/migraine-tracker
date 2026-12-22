@@ -19,25 +19,25 @@ class _StepInsightBody extends StatelessWidget {
             result.shortfall.abs().label(l10n),
             style: AppTextStyle.displaySmall.w600,
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             result.movedLessOnAttackDays
                 ? l10n.insightsStepsLessSentence
                 : l10n.insightsStepsMoreSentence,
             style: AppTextStyle.bodyMedium,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
         ],
         _AverageRow(
           label: l10n.insightsStepsAttackDays,
           value: result.attackDayAverage.label(l10n),
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         _AverageRow(
           label: l10n.insightsStepsRestDays,
           value: result.restDayAverage.label(l10n),
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Text(
           l10n.insightsStepsAnalyzedCaption(result.attackDays, result.restDays),
           style: AppTextStyle.bodySmall.secondary,
@@ -61,7 +61,7 @@ class _AverageRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(child: Text(label, style: AppTextStyle.bodyMedium.secondary)),
-        SizedBox(width: SdSpacingConstant.w12),
+        SizedBox(width: SDSpacingConstant.w12),
         Text(value, style: AppTextStyle.bodyMedium.w600),
       ],
     );

@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/navigation_utils.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/widgets/alert_summary_tag.dart';
 import '../../../../core/widgets/alert_threshold_sheet.dart';
 import '../../../../core/widgets/analysis_info_sheet.dart';
@@ -56,7 +57,7 @@ class PressureCard extends ConsumerWidget {
             ],
           ),
         ),
-        SizedBox(height: SdContentPaddingV2.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         InsightCard(
           title: context.l10n.insightsAnalysisTitle,
           onInfo: () => AnalysisInfoSheet(
