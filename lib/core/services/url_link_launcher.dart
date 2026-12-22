@@ -13,7 +13,7 @@ class UrlLinkLauncher implements LinkLauncher {
     final Uri? uri = Uri.tryParse(url);
 
     if (uri == null) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.link,
         'Link not opened, unparseable url',
         url,
@@ -25,7 +25,7 @@ class UrlLinkLauncher implements LinkLauncher {
       return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (error, stackTrace) {
       // A false reaches the caller and says nothing about which link died.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.link,
         'Link launch failed: $url',
         error: error,
