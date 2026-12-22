@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/db/app_database.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
+import 'package:migraine_tracker/core/widgets/app_sheet.dart';
 import 'package:migraine_tracker/features/medications/data/repositories/drift_medication_repository.dart';
 import 'package:migraine_tracker/features/medications/domain/entities/medication.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -13,9 +14,8 @@ void main() {
   testWidgets('the add button holds the bottom edge past a scrollful of '
       'reminders', (tester) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
     for (int i = 0; i < 15; i++) {
       await app.db
           .into(app.db.medicationReminders)
@@ -63,9 +63,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
     for (int i = 0; i < 3; i++) {
       await app.db
           .into(app.db.medicationReminders)
@@ -82,7 +81,7 @@ void main() {
     await openMedication(tester, 'Sumatriptan');
 
     // Three rows, two rules — the card's own top and bottom edges stay clean.
-    expect(find.byType(SdDividerV2), findsNWidgets(2));
+    expect(find.byType(SDDivider), findsNWidgets(2));
 
     await finishTest(tester);
   });
@@ -91,9 +90,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
 
     await openMedications(tester);
     await openMedication(tester, 'Sumatriptan');
@@ -145,9 +143,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    final Finder inSheet = find.byType(SdSheetContentV2);
+    final Finder inSheet = find.byType(AppSheet);
     expect(
-      find.descendant(of: inSheet, matching: find.byType(SdDividerV2)),
+      find.descendant(of: inSheet, matching: find.byType(SDDivider)),
       findsNWidgets(2),
     );
 
@@ -158,7 +156,7 @@ void main() {
     // Picked, not applied: the card is still listed.
     expect(find.text('Sumatriptan'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(SdButtonV2, 'Apply'));
+    await tester.tap(find.widgetWithText(SDButton, 'Apply'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -184,9 +182,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
 
     await openMedications(tester);
     await openMedication(tester, 'Sumatriptan');
@@ -210,9 +207,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
 
     await openMedications(tester);
     await openMedication(tester, 'Sumatriptan');
@@ -236,9 +232,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
 
     await openMedications(tester);
     await openMedication(tester, 'Sumatriptan');
@@ -247,7 +242,7 @@ void main() {
     // - custom wheel picker sheet (AppTimePickerSheet).
     expect(find.byType(ListWheelScrollView), findsNWidgets(2));
     // Add mode labels the bottom button "Save"; the header's tick is gone.
-    await tester.tap(find.widgetWithText(SdButtonV2, 'Save'));
+    await tester.tap(find.widgetWithText(SDButton, 'Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -273,9 +268,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
     await app.db
         .into(app.db.medicationReminders)
         .insert(
@@ -305,7 +299,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     // Edit mode labels the bottom button "Update", not "Save".
-    await tester.tap(find.widgetWithText(SdButtonV2, 'Update'));
+    await tester.tap(find.widgetWithText(SDButton, 'Update'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -322,9 +316,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
 
     await openMedications(tester);
     await openMedication(tester, 'Sumatriptan');
@@ -338,7 +331,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    await tester.tap(find.widgetWithText(SdButtonV2, 'Save'));
+    await tester.tap(find.widgetWithText(SDButton, 'Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -353,9 +346,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
     for (var i = 0; i < 5; i++) {
       await app.db
           .into(app.db.medicationReminders)
@@ -389,9 +381,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
 
     await openMedications(tester);
     expect(find.textContaining('No reminders'), findsOneWidget);
@@ -429,7 +420,7 @@ void main() {
     expect(find.text('Sumatriptan'), findsNothing);
 
     // Closing search restores the full list.
-    await tester.tap(find.byIcon(Symbols.arrow_back_rounded));
+    await tester.tap(find.byIcon(SDGlyph.back));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
