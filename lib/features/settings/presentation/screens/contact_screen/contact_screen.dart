@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/env/app_env.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/widgets/app_action_view.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../app_config/domain/entities/installed_app_version.dart';
 import '../../../../app_config/providers.dart';
@@ -32,11 +33,17 @@ class ContactScreen extends ConsumerWidget {
           );
 
       if (!context.mounted || opened) return;
-      SdSnackBarUtilsV2.error(context, l10n.contactSupportEmailFailed);
+      SDNotice(
+        message: l10n.contactSupportEmailFailed,
+        kind: SDNoticeKind.error,
+      ).show(context);
     } catch (_) {
       // The controller already logged it; the user needs the outcome.
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.contactSupportEmailFailed);
+        SDNotice(
+          message: l10n.contactSupportEmailFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     }
   }
@@ -45,9 +52,9 @@ class ContactScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
 
-    return SdScaffoldV2(
-      title: Text(l10n.contactScreenTitle, style: AppTextStyle.titleLarge),
-      body: SdActionViewV2(
+    return SDScaffold(
+      header: AppHeader(title: l10n.contactScreenTitle),
+      body: AppActionView(
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -55,34 +62,28 @@ class ContactScreen extends ConsumerWidget {
               l10n.contactSupportIntro,
               style: AppTextStyle.bodyMedium.secondary,
             ),
-            SizedBox(height: SdSpacingConstant.h16),
-            SdCardV2(
-              child: Padding(
-                padding: EdgeInsets.all(SdSpacingConstant.w16),
-                child: Row(
-                  children: <Widget>[
-                    SdIconV2(
-                      icon: AppIconConstant.email,
-                      size: AppIconSize.medium,
+            SizedBox(height: SDSpacingConstant.h16),
+            SDCard(
+              padding: EdgeInsets.all(SDSpacingConstant.w16),
+              child: Row(
+                children: <Widget>[
+                  const SDIcon(AppIconConstant.email, size: SDIconSize.large),
+                  SizedBox(width: SDSpacingConstant.w12),
+                  Expanded(
+                    child: Text(
+                      AppEnv.supportEmail,
+                      style: AppTextStyle.bodyLarge,
                     ),
-                    SizedBox(width: SdSpacingConstant.w12),
-                    Expanded(
-                      child: Text(
-                        AppEnv.supportEmail,
-                        style: AppTextStyle.bodyLarge,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
         actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.primary,
-            icon: AppIconConstant.email,
+          SDButton(
             label: l10n.contactSupportEmailButton,
+            icon: AppIconConstant.email,
             onPressed: () => _emailSupport(context, ref),
           ),
         ],
