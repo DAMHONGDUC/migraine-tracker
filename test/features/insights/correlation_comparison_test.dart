@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_theme.dart';
 import 'package:migraine_tracker/features/insights/domain/entities/correlation_result.dart';
 import 'package:migraine_tracker/features/insights/presentation/widgets/correlation_body.dart';
@@ -21,17 +21,19 @@ void main() {
         overrides: [hasPremiumProvider.overrideWithValue(true)],
         child: ScreenUtilInit(
           designSize: const Size(393, 852),
-          builder: (BuildContext context, Widget? child) => MaterialApp(
-            theme: AppTheme.dark,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: CorrelationBody(result: result),
+          builder: (BuildContext context, Widget? child) {
+            return MaterialApp(
+              theme: AppTheme.dark,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: CorrelationBody(result: result),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
