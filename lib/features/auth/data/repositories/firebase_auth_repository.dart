@@ -58,7 +58,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<AuthUser> signIn(AuthProviderKind provider) async {
-    SdLogger.action(LogTagConstant.signIn, 'Sign in', <String, Object?>{
+    SDLogger.action(LogTagConstant.signIn, 'Sign in', <String, Object?>{
       'provider': provider.name,
     });
     try {
@@ -68,14 +68,14 @@ class FirebaseAuthRepository implements AuthRepository {
       };
       final AuthUser user = await _link(credential);
 
-      SdLogger.info(LogTagConstant.signIn, 'Sign in ok', <String, Object?>{
+      SDLogger.info(LogTagConstant.signIn, 'Sign in ok', <String, Object?>{
         'provider': provider.name,
         'uid': user.uid,
       });
 
       return user;
     } on FirebaseAuthException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.signIn,
         'Sign in failed',
         error: error,
@@ -89,7 +89,7 @@ class FirebaseAuthRepository implements AuthRepository {
       rethrow;
     } catch (error, stackTrace) {
       // Cancellation lands here too and is not a failure, but it is worth a line: a sign-in that "did nothing" otherwise looks like a dead button.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.signIn,
         'Sign in failed',
         error: error,
@@ -104,7 +104,7 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> deleteAccount() async {
     final String? uid = _auth.currentUser?.uid;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.account,
       'Call $deleteAccountCallable',
       <String, Object?>{'uid': uid},
@@ -115,14 +115,14 @@ class FirebaseAuthRepository implements AuthRepository {
           .httpsCallable(deleteAccountCallable)
           .call<dynamic>();
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.account,
         '$deleteAccountCallable ok',
         <String, Object?>{'uid': uid, 'response': result.data},
       );
       await signOut();
     } on FirebaseFunctionsException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.account,
         '$deleteAccountCallable failed',
         error: error,
@@ -154,7 +154,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
     // Guarded on the platform as well as the provider.
     if (!linked || (!Platform.isIOS && !Platform.isMacOS)) {
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.account,
         'Revoke Apple token skipped',
         <String, Object?>{
@@ -167,7 +167,7 @@ class FirebaseAuthRepository implements AuthRepository {
       return;
     }
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.account,
       'Revoke Apple token',
       <String, Object?>{'uid': user!.uid},
@@ -187,7 +187,7 @@ class FirebaseAuthRepository implements AuthRepository {
       sheetUserIdentifier: credential.userIdentifier,
       linkedProviderUid: apple.uid,
     )) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.account,
         'Revoke Apple token skipped: the sheet answered for another Apple ID',
         // Presence and the verdict, never the ids: an Apple id is the account itself.
@@ -204,14 +204,14 @@ class FirebaseAuthRepository implements AuthRepository {
       await _auth.revokeTokenWithAuthorizationCode(
         credential.authorizationCode,
       );
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.account,
         'Revoke Apple token ok',
         <String, Object?>{'uid': user.uid},
       );
     } on FirebaseAuthException catch (error, stackTrace) {
       // Swallowed on purpose: a failed revoke must not become the reason a user cannot delete their account — that breaks App Store 5.1.1(v) to satisfy.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.account,
         'Revoke Apple token failed, deleting anyway',
         error: error,
@@ -227,7 +227,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
-    SdLogger.action(LogTagConstant.account, 'Sign out', <String, Object?>{
+    SDLogger.action(LogTagConstant.account, 'Sign out', <String, Object?>{
       'uid': _auth.currentUser?.uid,
     });
     // Without this, the next sign-in skips the picker and silently lands back in the account just left.
@@ -244,7 +244,7 @@ class FirebaseAuthRepository implements AuthRepository {
     final User? user = _auth.currentUser;
 
     if (user == null || user.isAnonymous) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.profile,
         'Display name skipped: no account',
       );
@@ -252,7 +252,7 @@ class FirebaseAuthRepository implements AuthRepository {
       return;
     }
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.profile,
       'Update display name',
       <String, Object?>{'uid': user.uid, 'length': displayName.length},
@@ -261,13 +261,13 @@ class FirebaseAuthRepository implements AuthRepository {
       await user.updateDisplayName(displayName);
       // userChanges() does not fire for a profile write on its own.
       await user.reload();
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.profile,
         'Display name updated',
         <String, Object?>{'uid': user.uid},
       );
     } on FirebaseAuthException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.profile,
         'Update display name failed',
         error: error,
@@ -279,13 +279,13 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   Future<AuthCredential> _googleCredential() async {
-    SdLogger.action(LogTagConstant.signIn, 'Google sheet');
+    SDLogger.action(LogTagConstant.signIn, 'Google sheet');
     try {
       _googleInit ??= _google.initialize();
       await _googleInit;
 
       if (!_google.supportsAuthenticate()) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.signIn,
           'Google sheet unsupported',
           data: <String, Object?>{'platform': Platform.operatingSystem},
@@ -297,11 +297,11 @@ class FirebaseAuthRepository implements AuthRepository {
       final String? idToken = account.authentication.idToken;
 
       if (idToken == null) {
-        SdLogger.error(LogTagConstant.signIn, 'Google sheet gave no id token');
+        SDLogger.error(LogTagConstant.signIn, 'Google sheet gave no id token');
         throw const AuthException(AuthError.unknown);
       }
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.signIn,
         'Google sheet ok',
         _tokenClaims(idToken),
@@ -310,7 +310,7 @@ class FirebaseAuthRepository implements AuthRepository {
       return GoogleAuthProvider.credential(idToken: idToken);
     } on GoogleSignInException catch (error, stackTrace) {
       // Logged before the mapping, not after.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.signIn,
         'Google sheet failed',
         error: error,
@@ -344,7 +344,7 @@ class FirebaseAuthRepository implements AuthRepository {
     final String? identityToken = credential.identityToken;
 
     if (identityToken == null) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.signIn,
         'Apple sheet gave no identity token',
       );
@@ -352,15 +352,14 @@ class FirebaseAuthRepository implements AuthRepository {
     }
 
     // The `aud` here is the whole diagnosis of `invalid-credential`.
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.signIn,
       'Apple identity token',
       _tokenClaims(identityToken),
     );
 
-    return OAuthProvider(
-      appleProviderId,
-    ).credential(idToken: identityToken, rawNonce: rawNonce);
+    return OAuthProvider(appleProviderId)
+        .credential(idToken: identityToken, rawNonce: rawNonce);
   }
 
   /// The Apple sheet itself, with its exceptions mapped to [AuthError].
@@ -368,7 +367,7 @@ class FirebaseAuthRepository implements AuthRepository {
     String tag,
     String hashedNonce,
   ) async {
-    SdLogger.action(tag, 'Apple sheet');
+    SDLogger.action(tag, 'Apple sheet');
     try {
       final AuthorizationCredentialAppleID credential =
           await SignInWithApple.getAppleIDCredential(
@@ -380,7 +379,7 @@ class FirebaseAuthRepository implements AuthRepository {
           );
 
       // Presence, never the values: an Apple id is the account itself.
-      SdLogger.info(tag, 'Apple sheet ok', <String, Object?>{
+      SDLogger.info(tag, 'Apple sheet ok', <String, Object?>{
         'hasIdentityToken': credential.identityToken != null,
         'hasAuthorizationCode': credential.authorizationCode.isNotEmpty,
         'hasEmail': credential.email != null,
@@ -390,7 +389,7 @@ class FirebaseAuthRepository implements AuthRepository {
 
       return credential;
     } on SignInWithAppleNotSupportedException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         tag,
         'Apple sheet unsupported',
         error: error,
@@ -400,7 +399,7 @@ class FirebaseAuthRepository implements AuthRepository {
       throw const AuthException(AuthError.appleUnavailable);
     } on SignInWithAppleAuthorizationException catch (error, stackTrace) {
       // `unknown` covers half of `AuthorizationErrorCode`.
-      SdLogger.error(
+      SDLogger.error(
         tag,
         'Apple sheet failed',
         error: error,
@@ -417,7 +416,7 @@ class FirebaseAuthRepository implements AuthRepository {
         _ => AuthError.unknown,
       });
     } on SignInWithAppleException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         tag,
         'Apple sheet failed',
         error: error,
@@ -434,7 +433,7 @@ class FirebaseAuthRepository implements AuthRepository {
     final bool upgrading = anonymous != null && anonymous.isAnonymous;
 
     // Which of the two calls ran decides.
-    SdLogger.action(LogTagConstant.signIn, 'Link credential', <String, Object?>{
+    SDLogger.action(LogTagConstant.signIn, 'Link credential', <String, Object?>{
       'provider': credential.providerId,
       'upgrading': upgrading,
       'uid': anonymous?.uid,
@@ -444,7 +443,7 @@ class FirebaseAuthRepository implements AuthRepository {
           ? await anonymous.linkWithCredential(credential)
           : await _auth.signInWithCredential(credential);
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.signIn,
         'Link credential ok',
         <String, Object?>{
@@ -467,7 +466,7 @@ class FirebaseAuthRepository implements AuthRepository {
     AuthCredential credential,
   ) async {
     // Logged before anything is mapped.
-    SdLogger.warning(
+    SDLogger.warning(
       LogTagConstant.signIn,
       'Link failed, recovering',
       <String, Object?>{
@@ -500,7 +499,7 @@ class FirebaseAuthRepository implements AuthRepository {
       case 'invalid-credential':
       case 'internal-error':
         // Three codes collapse to one AuthError, so the console would show the same word for three different console mistakes.
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.signIn,
           'Provider not configured',
           error: e,
@@ -571,7 +570,7 @@ class FirebaseAuthRepository implements AuthRepository {
       };
     } catch (error, stackTrace) {
       // The caller is building a log line and must not fail because of one: a token this could not read is still a token Firebase may accept.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.signIn,
         'Token claims unreadable',
         error: error,

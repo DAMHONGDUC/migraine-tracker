@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_router.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_action_view.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/settings_tile.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../premium/providers.dart';
@@ -62,18 +65,18 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       canPop: !_busy,
       child: Stack(
         children: <Widget>[
-          SdScaffoldV2(
-            title: Text(l10n.accountTitle, style: AppTextStyle.titleLarge),
-            body: SdActionViewV2(
+          SDScaffold(
+            header: AppHeader(title: l10n.accountTitle),
+            body: AppActionView(
               // Full-bleed: every row here is a ListTile, which insets itself.
               contentPadding: EdgeInsets.zero,
               content: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   _AccountHeader(user: user, profile: profile),
-                  SdSectionHeaderV2(l10n.accountSectionProfile),
+                  AppSectionHeader(l10n.accountSectionProfile),
                   _ProfileSection(user: user, profile: profile),
-                  SdSectionHeaderV2(l10n.accountSectionSubscription),
+                  AppSectionHeader(l10n.accountSectionSubscription),
                   const _PremiumSection(),
                   _DeleteAccountTile(
                     deleting: _deleting,
@@ -114,20 +117,20 @@ class _DataNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        SdSpacingConstant.w16,
-        SdSpacingConstant.h24,
-        SdSpacingConstant.w16,
+        SDSpacingConstant.w16,
+        SDSpacingConstant.h24,
+        SDSpacingConstant.w16,
         0,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          SdIconV2(
-            icon: AppIconConstant.locked,
-            size: AppIconSize.xSmall,
-            color: context.colorScheme.onSurfaceVariant,
+          SDIcon(
+            AppIconConstant.locked,
+            size: SDIconSize.small,
+            color: context.palette.muted,
           ),
-          SizedBox(width: SdSpacingConstant.w8),
+          SizedBox(width: SDSpacingConstant.w8),
           Expanded(
             child: Text(
               context.l10n.accountDataNote,
@@ -155,26 +158,26 @@ class _SignOutButton extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
 
     if (signingOut) return;
-    final bool? confirmed = await showSdDialogV2<bool>(
+    final bool? confirmed = await showSDDialog<bool>(
       context,
-      builder: (BuildContext dialogContext) => SdDialogV2(
-        title: l10n.settingsSignOutConfirmTitle,
-        content: Text(
-          l10n.settingsSignOutConfirmBody,
-          style: AppTextStyle.bodyMedium,
-        ),
-        actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.text,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: l10n.commonCancel,
-          ),
-          SdButtonV2(
-            variant: SdButtonVariantV2.primary,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: l10n.settingsSignOut,
-          ),
-        ],
+      dialog: Builder(
+        builder: (BuildContext dialogContext) {
+          return SDDialog(
+            title: l10n.settingsSignOutConfirmTitle,
+            body: l10n.settingsSignOutConfirmBody,
+            actions: <Widget>[
+              SDButton(
+                label: l10n.commonCancel,
+                variant: SDButtonVariant.secondary,
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+              ),
+              SDButton(
+                label: l10n.settingsSignOut,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+              ),
+            ],
+          );
+        },
       ),
     );
 
@@ -185,7 +188,10 @@ class _SignOutButton extends ConsumerWidget {
       // False is the device still owing the server, which is the one case where the account keeps this session: wiping now would take records nothing else holds.
       if (!await ref.read(accountControllerProvider).signOut()) {
         if (context.mounted) {
-          SdSnackBarUtilsV2.error(context, l10n.accountSignOutBlocked);
+          SDNotice(
+            message: l10n.accountSignOutBlocked,
+            kind: SDNoticeKind.error,
+          ).show(context);
         }
 
         return;
@@ -195,7 +201,10 @@ class _SignOutButton extends ConsumerWidget {
     } catch (_) {
       // Logged where it happened; the session survives, so retrying is the advice.
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.accountSignOutBlocked);
+        SDNotice(
+          message: l10n.accountSignOutBlocked,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (context.mounted) onSigningOutChanged(false);
@@ -204,13 +213,12 @@ class _SignOutButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SdButtonV2(
-      variant: SdButtonVariantV2.primary,
-      onPressed: signingOut ? null : () => _signOut(context, ref),
+    return SDButton(
       label: signingOut
           ? context.l10n.accountSignOutSyncing
           : context.l10n.settingsSignOut,
       icon: AppIconConstant.signOut,
+      onPressed: signingOut ? null : () => _signOut(context, ref),
     );
   }
 }

@@ -21,30 +21,14 @@ class _DeleteAccountTile extends ConsumerWidget {
 
     if (deleting) return;
 
-    final bool? confirmed = await showSdDialogV2<bool>(
-      context,
-      builder: (BuildContext dialogContext) => SdDialogV2(
-        title: l10n.accountDeleteConfirmTitle,
-        content: Text(
-          l10n.accountDeleteConfirmBody,
-          style: AppTextStyle.bodyMedium,
-        ),
-        actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.text,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: l10n.commonCancel,
-          ),
-          SdButtonV2(
-            variant: SdButtonVariantV2.destructive,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: l10n.accountDeleteConfirmAction,
-          ),
-        ],
-      ),
-    );
+    final bool confirmed = await SDConfirmDialog(
+      title: l10n.accountDeleteConfirmTitle,
+      body: l10n.accountDeleteConfirmBody,
+      confirmLabel: l10n.accountDeleteConfirmAction,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
 
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
 
     onDeletingChanged(true);
     try {
@@ -53,17 +37,23 @@ class _DeleteAccountTile extends ConsumerWidget {
       // This screen assumes an account; without one it would sit empty.
       if (context.mounted) {
         context.pop();
-        SdSnackBarUtilsV2.success(context, l10n.accountDeleteDone);
+        SDNotice(message: l10n.accountDeleteDone).show(context);
       }
     } on AuthException catch (e) {
       // Backing out of the Apple re-authorisation sheet is a change of mind, not a failure.
       if (e.error != AuthError.cancelled && context.mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.accountDeleteFailed);
+        SDNotice(
+          message: l10n.accountDeleteFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } catch (_) {
       // The account survives a failure, so retrying is the right advice.
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.accountDeleteFailed);
+        SDNotice(
+          message: l10n.accountDeleteFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       // The screen outlives this row's rebuild either way: on success it has
@@ -80,14 +70,14 @@ class _DeleteAccountTile extends ConsumerWidget {
     // warning, and the dialog behind the tap is what actually confirms it.
     return SettingsTile(
       icon: AppIconConstant.deleteForever,
-      titleColor: context.colorScheme.error,
+      titleColor: context.palette.danger,
       title: deleting ? l10n.commonDeleting : l10n.accountDelete,
       trailing: deleting
           ? SizedBox.square(
-              dimension: SdSpacingConstant.r20,
+              dimension: SDSpacingConstant.r20,
               child: CircularProgressIndicator(
-                strokeWidth: SdSpacingConstant.w2,
-                color: context.colorScheme.error,
+                strokeWidth: SDSpacingConstant.w2,
+                color: context.palette.danger,
               ),
             )
           : null,
@@ -110,7 +100,7 @@ class _BusyOverlay extends StatelessWidget {
   final String? message;
 
   /// Big enough to read as the screen's own wait, not a row's.
-  static double get spinnerSize => SdSpacingConstant.r28;
+  static double get spinnerSize => SDSpacingConstant.r28;
 
   @override
   Widget build(BuildContext context) {
@@ -118,16 +108,16 @@ class _BusyOverlay extends StatelessWidget {
       child: Stack(
         children: <Widget>[
           // The same barrier a dialog puts up, and for the same reason: it swallows the taps.
-          ModalBarrier(color: context.sdTheme.barrier, dismissible: false),
+          const ModalBarrier(color: Colors.black54, dismissible: false),
           // A card of its own, like a dialog: it sits outside the scaffold, so this Material is also what gives the text its theme — without it Flutter draws the yellow "no Material" underline.
           Center(
             child: Material(
-              color: context.sdTheme.surfaceModal,
-              borderRadius: BorderRadius.circular(SdCardV2.radius),
+              color: context.palette.surface,
+              borderRadius: BorderRadius.circular(SDSpacingConstant.r24),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: SdSpacingConstant.w24,
-                  vertical: SdSpacingConstant.h20,
+                  horizontal: SDSpacingConstant.w24,
+                  vertical: SDSpacingConstant.h20,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -135,15 +125,15 @@ class _BusyOverlay extends StatelessWidget {
                     SizedBox.square(
                       dimension: spinnerSize,
                       child: CircularProgressIndicator(
-                        strokeWidth: SdSpacingConstant.w2,
-                        color: context.colorScheme.primary,
+                        strokeWidth: SDSpacingConstant.w2,
+                        color: context.palette.primary,
                       ),
                     ),
                     if (message != null) ...<Widget>[
-                      SizedBox(height: SdSpacingConstant.h16),
+                      SizedBox(height: SDSpacingConstant.h16),
                       ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxWidth: SdSpacingConstant.w240,
+                          maxWidth: SDSpacingConstant.w240,
                         ),
                         child: Text(
                           message!,

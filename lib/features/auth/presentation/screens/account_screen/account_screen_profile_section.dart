@@ -16,7 +16,7 @@ class _ProfileSection extends ConsumerWidget {
     if (name == null) return;
     await ref.read(accountControllerProvider).updateDisplayName(name);
     if (context.mounted) {
-      SdSnackBarUtilsV2.success(context, l10n.accountNameUpdated);
+      SDNotice(message: l10n.accountNameUpdated).show(context);
     }
   }
 
@@ -30,25 +30,22 @@ class _ProfileSection extends ConsumerWidget {
     return Column(
       children: <Widget>[
         ListTile(
-          leading: SdIconV2(
-            icon: AppIconConstant.profileName,
-            size: AppIconSize.medium,
+          leading: const SDIcon(
+            AppIconConstant.profileName,
+            size: SDIconSize.large,
           ),
           title: Text(l10n.accountName, style: AppTextStyle.bodyLarge),
           subtitle: Text(
             name ?? l10n.accountNoName,
             style: AppTextStyle.bodyMedium.secondary,
           ),
-          trailing: SdIconV2(
-            icon: AppIconConstant.edit,
-            size: AppIconSize.medium,
-          ),
+          trailing: const SDIcon(AppIconConstant.edit, size: SDIconSize.large),
           onTap: () => _editName(context, ref),
         ),
         ListTile(
-          leading: SdIconV2(
-            icon: AppIconConstant.profileEmail,
-            size: AppIconSize.medium,
+          leading: const SDIcon(
+            AppIconConstant.profileEmail,
+            size: SDIconSize.large,
           ),
           title: Text(l10n.accountEmail, style: AppTextStyle.bodyLarge),
           subtitle: Text(
@@ -59,9 +56,9 @@ class _ProfileSection extends ConsumerWidget {
         ),
         if (createdAt != null)
           ListTile(
-            leading: SdIconV2(
-              icon: AppIconConstant.profileCreated,
-              size: AppIconSize.medium,
+            leading: const SDIcon(
+              AppIconConstant.profileCreated,
+              size: SDIconSize.large,
             ),
             title: Text(l10n.accountMemberSince, style: AppTextStyle.bodyLarge),
             subtitle: Text(

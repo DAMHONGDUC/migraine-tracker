@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_icons/simple_icons.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_action_view.dart';
+import '../../../../../core/widgets/app_benefit_row.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../domain/enums/auth_error.dart';
 import '../../../domain/enums/auth_provider_kind.dart';
@@ -58,13 +61,16 @@ class LoginScreen extends ConsumerWidget {
       final AuthError? error = next.error;
       if (error == null) return;
 
-      SdSnackBarUtilsV2.error(context, _errorMessage(l10n, error));
+      SDNotice(
+        message: _errorMessage(l10n, error),
+        kind: SDNoticeKind.error,
+      ).show(context);
     });
 
-    return SdScaffoldV2(
-      title: Text(l10n.loginTitle, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: l10n.loginTitle),
       // Scrolls: long locales and large text sizes can make the pitch overflow.
-      body: SdActionViewV2(
+      body: AppActionView(
         content: const _Pitch(),
         actions: <Widget>[
           _ProviderButtons(
@@ -73,9 +79,11 @@ class LoginScreen extends ConsumerWidget {
                 _signIn(context, ref, provider),
           ),
           // Text, not a button: the two provider buttons above are the offer, and a third button under them reads as a third way in.
-          SdTextActionV2(
+          SDButton(
             label: l10n.loginNotNow,
-            onTap: state.isBusy ? null : () => context.pop(false),
+            variant: SDButtonVariant.secondary,
+            size: SDButtonSize.small,
+            onPressed: state.isBusy ? null : () => context.pop(false),
           ),
         ],
       ),
