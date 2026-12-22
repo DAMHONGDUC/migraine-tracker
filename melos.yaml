@@ -26,5 +26,5 @@ ide:
   intellij: false
 
 # No `scripts:` here. The commands a human types are make targets — `make`
-# lists them — defined by packages/script-tools/flutter/flutter.mk, which the
+# lists them — defined by packages/script-tools/common/commands.mk, which the
 # root Makefile includes. Melos only bootstraps the packages.
