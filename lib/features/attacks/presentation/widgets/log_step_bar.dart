@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:step_progress/step_progress.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../controllers/log_controller.dart' show LogStep;
 
 /// The flow's progress as a floating bottom bar.
@@ -24,35 +24,24 @@ class LogStepBar extends StatelessWidget {
     };
     final content = SizedBox(
       // Same height as the shell's nav pill, so the two bars line up.
-      height: SdContentPaddingV2.floatingBarHeight,
+      height: SDDimension.navHeight,
       child: _StepProgress(currentStep: currentStep),
     );
 
-    // Glass off: plain surface bar, matching the old non-glass tracking bar.
-    if (!SdGlassV2.isSupported) {
+    if (!context.sdLook.glass) {
       return Material(
         color: AppColors.surface,
         child: SafeArea(top: false, child: content),
       );
     }
 
-    // - Glass on: floating frosted pill, same margins/offset as the nav pill. - Child's bottom inset removed to avoid a double gap.
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        SdContentPaddingV2.floatingBarHorizontal,
-        0,
-        SdContentPaddingV2.floatingBarHorizontal,
-        SdContentPaddingV2.navBarOffset(context),
-      ),
-      child: LiquidGlass.withOwnLayer(
-        settings: kChromeGlass,
-        shape: LiquidRoundedSuperellipse(
-          borderRadius: SdContentPaddingV2.floatingBarRadius,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: MediaQuery.removePadding(
-          context: context,
-          removeBottom: true,
+    // A floating pill where the tab bar floats; the inset under it is taken once, here.
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
+        child: SDGlass(
+          borderRadius: BorderRadius.circular(SDDimension.navHeight / 2),
           child: content,
         ),
       ),
@@ -67,17 +56,16 @@ class _StepProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
+    final scheme = context.palette;
     final l10n = context.l10n;
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: SdSpacingConstant.w16,
-      ).copyWith(top: SdSpacingConstant.h2),
+      padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16)
+          .copyWith(top: SDSpacingConstant.h2),
       child: Center(
         child: StepProgress(
           totalSteps: 4,
           currentStep: currentStep,
-          stepNodeSize: SdSpacingConstant.r20,
+          stepNodeSize: SDSpacingConstant.r20,
           nodeTitles: [
             l10n.stepIntensity,
             l10n.stepLocation,
@@ -87,7 +75,7 @@ class _StepProgress extends StatelessWidget {
           visibilityOptions: StepProgressVisibilityOptions.nodeThenLine,
           theme: StepProgressThemeData(
             activeForegroundColor: scheme.primary,
-            defaultForegroundColor: scheme.surfaceContainerHigh,
+            defaultForegroundColor: context.palette.segment,
             stepAnimationDuration: const Duration(milliseconds: 200),
             nodeLabelAlignment: StepLabelAlignment.bottom,
             nodeLabelStyle: StepLabelStyle(
@@ -100,7 +88,7 @@ class _StepProgress extends StatelessWidget {
             stepLineStyle: StepLineStyle(
               lineThickness: 3,
               activeColor: scheme.primary,
-              foregroundColor: scheme.surfaceContainerHigh,
+              foregroundColor: context.palette.segment,
               borderRadius: const Radius.circular(2),
             ),
           ),
