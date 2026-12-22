@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_router.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_refresh.dart';
 import '../../../../../core/widgets/weather/current_weather_card.dart';
 import '../../../../attacks/presentation/widgets/attack_in_progress_card.dart';
 import '../../../../attacks/providers.dart';
@@ -57,32 +59,24 @@ class DashboardScreen extends ConsumerWidget {
       const DashboardExploreSection(),
     ];
 
-    return SdScaffoldV2(
-      title: Text(
+    return SDScaffold(
+      header: AppHeader(
         // The first name alone: "Hi, Dam Hong Duc" is a form field read aloud, and the app bar has one line to give it.
-        firstName == null
+        title: firstName == null
             ? l10n.dashboardGreeting
             : l10n.dashboardGreetingNamed(firstName),
-        style: AppTextStyle.titleLarge,
-      ),
-      actions: <Widget>[
-        // The number, not a dot: how many are waiting is what decides whether the user opens the list now or later.
-        SdBadgeV2(
-          // Red, not the app's lavender accent.
-          color: context.colorScheme.error,
-          count: ref.watch(unreadNotificationCountProvider).value ?? 0,
-          showing: (ref.watch(unreadNotificationCountProvider).value ?? 0) > 0,
-          child: SdAppBarButtonV2(
+        actions: <Widget>[
+          // The number, not a dot: how many are waiting is what decides whether the user opens the list now or later.
+          SDRoundButton(
             icon: AppIconConstant.notifications,
-            tooltip: l10n.notificationsA11yOpen,
-            onPressed: () =>
-                context.pushNamed<void>(AppRoutes.notifications.name),
+            label: l10n.notificationsA11yOpen,
+            onTap: () => context.pushNamed<void>(AppRoutes.notifications.name),
+            badge: ref.watch(unreadNotificationCountProvider).value ?? 0,
           ),
-        ),
-        SizedBox(width: SdSpacingConstant.w12),
-      ],
-      body: SdRefreshIndicatorV2(
-        onRefresh: () => SdRefreshIndicatorV2.run(() {
+        ],
+      ),
+      body: SDRefreshIndicator(
+        onRefresh: () => AppRefresh.run(() {
           ref
             ..invalidate(attacksStreamProvider)
             ..invalidate(medicationRemindersStreamProvider)
@@ -92,10 +86,10 @@ class DashboardScreen extends ConsumerWidget {
         }),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: SdContentPaddingV2.screen(context, floatingNav: true),
+          padding: AppPadding.screen(context, floatingNav: true),
           children: [
             for (int i = 0; i < sections.length; i++) ...[
-              if (i > 0) SizedBox(height: SdContentPaddingV2.sectionGap),
+              if (i > 0) SizedBox(height: AppPadding.sectionGap),
               sections[i],
             ],
           ],

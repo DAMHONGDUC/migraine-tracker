@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/navigation_utils.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../history/domain/enums/history_view_mode.dart';
@@ -22,10 +22,10 @@ class QuickAccessSection extends ConsumerWidget {
 
   /// Summed from a cell's contents: the padding, the glyph, the gap and ONE line of label.
   static double get cellHeight =>
-      SdSpacingConstant.h12 * 2 +
-      AppIconSize.large +
-      SdSpacingConstant.h6 +
-      SdSpacingConstant.h20;
+      SDSpacingConstant.h12 * 2 +
+      SDIconSize.large.dimension +
+      SDSpacingConstant.h6 +
+      SDSpacingConstant.h20;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,12 +64,13 @@ class QuickAccessSection extends ConsumerWidget {
       itemCount: shortcuts.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: _columns,
-        crossAxisSpacing: SdContentPaddingV2.listItemGap,
-        mainAxisSpacing: SdContentPaddingV2.listItemGap,
+        crossAxisSpacing: AppPadding.listItemGap,
+        mainAxisSpacing: AppPadding.listItemGap,
         mainAxisExtent: cellHeight,
       ),
-      itemBuilder: (BuildContext context, int index) =>
-          _QuickAccessCard(shortcut: shortcuts[index]),
+      itemBuilder: (BuildContext context, int index) {
+        return _QuickAccessCard(shortcut: shortcuts[index]);
+      },
     );
   }
 }
@@ -96,33 +97,27 @@ class _QuickAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdCardV2(
+    return SDCard(
       onTap: shortcut.onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: SdSpacingConstant.h12,
-          horizontal: SdSpacingConstant.w8,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            // Plain text colour, not the accent: a grid of lavender glyphs under the lavender log button was two accents arguing.
-            SdIconV2(
-              icon: shortcut.icon,
-              size: AppIconSize.small,
-              color: AppColors.textPrimary,
-            ),
-            SizedBox(height: SdSpacingConstant.h6),
-            // One line now that every label fits one.
-            Text(
-              shortcut.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.labelLarge,
-            ),
-          ],
-        ),
+      padding: EdgeInsets.symmetric(
+        vertical: SDSpacingConstant.h12,
+        horizontal: SDSpacingConstant.w8,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          // Plain text colour, not the accent: a grid of lavender glyphs under the lavender log button was two accents arguing.
+          SDIcon(shortcut.icon, color: AppColors.textPrimary),
+          SizedBox(height: SDSpacingConstant.h6),
+          // One line now that every label fits one.
+          Text(
+            shortcut.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppTextStyle.labelLarge,
+          ),
+        ],
       ),
     );
   }
