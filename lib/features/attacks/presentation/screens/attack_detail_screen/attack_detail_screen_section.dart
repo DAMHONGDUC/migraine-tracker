@@ -14,13 +14,13 @@ class _Section extends StatelessWidget {
         if (title != null) ...[
           Padding(
             padding: EdgeInsets.only(
-              left: SdSpacingConstant.w4,
-              bottom: SdSpacingConstant.h8,
+              left: SDSpacingConstant.w4,
+              bottom: SDSpacingConstant.h8,
             ),
             child: Text(title!, style: AppTextStyle.titleSmall.secondary),
           ),
         ],
-        SdCardV2(child: Column(children: children)),
+        SDCard(child: Column(children: children)),
       ],
     );
   }

@@ -23,7 +23,7 @@ class AttackShareController {
     required GlobalKey boundaryKey,
     required String attackId,
   }) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackShare,
       'Share attack card',
       <String, Object?>{'attackId': attackId},
@@ -45,7 +45,7 @@ class AttackShareController {
           .read(exportSharerProvider)
           .shareFile(path: path, mimeType: _mimeType);
       AppAnalytics.logAttackShared();
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.attackShare,
         'Shared attack card',
         <String, Object?>{'attackId': attackId, 'bytes': bytes.length},
@@ -53,7 +53,7 @@ class AttackShareController {
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackShare,
         'Failed to share attack card',
         error: error,
