@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+import 'package:system_design_charts/system_design_charts.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
+import '../../../../core/widgets/charts/app_chart.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/enums/health_range.dart';
 import '../../domain/services/health_range_buckets.dart';
@@ -48,35 +50,29 @@ class HealthRangeChart extends StatelessWidget {
     if (buckets.isEmpty) {
       // The plot's own height, so an empty window does not collapse the card and then push it open again when the bars arrive.
       return SizedBox(
-        height: SdChartStyleV2.plotHeight,
-        child: SdEmptyStateV2(
+        height: SDChartStyle.plotHeight,
+        child: SDEmptyState(
           icon: AppIconConstant.barChart,
-          message: l10n.healthRangeEmpty,
-          size: SdEmptyStateSizeV2.compact,
+          title: l10n.healthRangeEmpty,
+          kind: SDEmptyKind.section,
         ),
       );
     }
 
-    // Not SdChartFrameV2: that one carries a title, and the card heading plus the range selector already say what this is — a third label above the bars.
-    return Semantics(
-      container: true,
-      label: semanticsLabel,
-      // Bars say nothing to VoiceOver; the label above stands in for them.
-      child: ExcludeSemantics(
-        child: SizedBox(
-          height: SdChartStyleV2.plotHeight,
-          child: SdBarChartV2(
-            bars: <SdBarV2>[
-              for (final HealthBucket bucket in buckets)
-                SdBarV2(
-                  value: bucket.value,
-                  label: labelled ? _label(l10n, bucket.start) : '',
-                ),
-            ],
-            color: color,
-            tooltip: tooltip,
-          ),
-        ),
+    // Untitled: the card heading and the range selector already say what this is.
+    return AppChart(
+      summary: semanticsLabel,
+      height: SDChartStyle.plotHeight,
+      child: SDBarChart(
+        bars: <SDBar>[
+          for (final HealthBucket bucket in buckets)
+            SDBar(
+              value: bucket.value,
+              label: labelled ? _label(l10n, bucket.start) : '',
+            ),
+        ],
+        color: color,
+        tooltip: tooltip,
       ),
     );
   }

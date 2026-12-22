@@ -65,41 +65,43 @@ class _TabCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SdRefreshIndicatorV2(
-      onRefresh: () => SdRefreshIndicatorV2.run(() => _refresh(ref)),
+    return SDRefreshIndicator(
+      onRefresh: () => AppRefresh.run(() => _refresh(ref)),
       child: ListView(
         // Its own controller per tab, kept by the IndexedStack above — which is what makes a tab come back where it was left.
         key: PageStorageKey<InsightsTab>(tab),
         physics: const AlwaysScrollableScrollPhysics(),
         // The tab strip already took the app bar's gap, so this adds only the strip's own separation and the bottom clearance.
         padding: EdgeInsets.fromLTRB(
-          SdContentPaddingV2.horizontal,
+          AppPadding.horizontal,
           0,
-          SdContentPaddingV2.horizontal,
-          SdContentPaddingV2.bottom(context, floatingNav: true),
+          AppPadding.horizontal,
+          AppPadding.bottom(context, floatingNav: true),
         ),
         children: <Widget>[_card(ref)],
       ),
     );
   }
 
-  Widget _card(WidgetRef ref) => switch (tab) {
-    InsightsTab.pressure => switch (ref.watch(correlationResultProvider)) {
-      AsyncData<CorrelationResult>(value: final CorrelationResult value) =>
-        PressureCard(result: value),
-      // Nothing rather than a spinner: the engine resolves in a frame or two, and a placeholder that flashes is louder than a card arriving late.
-      _ => const SizedBox.shrink(),
-    },
-    InsightsTab.activity => switch (ref.watch(
-      exertionCorrelationResultProvider,
-    )) {
-      AsyncData<ExertionCorrelationResult>(
-        value: final ExertionCorrelationResult value,
-      ) =>
-        ActivityCard(result: value),
-      _ => const SizedBox.shrink(),
-    },
-    InsightsTab.sleep => const SleepCard(),
-    InsightsTab.factors => const FactorsCard(),
-  };
+  Widget _card(WidgetRef ref) {
+    return switch (tab) {
+      InsightsTab.pressure => switch (ref.watch(correlationResultProvider)) {
+        AsyncData<CorrelationResult>(value: final CorrelationResult value) =>
+          PressureCard(result: value),
+        // Nothing rather than a spinner: the engine resolves in a frame or two, and a placeholder that flashes is louder than a card arriving late.
+        _ => const SizedBox.shrink(),
+      },
+      InsightsTab.activity => switch (ref.watch(
+        exertionCorrelationResultProvider,
+      )) {
+        AsyncData<ExertionCorrelationResult>(
+          value: final ExertionCorrelationResult value,
+        ) =>
+          ActivityCard(result: value),
+        _ => const SizedBox.shrink(),
+      },
+      InsightsTab.sleep => const SleepCard(),
+      InsightsTab.factors => const FactorsCard(),
+    };
+  }
 }

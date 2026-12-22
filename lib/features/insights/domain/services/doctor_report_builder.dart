@@ -121,17 +121,22 @@ class DoctorReportBuilder {
     doc.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        footer: (context) => pw.Padding(
-          padding: const pw.EdgeInsets.only(top: 12),
-          child: pw.Text(
-            strings.disclaimer,
-            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
-          ),
-        ),
+        footer: (context) {
+          return pw.Padding(
+            padding: const pw.EdgeInsets.only(top: 12),
+            child: pw.Text(
+              strings.disclaimer,
+              style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+            ),
+          );
+        },
         build: (context) => [
           pw.Text(
             strings.title,
-            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+            style: const pw.TextStyle(
+              fontSize: 20,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
           pw.SizedBox(height: 4),
           pw.Text(
@@ -141,14 +146,20 @@ class DoctorReportBuilder {
           pw.SizedBox(height: 16),
           pw.Text(
             strings.summaryTitle,
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+            style: const pw.TextStyle(
+              fontSize: 14,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
           pw.SizedBox(height: 8),
           _summaryTable(recent, correlation, midas, strings, now),
           pw.SizedBox(height: 16),
           pw.Text(
             strings.tableTitle,
-            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+            style: const pw.TextStyle(
+              fontSize: 14,
+              fontWeight: pw.FontWeight.bold,
+            ),
           ),
           pw.SizedBox(height: 8),
           _attackTable(recent, strings),
@@ -191,9 +202,8 @@ class DoctorReportBuilder {
         [
           strings.monthlyDays,
           _monthlyDaysLabel(
-            const MigraineDaysEngine(
-              months: _periodMonths,
-            ).analyze(attacks, now: now),
+            const MigraineDaysEngine(months: _periodMonths)
+                .analyze(attacks, now: now),
           ),
         ],
       // One row per medication that has outcomes.
@@ -214,16 +224,14 @@ class DoctorReportBuilder {
         [
           strings.medicationDays,
           _monthlyIntakeLabel(
-            const MedicationOveruseEngine(
-              months: _periodMonths,
-            ).analyze(attacks, now: now),
+            const MedicationOveruseEngine(months: _periodMonths)
+                .analyze(attacks, now: now),
           ),
         ],
       // Only when a month is actually at or over it: absent is the good news and does not need a line in a document a doctor skims.
       if (_overuseLabel(
-            const MedicationOveruseEngine(
-              months: _periodMonths,
-            ).analyze(attacks, now: now),
+            const MedicationOveruseEngine(months: _periodMonths)
+                .analyze(attacks, now: now),
           )
           case final String label)
         [strings.medicationOveruse, label],
@@ -373,7 +381,10 @@ class DoctorReportBuilder {
   pw.Widget _attackTable(List<Attack> attacks, DoctorReportStrings strings) {
     final dateFormat = DateFormat('yyyy-MM-dd HH:mm');
     return pw.TableHelper.fromTextArray(
-      headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+      headerStyle: const pw.TextStyle(
+        fontSize: 9,
+        fontWeight: pw.FontWeight.bold,
+      ),
       cellStyle: const pw.TextStyle(fontSize: 9),
       headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
       headers: [

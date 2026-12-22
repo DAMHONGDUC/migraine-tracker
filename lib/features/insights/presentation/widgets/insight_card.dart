@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 
 /// The shell every insight on the Insights screen wears: a card with its title, then the body that says what the analysis found.
 class InsightCard extends StatelessWidget {
@@ -34,7 +34,7 @@ class InsightCard extends StatelessWidget {
 
   /// The horizontal inset every card holds its content at. Public because
   /// [InsightCardDivider] cancels exactly this and the two must not drift.
-  static double get gutter => SdSpacingConstant.w20;
+  static double get gutter => SDSpacingConstant.w20;
 
   /// The vertical rhythm inside a card, and the one number every part of one
   /// is separated by: the space above the first item, the space either side of
@@ -47,53 +47,47 @@ class InsightCard extends StatelessWidget {
   /// below it are only even if one place decides both: they were 20 and 0
   /// under the switch rows, which reads as the divider hanging off the row
   /// above it.
-  static double get stackGap => SdSpacingConstant.h20;
+  static double get stackGap => SDSpacingConstant.h20;
 
   @override
   Widget build(BuildContext context) {
-    return SdCardV2(
+    return SDCard(
       onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: gutter, vertical: stackGap),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // A card with nothing to put on that row skips it entirely, rather than opening on 16pt of empty.
-            if (title != null ||
-                trailing != null ||
-                onInfo != null ||
-                onTap != null) ...<Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: title == null
-                        ? const SizedBox.shrink()
-                        : Text(title!, style: AppTextStyle.titleMedium),
+      padding: EdgeInsets.symmetric(horizontal: gutter, vertical: stackGap),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // A card with nothing to put on that row skips it entirely, rather than opening on 16pt of empty.
+          if (title != null ||
+              trailing != null ||
+              onInfo != null ||
+              onTap != null) ...<Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: title == null
+                      ? const SizedBox.shrink()
+                      : Text(title!, style: AppTextStyle.titleMedium),
+                ),
+                if (onInfo != null)
+                  SDRoundButton(
+                    icon: AppIconConstant.info,
+                    label: context.l10n.insightsExplainTooltip,
+                    onTap: onInfo,
+                    iconColor: context.palette.muted,
                   ),
-                  if (onInfo != null)
-                    SdIconButtonV2(
-                      icon: SdIconV2(
-                        icon: AppIconConstant.info,
-                        size: AppIconSize.small,
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
-                      tooltip: context.l10n.insightsExplainTooltip,
-                      onPressed: onInfo,
-                    ),
-                  ?trailing,
-                  if (onTap != null)
-                    SdIconV2(
-                      icon: AppIconConstant.disclosure,
-                      size: AppIconSize.small,
-                      color: context.colorScheme.onSurfaceVariant,
-                    ),
-                ],
-              ),
-              SizedBox(height: stackGap),
-            ],
-            child,
+                ?trailing,
+                if (onTap != null)
+                  SDIcon(
+                    AppIconConstant.disclosure,
+                    color: context.palette.muted,
+                  ),
+              ],
+            ),
+            SizedBox(height: stackGap),
           ],
-        ),
+          child,
+        ],
       ),
     );
   }
@@ -119,14 +113,15 @@ class InsightCardDivider extends StatelessWidget {
     final double bleed = InsightCard.gutter * 2;
 
     return SizedBox(
-      height: SdSpacingConstant.h1,
+      height: SDSpacingConstant.h1,
       child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) =>
-            OverflowBox(
-              minWidth: constraints.maxWidth + bleed,
-              maxWidth: constraints.maxWidth + bleed,
-              child: const SdDividerV2(),
-            ),
+        builder: (BuildContext context, BoxConstraints constraints) {
+          return OverflowBox(
+            minWidth: constraints.maxWidth + bleed,
+            maxWidth: constraints.maxWidth + bleed,
+            child: const SDDivider(),
+          );
+        },
       ),
     );
   }
