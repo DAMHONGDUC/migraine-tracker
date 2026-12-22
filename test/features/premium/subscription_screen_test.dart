@@ -38,25 +38,26 @@ void main() {
     await finishTest(tester);
   });
 
-  testWidgets('nothing for the store to manage hides the button, not the note', (
-    tester,
-  ) async {
-    // An account premium by the app_config allow-list has no purchase behind it, so the store hands back no page — and a button onto nothing reads as broken.
-    final PumpedApp app = await pumpApp(tester, premium: true);
+  testWidgets(
+    'nothing for the store to manage hides the button, not the note',
+    (tester) async {
+      // An account premium by the app_config allow-list has no purchase behind it, so the store hands back no page — and a button onto nothing reads as broken.
+      final PumpedApp app = await pumpApp(tester, premium: true);
 
-    app.purchases.management = null;
+      app.purchases.management = null;
 
-    await openSettings(tester);
-    await tapVisible(tester, find.byType(PremiumSettingsTile));
-    await tester.pump(const Duration(milliseconds: 300));
+      await openSettings(tester);
+      await tapVisible(tester, find.byType(PremiumSettingsTile));
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Manage subscription'), findsNothing);
-    expect(
-      find.textContaining('Manage or cancel your subscription'),
-      findsOneWidget,
-    );
-    await finishTest(tester);
-  });
+      expect(find.text('Manage subscription'), findsNothing);
+      expect(
+        find.textContaining('Manage or cancel your subscription'),
+        findsOneWidget,
+      );
+      await finishTest(tester);
+    },
+  );
 
   testWidgets('signed out: Settings still has the premium row', (tester) async {
     // It used to be hidden without an account.

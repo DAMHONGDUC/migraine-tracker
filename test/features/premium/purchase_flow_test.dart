@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/features/premium/domain/enums/purchase_error.dart';
 import 'package:migraine_tracker/features/premium/presentation/screens/paywall_screen/paywall_screen.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 import 'premium_gating_test.dart' show openPaywallFromAlertRow;
@@ -206,7 +205,7 @@ void main() {
     await tapVisible(tester, paywallCta());
     await tester.pump(const Duration(milliseconds: 400));
 
-    final Finder card = find.byType(SdSnackBarCardV2);
+    final Finder card = find.byType(SDNotice);
 
     expect(card, findsOneWidget);
     // - in the root overlay, not the route.
