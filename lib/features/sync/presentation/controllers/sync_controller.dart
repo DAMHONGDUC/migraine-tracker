@@ -93,12 +93,12 @@ class SyncController extends Notifier<SyncStatus> {
             .read(syncServiceProvider)
             .pushPending(user.uid, onProgress: _showProgress);
 
-        SdLogger.info(LogTagConstant.sync, 'Pending changes flushed', {
+        SDLogger.info(LogTagConstant.sync, 'Pending changes flushed', {
           'pushed': pushed,
         });
         flushed = true;
       } catch (error, stackTrace) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.sync,
           'Flushing pending changes failed',
           error: error,
@@ -120,7 +120,7 @@ class SyncController extends Notifier<SyncStatus> {
     final AuthUser? user = _currentUser();
 
     if (user == null || !user.isSignedIn) return false;
-    SdLogger.action(LogTagConstant.sync, 'Dev: sync everything now');
+    SDLogger.action(LogTagConstant.sync, 'Dev: sync everything now');
 
     bool synced = false;
 
@@ -128,7 +128,7 @@ class SyncController extends Notifier<SyncStatus> {
       try {
         await ref.read(syncCursorStoreProvider).clear();
       } catch (error, stackTrace) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.sync,
           'Clearing the cursors for a full sync failed',
           error: error,
@@ -158,7 +158,7 @@ class SyncController extends Notifier<SyncStatus> {
     try {
       await ref.read(syncServiceProvider).onSignedOut();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Clearing sync state failed',
         error: error,
@@ -181,7 +181,7 @@ class SyncController extends Notifier<SyncStatus> {
           .read(syncServiceProvider)
           .sync(uid, onProgress: _showProgress);
 
-      SdLogger.info(LogTagConstant.sync, 'Attacks synced', {
+      SDLogger.info(LogTagConstant.sync, 'Attacks synced', {
         'pushed': outcome.pushed,
         'pulled': outcome.pulled,
       });
@@ -191,7 +191,7 @@ class SyncController extends Notifier<SyncStatus> {
       );
       // Data is up there that this build cannot read: never expected, and invisible to the user, so it has to reach us some other way.
       if (outcome.unreadable > 0) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.sync,
           'Undecryptable synced attacks skipped',
           error: StateError('${outcome.unreadable} attack payloads unreadable'),
@@ -204,7 +204,7 @@ class SyncController extends Notifier<SyncStatus> {
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Attack sync failed',
         error: error,
@@ -228,13 +228,13 @@ class SyncController extends Notifier<SyncStatus> {
 
       // Every real push schedules one more that finds nothing — marking a record synced is itself a write. Logging those would bury the ones that moved something.
       if (pushed > 0) {
-        SdLogger.info(LogTagConstant.sync, 'Local changes pushed', {
+        SDLogger.info(LogTagConstant.sync, 'Local changes pushed', {
           'pushed': pushed,
         });
       }
     } catch (error, stackTrace) {
       failed = true;
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Pushing local changes failed',
         error: error,
@@ -273,7 +273,7 @@ class SyncController extends Notifier<SyncStatus> {
   void _scheduleRetry() {
     if (_retry?.isActive ?? false) return;
     if (_retries >= SyncConstant.pushRetryLimit) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.sync,
         'Push retries used up — waiting for the next launch, resume or write',
         <String, Object?>{'pending': state.pending},
@@ -283,7 +283,7 @@ class SyncController extends Notifier<SyncStatus> {
     _retries++;
     final Duration delay = _retryDelay;
 
-    SdLogger.info(LogTagConstant.sync, 'Push retry scheduled', {
+    SDLogger.info(LogTagConstant.sync, 'Push retry scheduled', {
       'inSeconds': delay.inSeconds,
       'pending': state.pending,
     });
@@ -310,7 +310,7 @@ class SyncController extends Notifier<SyncStatus> {
     try {
       return await ref.read(syncServiceProvider).pendingCount();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Counting pending changes failed',
         error: error,
@@ -331,7 +331,7 @@ class SyncController extends Notifier<SyncStatus> {
       return DateTime.now().toUtc().difference(last) <
           SyncConstant.automaticCooldown;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Reading the sync cooldown failed',
         error: error,
@@ -348,7 +348,7 @@ class SyncController extends Notifier<SyncStatus> {
           .read(syncCursorStoreProvider)
           .saveSyncedAt(uid, DateTime.now().toUtc());
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Recording the sync time failed',
         error: error,
@@ -362,7 +362,7 @@ class SyncController extends Notifier<SyncStatus> {
     try {
       return ref.read(authRepositoryProvider).currentUser;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Reading the signed-in user failed',
         error: error,
@@ -376,7 +376,7 @@ class SyncController extends Notifier<SyncStatus> {
     try {
       return await ref.read(syncServiceProvider).isFirstPull(uid);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Reading the sync cursor failed',
         error: error,

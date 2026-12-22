@@ -48,7 +48,7 @@ class _FirstFailure {
 
   void note(SyncCollection collection, Object error, StackTrace stackTrace) {
     // A warning, not an error: the repository already filed the non-fatal, and the caller logs the pass that failed.
-    SdLogger.warning(
+    SDLogger.warning(
       LogTagConstant.sync,
       'Syncing ${collection.name} failed — carrying on with the rest',
       error,
@@ -311,7 +311,7 @@ class SyncService {
     try {
       return binding.codec.decode(plaintext, id: change.id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Decoding a synced ${binding.collection.name} record failed',
         error: error,

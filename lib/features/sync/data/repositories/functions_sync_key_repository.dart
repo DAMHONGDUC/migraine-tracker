@@ -20,7 +20,7 @@ class FunctionsSyncKeyRepository implements SyncKeyRepository {
     final String? cached = _cachedKey;
 
     if (cached != null && _cachedUid == uid) {
-      SdLogger.debug(
+      SDLogger.debug(
         LogTagConstant.syncKey,
         '$callable served from memory',
         <String, Object?>{'uid': uid},
@@ -29,7 +29,7 @@ class FunctionsSyncKeyRepository implements SyncKeyRepository {
       return cached;
     }
 
-    SdLogger.action(LogTagConstant.syncKey, 'Call $callable', <String, Object?>{
+    SDLogger.action(LogTagConstant.syncKey, 'Call $callable', <String, Object?>{
       'uid': uid,
     });
     try {
@@ -40,7 +40,7 @@ class FunctionsSyncKeyRepository implements SyncKeyRepository {
 
       if (key is! String || key.isEmpty) {
         // The key itself is never logged — it decrypts the user's records. Its absence and its length are what a reader needs.
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.syncKey,
           '$callable returned no key',
           data: <String, Object?>{'uid': uid, 'keys': _shape(result.data)},
@@ -48,7 +48,7 @@ class FunctionsSyncKeyRepository implements SyncKeyRepository {
         throw StateError('getSyncKey returned no key');
       }
 
-      SdLogger.info(LogTagConstant.syncKey, '$callable ok', <String, Object?>{
+      SDLogger.info(LogTagConstant.syncKey, '$callable ok', <String, Object?>{
         'uid': uid,
         'keyLength': key.length,
       });
@@ -58,7 +58,7 @@ class FunctionsSyncKeyRepository implements SyncKeyRepository {
       return key;
     } on FirebaseFunctionsException catch (error, stackTrace) {
       // code/details carry what a plain toString() drops.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.syncKey,
         '$callable failed',
         error: error,
@@ -72,7 +72,7 @@ class FunctionsSyncKeyRepository implements SyncKeyRepository {
       );
       rethrow;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.syncKey,
         '$callable failed',
         error: error,
