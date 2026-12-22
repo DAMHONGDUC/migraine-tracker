@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../features/alerts/domain/enums/alert_registration_error.dart';
 import '../../../features/alerts/providers.dart';
@@ -45,7 +45,10 @@ class AlertsSection extends ConsumerWidget {
 
     ref.listen(alertsControllerProvider, (previous, next) {
       if (next.hasError && !next.isLoading) {
-        SdSnackBarUtilsV2.error(context, _errorMessage(l10n, next.error));
+        SDNotice(
+          message: _errorMessage(l10n, next.error),
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     });
 

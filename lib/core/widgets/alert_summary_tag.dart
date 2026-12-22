@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/alerts/domain/entities/alerts_settings.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../extensions/alerts_settings_label.dart';
 import '../extensions/context_extensions.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme_context.dart';
 
 /// Where the alert stands, as a tag rather than a line of grey text: "On ·
 /// 7 hPa", or "Off".
@@ -32,13 +33,13 @@ class AlertSummaryTag extends StatelessWidget {
     final AlertsSettings? value = settings;
 
     if (value == null || !value.enabled) {
-      return SdTagV2(
+      return SDTagPill(
         label: l10n.alertsStatusOff,
-        color: context.colorScheme.onSurfaceVariant,
+        color: context.palette.muted,
       );
     }
 
-    return SdTagV2(
+    return SDTagPill(
       label: value.summary(l10n),
       color: AppColors.intensity(value.thresholdHpa.round()),
     );
