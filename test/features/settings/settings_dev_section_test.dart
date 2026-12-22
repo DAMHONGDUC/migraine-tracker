@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -85,7 +85,7 @@ void main() {
               (String label) => tester.getRect(
                 find.ancestor(
                   of: find.text(label),
-                  matching: find.byType(SdButtonV2),
+                  matching: find.byType(SDButton),
                 ),
               ),
             )
