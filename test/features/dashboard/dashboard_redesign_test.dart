@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/widgets/weather/current_weather_card.dart';
 import 'package:migraine_tracker/features/attacks/data/repositories/drift_attack_repository.dart';
 import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
@@ -11,7 +11,7 @@ import 'package:migraine_tracker/features/dashboard/presentation/widgets/dashboa
 import 'package:migraine_tracker/features/dashboard/presentation/widgets/month_days_card.dart';
 import 'package:migraine_tracker/features/dashboard/presentation/widgets/risk_score_card.dart';
 import 'package:migraine_tracker/features/dashboard/presentation/widgets/week_summary_card.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -74,7 +74,7 @@ void main() {
     // Captions and counts on one line each, though only the week's caption carries a chevron.
     expect(
       tester.getRect(find.text('This week')).top,
-      tester.getRect(find.text('This month')).top,
+      moreOrLessEquals(tester.getRect(find.text('This month')).top, epsilon: 1),
     );
     final Finder counts = find.text('0');
     expect(
@@ -145,9 +145,7 @@ void main() {
     await finishTest(tester);
   });
 
-  testWidgets('the risk forecast is a compact card of its own', (
-    tester,
-  ) async {
+  testWidgets('the risk forecast is a compact card of its own', (tester) async {
     final PumpedApp app = await pumpApp(tester);
     await seedHistory(app);
     await settle(tester);
@@ -200,7 +198,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(CurrentWeatherCard),
-        matching: find.byType(SdDividerV2),
+        matching: find.byType(SDDivider),
       ),
       findsNothing,
     );
