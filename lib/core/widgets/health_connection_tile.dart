@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/health/domain/enums/health_data_kind.dart';
 import '../../features/health/providers.dart';
 import '../extensions/context_extensions.dart';
-import '../theme/app_icon_size.dart';
 import '../theme/app_text_style.dart';
+import '../theme/app_theme_context.dart';
 
 /// One Apple Health source's connect switch, at the top of the card that draws
 /// what it reads — sleep on the sleep tab, steps on the activity one, the cycle
@@ -39,11 +39,17 @@ class HealthConnectionTile extends ConsumerWidget {
 
       if (!context.mounted || connected) return;
 
-      SdSnackBarUtilsV2.error(context, context.l10n.healthConnectFailed);
+      SDNotice(
+        message: context.l10n.healthConnectFailed,
+        kind: SDNoticeKind.error,
+      ).show(context);
     } catch (_) {
       // The controller already logged it; the user needs the outcome.
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(context, context.l10n.healthConnectFailed);
+        SDNotice(
+          message: context.l10n.healthConnectFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     }
   }
@@ -58,16 +64,13 @@ class HealthConnectionTile extends ConsumerWidget {
     // Everything else here is something the app is telling the user; this is
     // the row they can act on, and a box is what separates the two without a
     // second colour or a second weight of type.
-    return Container(
-      decoration: BoxDecoration(
-        border: SdOutlineV2.border(context),
-        borderRadius: SdOutlineV2.borderRadius,
-      ),
+    return SDCard(
+      outline: context.palette.outline,
+      radius: SDSpacingConstant.r12,
       child: SwitchListTile(
         // Its own inset now: the card's gutter stops at the border, and content flush against a line reads as overflowing it.
-        contentPadding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w12),
-        shape: RoundedRectangleBorder(borderRadius: SdOutlineV2.borderRadius),
-        secondary: SdIconV2(icon: icon, size: AppIconSize.medium),
+        contentPadding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w12),
+        secondary: SDIcon(icon, size: SDIconSize.large),
         title: Text(title, style: AppTextStyle.bodyLarge),
         value: connected,
         onChanged: (bool value) => _toggle(context, ref, value),

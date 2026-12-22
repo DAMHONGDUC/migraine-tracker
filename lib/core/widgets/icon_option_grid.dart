@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../theme/app_colors.dart';
-import '../theme/app_icon_size.dart';
 import '../theme/app_text_style.dart';
 
 /// One option in an [IconOptionGrid]: a glyph, a word, and whether it is on.
@@ -35,7 +34,7 @@ class IconOptionGrid extends StatelessWidget {
   static const int optionsPerRow = 2;
 
   /// One line beside a glyph — a fixed row height, never an aspect ratio, so the tile's height has nothing to do with the screen's width.
-  static double get tileHeight => SdSpacingConstant.h64;
+  static double get tileHeight => SDSpacingConstant.h64;
 
   @override
   Widget build(BuildContext context) {
@@ -46,13 +45,14 @@ class IconOptionGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: optionsPerRow,
-        mainAxisSpacing: SdSpacingConstant.h8,
-        crossAxisSpacing: SdSpacingConstant.w8,
+        mainAxisSpacing: SDSpacingConstant.h8,
+        crossAxisSpacing: SDSpacingConstant.w8,
         mainAxisExtent: tileHeight,
       ),
       itemCount: options.length,
-      itemBuilder: (BuildContext context, int index) =>
-          _OptionTile(option: options[index]),
+      itemBuilder: (BuildContext context, int index) {
+        return _OptionTile(option: options[index]);
+      },
     );
   }
 }
@@ -68,21 +68,20 @@ class _OptionTile extends StatelessWidget {
     final Color color = selected ? AppColors.primary : AppColors.textSecondary;
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
-      label: option.label,
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: option.label,
         onTap: option.onToggled,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w16),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.14)
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
             border: Border.all(
               color: selected
                   ? AppColors.primary
@@ -92,12 +91,8 @@ class _OptionTile extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              SdIconV2(
-                icon: option.icon,
-                color: color,
-                size: AppIconSize.medium,
-              ),
-              SizedBox(width: SdSpacingConstant.w12),
+              SDIcon(option.icon, size: SDIconSize.large, color: color),
+              SizedBox(width: SDSpacingConstant.w12),
               Expanded(
                 child: Text(
                   option.label,
