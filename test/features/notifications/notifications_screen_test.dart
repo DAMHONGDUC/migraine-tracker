@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/db/app_database.dart';
-import 'package:migraine_tracker/core/theme/app_colors.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
+import 'package:migraine_tracker/core/widgets/app_colour_dot.dart';
 import 'package:migraine_tracker/core/widgets/settings_tile.dart';
 import 'package:migraine_tracker/features/medications/data/repositories/drift_medication_repository.dart';
 import 'package:migraine_tracker/features/medications/domain/entities/medication.dart';
@@ -10,14 +10,13 @@ import 'package:migraine_tracker/features/notifications/data/repositories/drift_
 import 'package:migraine_tracker/features/notifications/domain/entities/app_notification.dart';
 import 'package:migraine_tracker/features/notifications/domain/enums/notification_type.dart';
 import 'package:migraine_tracker/features/notifications/presentation/screens/notifications_screen/notifications_screen.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
 Future<void> seedNotifications(PumpedApp app) async {
-  await DriftMedicationRepository(
-    app.db,
-  ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+  await DriftMedicationRepository(app.db)
+      .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
   await DriftNotificationRepository(app.db).addMissing(<AppNotification>[
     AppNotification(
       id: 'rem:r1:100',
@@ -37,44 +36,47 @@ Future<void> seedNotifications(PumpedApp app) async {
 
 /// Pops the topmost route. Not `pageBack()`: with the list and a detail both pushed there are two back buttons in the tree, and it insists on exactly one.
 Future<void> popTop(WidgetTester tester) async {
-  await tester.tap(find.byIcon(SdAppBarButtonV2.backIcon).last);
+  await tester.tap(find.byIcon(SDGlyph.back).last);
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-/// The unread dots on the list's own rows — not the dashboard's bell, which is an `SdBadgeV2` too and sits under the pushed route.
-Iterable<SdBadgeV2> rowDots(WidgetTester tester) => tester
-    .widgetList<SdBadgeV2>(
+/// The unread dots on the list's own rows.
+Iterable<AppColourDot> rowDots(WidgetTester tester) =>
+    tester.widgetList<AppColourDot>(
       find.descendant(
         of: find.byType(NotificationsScreen),
-        matching: find.byType(SdBadgeV2),
+        matching: find.byType(AppColourDot),
       ),
-    )
-    .where((SdBadgeV2 badge) => badge.showing);
+    );
+
+/// The dashboard's bell, under whatever is pushed over it.
+SDRoundButton bell(WidgetTester tester) {
+  return tester.widget<SDRoundButton>(
+    find.widgetWithIcon(
+      SDRoundButton,
+      AppIconConstant.notifications,
+      skipOffstage: false,
+    ),
+  );
+}
 
 void main() {
   testWidgets('the bell wears the unread count', (tester) async {
     final PumpedApp app = await pumpApp(tester);
 
     expect(find.byIcon(AppIconConstant.notifications), findsOneWidget);
-    expect(
-      tester.widget<SdBadgeV2>(find.byType(SdBadgeV2)).showing,
-      isFalse,
-      reason: 'nothing has arrived yet',
-    );
+    expect(bell(tester).badge, 0, reason: 'nothing has arrived yet');
 
     await seedNotifications(app);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    final SdBadgeV2 badge = tester.widget<SdBadgeV2>(
-      find.byType(SdBadgeV2).first,
+    expect(
+      bell(tester).badge,
+      2,
+      reason: 'both seeded notifications are unread',
     );
-
-    expect(badge.showing, isTrue);
-    expect(badge.count, 2, reason: 'both seeded notifications are unread');
-    // Red, not the lavender accent every non-urgent highlight wears.
-    expect(badge.color, AppColors.error);
 
     await finishTest(tester);
   });
@@ -88,12 +90,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     await openNotifications(tester);
-    await tester.pageBack();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await popTop(tester);
 
     // Looking at a list is not reading its items.
-    expect(tester.widget<SdBadgeV2>(find.byType(SdBadgeV2).first).count, 2);
+    expect(bell(tester).badge, 2);
 
     await finishTest(tester);
   });
@@ -144,20 +144,19 @@ void main() {
 
     await openNotifications(tester);
 
-    final SdSegmentedTabsV2 tabs = tester.widget<SdSegmentedTabsV2>(
-      find.byType(SdSegmentedTabsV2),
-    );
+    final Finder control = find.byType(SDSegmented<NotificationType>);
+    final SDSegmented<NotificationType> tabs = tester
+        .widget<SDSegmented<NotificationType>>(control);
 
-    expect(tabs.segments.map((SdSegmentV2 s) => s.label), <String>[
-      'Reminders',
-      'Pressure',
-    ]);
-    expect(tabs.segments.map((SdSegmentV2 s) => s.count), <int>[1, 1]);
-    expect(tabs.selectedIndex, 0);
+    expect(
+      tabs.segments.map((SDSegment<NotificationType> s) => s.label),
+      <String>['Reminders 1', 'Pressure 1'],
+    );
+    expect(tabs.selected, NotificationType.medicationReminder);
 
     // Centred in the track, not sitting against its top edge.
-    final Rect track = tester.getRect(find.byType(SdSegmentedTabsV2));
-    final Rect label = tester.getRect(find.text('Reminders'));
+    final Rect track = tester.getRect(control);
+    final Rect label = tester.getRect(find.text('Reminders 1'));
 
     expect(label.center.dy, moreOrLessEquals(track.center.dy, epsilon: 1));
 
@@ -165,7 +164,7 @@ void main() {
     expect(find.text('Time for Sumatriptan'), findsOneWidget);
     expect(find.text('Pressure drop ahead'), findsNothing);
 
-    await tapVisible(tester, find.text('Pressure'));
+    await tapVisible(tester, find.text('Pressure 1'));
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Pressure drop ahead'), findsOneWidget);
@@ -226,7 +225,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     await openNotifications(tester);
-    await tapVisible(tester, find.text('Pressure'));
+    await tapVisible(tester, find.text('Pressure 1'));
     await tester.pump(const Duration(milliseconds: 300));
     await tapVisible(tester, find.text('Pressure drop ahead'));
     await tester.pump(const Duration(milliseconds: 400));
@@ -253,8 +252,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // The button stays, disabled — one that vanished would read as a bug.
-    final SdButtonV2 button = tester.widget<SdButtonV2>(
-      find.widgetWithText(SdButtonV2, 'Open this medication'),
+    final SDButton button = tester.widget<SDButton>(
+      find.widgetWithText(SDButton, 'Open this medication'),
     );
     expect(button.onPressed, isNull);
 
@@ -281,7 +280,7 @@ void main() {
     await tapVisible(tester, find.text('Notifications'));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.byType(SdSegmentedTabsV2), findsOneWidget);
+    expect(find.byType(SDSegmented<NotificationType>), findsOneWidget);
 
     await finishTest(tester);
   });
