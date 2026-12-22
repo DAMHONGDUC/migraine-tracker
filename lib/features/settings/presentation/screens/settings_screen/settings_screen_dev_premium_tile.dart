@@ -13,12 +13,13 @@ class _DevPremiumTile extends ConsumerWidget {
 
     return SettingsTile(
       icon: AppIconConstant.premium,
-      iconColor: context.colorScheme.primary,
+      iconColor: context.palette.primary,
       title: l10n.settingsDevPremium,
-      trailing: SdSwitcherV2(
+      trailing: SDSwitch(
         value: premium,
         onChanged: (bool value) =>
             ref.read(devPremiumOverrideProvider.notifier).set(value),
+        semanticLabel: l10n.settingsDevPremium,
       ),
       onTap: () => ref.read(devPremiumOverrideProvider.notifier).set(!premium),
     );

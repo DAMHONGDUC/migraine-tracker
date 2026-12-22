@@ -12,13 +12,13 @@ class ContactController {
   final Ref _ref;
 
   Future<bool> emailSupport({required String subject, String? body}) async {
-    SdLogger.action(LogTagConstant.contact, 'Contact support: email');
+    SDLogger.action(LogTagConstant.contact, 'Contact support: email');
     try {
       return await _ref
           .read(mailLauncherProvider)
           .open(to: AppEnv.supportEmail, subject: subject, body: body);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.contact,
         'Contact support email failed',
         error: error,

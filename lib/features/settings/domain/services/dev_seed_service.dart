@@ -300,7 +300,7 @@ class DevSeedService {
 
       rows.add(
         AppNotification(
-          id: AppNotification.pressureAlertId('seed-${SdId.unique()}'),
+          id: AppNotification.pressureAlertId('seed-${SDId.unique()}'),
           type: NotificationType.pressureAlert,
           occurredAt: at,
           readAt: _maybeRead(random, at),
@@ -354,7 +354,7 @@ class DevSeedService {
 
     for (int i = 0; i < hosts.length; i++) {
       final MedicationReminder reminder = MedicationReminder(
-        id: SdId.unique(),
+        id: SDId.unique(),
         medicationId: hosts[i].id,
         minuteOfDay: minutes[i],
         // One in five is off — exercises the disabled row style and the filter count.
@@ -396,7 +396,7 @@ class DevSeedService {
     return <Medication>[
       for (final String name in names.take(_medicationsToWrite))
         Medication(
-          id: SdId.unique(),
+          id: SDId.unique(),
           name: name,
           createdAt: now.subtract(
             Duration(hours: random.nextInt(_windowHours)),
@@ -491,7 +491,7 @@ class DevSeedService {
     final bool annotated = random.nextInt(4) == 0;
 
     return Attack(
-      id: SdId.unique(),
+      id: SDId.unique(),
       startedAt: startedAt,
       intensity: intensity,
       regions: _pickRegions(random),
@@ -578,7 +578,7 @@ class DevSeedService {
 
       await _exportRecords.insert(
         ExportRecord(
-          id: SdId.unique(),
+          id: SDId.unique(),
           kind: kind,
           filename: filename,
           filePath: stored.path,

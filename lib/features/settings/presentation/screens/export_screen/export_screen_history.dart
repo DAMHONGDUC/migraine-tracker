@@ -24,9 +24,9 @@ class _History extends ConsumerWidget {
         children: <Widget>[
           Padding(
             padding: EdgeInsets.only(
-              left: SdContentPaddingV2.horizontal,
-              right: SdContentPaddingV2.horizontal,
-              bottom: SdSpacingConstant.h8,
+              left: AppPadding.horizontal,
+              right: AppPadding.horizontal,
+              bottom: SDSpacingConstant.h8,
             ),
             child: Text(
               l10n.exportHistoryTitle,
@@ -42,7 +42,7 @@ class _History extends ConsumerWidget {
       ),
       AsyncError() => const _EmptyState(),
       // Rows rather than a spinner: this sits under a heading in a column, so the block below it should not jump when the records arrive.
-      _ => const SdListSkeletonV2(rows: 3),
+      _ => const AppListSkeleton(rows: 3),
     };
   }
 }
