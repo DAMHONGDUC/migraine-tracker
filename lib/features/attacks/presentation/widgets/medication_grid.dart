@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../core/widgets/medication_name_dialog.dart';
 import '../../../medications/domain/entities/medication.dart';
@@ -39,7 +38,7 @@ class MedicationGrid extends ConsumerWidget {
         .read(medicationRepositoryProvider)
         .upsert(
           Medication(
-            id: SdId.unique(),
+            id: SDId.unique(),
             name: name,
             createdAt: DateTime.now().toUtc(),
           ),
@@ -67,9 +66,9 @@ class MedicationGrid extends ConsumerWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisSpacing: SdSpacingConstant.h8,
-        crossAxisSpacing: SdSpacingConstant.w8,
-        mainAxisExtent: SdSpacingConstant.h64,
+        mainAxisSpacing: SDSpacingConstant.h8,
+        crossAxisSpacing: SDSpacingConstant.w8,
+        mainAxisExtent: SDSpacingConstant.h64,
       ),
       itemCount: medications.length + 2,
       itemBuilder: (BuildContext context, int i) {
@@ -104,7 +103,7 @@ class MedicationGrid extends ConsumerWidget {
   }
 }
 
-/// What a [_Tile] means — the look is a prop, like [SdButtonVariantV2].
+/// What a [_Tile] means — the look is a prop, like [SDButtonVariant].
 enum _TileKind { option, add }
 
 /// One grid cell. Two semantics, one geometry so the "Add" cell lines up with the medications it trails.
@@ -148,25 +147,24 @@ class _Tile extends StatelessWidget {
     }
 
     return Semantics(
-      button: true,
+      container: true,
       selected: isAdd ? null : selected,
-      label: label,
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: label,
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w16),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
             border: Border.all(color: borderColor, width: selected ? 2 : 1),
           ),
           child: Row(
             children: <Widget>[
-              SdIconV2(icon: icon, color: foreground, size: AppIconSize.medium),
-              SizedBox(width: SdSpacingConstant.w12),
+              SDIcon(icon, size: SDIconSize.large, color: foreground),
+              SizedBox(width: SDSpacingConstant.w12),
               Expanded(
                 child: Text(
                   label,

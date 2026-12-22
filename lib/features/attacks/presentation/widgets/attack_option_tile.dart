@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_style.dart';
@@ -20,7 +20,7 @@ class AttackOptionTile extends StatelessWidget {
   });
 
   /// One owner for how tall an option is, used by a grid's `mainAxisExtent` and by the full-width tile above it.
-  static double get height => SdSpacingConstant.h64;
+  static double get height => SDSpacingConstant.h64;
 
   final String label;
   final String? detail;
@@ -39,26 +39,25 @@ class AttackOptionTile extends StatelessWidget {
     };
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
       enabled: enabled,
-      label: detail == null ? label : '$label, $detail',
-      excludeSemantics: true,
-      // IgnorePointer rather than a null callback: SdPressableScaleV2 takes a required one, and a no-op still plays the press animation — which reads as a tap that worked.
+      // IgnorePointer rather than a null callback: SDPressableScale takes a required one, and a no-op still plays the press animation — which reads as a tap that worked.
       child: IgnorePointer(
         ignoring: !enabled,
-        child: SdPressableScaleV2(
+        child: SDPressableScale(
+          label: detail == null ? label : '$label, $detail',
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
-            padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w16),
+            padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
             decoration: BoxDecoration(
               color: selected
                   ? AppColors.primary.withValues(alpha: 0.14)
                   // A step above the sheet, or the tile disappears into it.
                   : AppColors.surfaceElevated,
-              borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+              borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
               border: Border.all(
                 color: selected
                     ? AppColors.primary
@@ -79,7 +78,7 @@ class AttackOptionTile extends StatelessWidget {
                   ),
                 ),
                 if (detail != null) ...<Widget>[
-                  SizedBox(width: SdSpacingConstant.w8),
+                  SizedBox(width: SDSpacingConstant.w8),
                   Text(detail!, style: AppTextStyle.bodyMedium.secondary),
                 ],
               ],

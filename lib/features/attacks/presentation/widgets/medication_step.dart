@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
+import '../../../../core/theme/app_padding.dart';
 import '../../../medications/providers.dart';
 import 'medication_grid.dart';
 import 'medication_search_field.dart';
@@ -60,10 +61,10 @@ class _MedicationStepState extends ConsumerState<MedicationStep> {
         if (hasMedications)
           Padding(
             padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              SdSpacingConstant.h8,
-              SdContentPaddingV2.horizontal,
-              SdSpacingConstant.h8,
+              AppPadding.horizontal,
+              SDSpacingConstant.h8,
+              AppPadding.horizontal,
+              SDSpacingConstant.h8,
             ),
             child: MedicationSearchField(
               controller: _searchController,
@@ -75,10 +76,10 @@ class _MedicationStepState extends ConsumerState<MedicationStep> {
         Expanded(
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              SdSpacingConstant.h8,
-              SdContentPaddingV2.horizontal,
-              widget.scrollBottomInset + SdSpacingConstant.h16,
+              AppPadding.horizontal,
+              SDSpacingConstant.h8,
+              AppPadding.horizontal,
+              widget.scrollBottomInset + SDSpacingConstant.h16,
             ),
             // Calm over bounce: a short list must not rubber-band mid-attack.
             physics: const ClampingScrollPhysics(),

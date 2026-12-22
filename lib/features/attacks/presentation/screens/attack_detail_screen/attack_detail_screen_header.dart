@@ -7,18 +7,18 @@ class _Header extends StatelessWidget {
   final Attack attack;
 
   /// How far the list scrolls before the header is gone and the app bar has to take over.
-  static double get height => SdSpacingConstant.r64;
+  static double get height => SDSpacingConstant.r64;
 
   @override
   Widget build(BuildContext context) {
-    final when = DateFormat.yMMMMEEEEd(
-      context.l10n.localeName,
-    ).add_jm().format(attack.startedAt.toLocal());
+    final when = DateFormat.yMMMMEEEEd(context.l10n.localeName)
+        .add_jm()
+        .format(attack.startedAt.toLocal());
 
     return Row(
       children: [
         IntensityDisc(value: attack.intensity, size: height),
-        SizedBox(width: SdSpacingConstant.w16),
+        SizedBox(width: SDSpacingConstant.w16),
         Expanded(child: Text(when, style: AppTextStyle.titleMedium)),
       ],
     );
@@ -33,15 +33,15 @@ class _CompactHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String when = DateFormat.yMMMd(
-      context.l10n.localeName,
-    ).add_jm().format(attack.startedAt.toLocal());
+    final String when = DateFormat.yMMMd(context.l10n.localeName)
+        .add_jm()
+        .format(attack.startedAt.toLocal());
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        IntensityDisc(value: attack.intensity, size: SdSpacingConstant.r28),
-        SizedBox(width: SdSpacingConstant.w8),
+        IntensityDisc(value: attack.intensity, size: SDSpacingConstant.r28),
+        SizedBox(width: SDSpacingConstant.w8),
         Flexible(
           child: Text(
             when,
@@ -77,8 +77,9 @@ class _ScrollAwareTitle extends StatelessWidget {
         return AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           // Fade only, no slide: the bar is 56pt of chrome and a title sliding through it reads as a glitch rather than as a transition.
-          transitionBuilder: (Widget child, Animation<double> animation) =>
-              FadeTransition(opacity: animation, child: child),
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return FadeTransition(opacity: animation, child: child);
+          },
           child: isCollapsed && a != null
               ? _CompactHeader(key: const ValueKey<bool>(true), attack: a)
               : KeyedSubtree(key: const ValueKey<bool>(false), child: title),
