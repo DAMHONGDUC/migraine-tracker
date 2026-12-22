@@ -17,24 +17,20 @@ class _Benefits extends StatelessWidget {
       (AppIconConstant.exportPdf, l10n.paywallBenefitReport),
     ];
 
-    return SdCardV2(
-      surface: SdCardSurfaceV2.elevated,
+    return SDCard(
+      color: context.palette.segment,
       child: Padding(
-        // Bottom is h4, not h12: a compact SdBenefitRowV2 already carries h8 under it, so the last row would otherwise sit 8 low inside the card. h4 + h8 = the h12 above it.
+        // Bottom is h4, not h12: a compact AppBenefitRow already carries h8 under it, so the last row would otherwise sit 8 low inside the card. h4 + h8 = the h12 above it.
         padding: EdgeInsets.fromLTRB(
-          SdSpacingConstant.w16,
-          SdSpacingConstant.h12,
-          SdSpacingConstant.w16,
-          SdSpacingConstant.h4,
+          SDSpacingConstant.w16,
+          SDSpacingConstant.h12,
+          SDSpacingConstant.w16,
+          SDSpacingConstant.h4,
         ),
         child: Column(
           children: <Widget>[
             for (final (IconData icon, String title) in benefits)
-              SdBenefitRowV2(
-                icon: icon,
-                title: title,
-                density: SdBenefitDensityV2.compact,
-              ),
+              AppBenefitRow(icon: icon, title: title, compact: true),
           ],
         ),
       ),

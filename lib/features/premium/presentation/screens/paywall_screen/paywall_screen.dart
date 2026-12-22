@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/analytics/app_analytics.dart';
 import '../../../../../core/constants/legal_url_constant.dart';
@@ -13,8 +13,10 @@ import '../../../../../core/router/navigation_utils.dart';
 import '../../../../../core/services/link_launcher_provider.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_benefit_row.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../auth/providers.dart';
 import '../../../domain/entities/premium_offer.dart';
@@ -29,9 +31,6 @@ part 'paywall_screen_plans.dart';
 /// The premium pitch, and the only place a purchase is started.
 class PaywallScreen extends HookConsumerWidget {
   const PaywallScreen({super.key});
-
-  /// Messages land at the top.
-  static const SdSnackBarPlacementV2 _placement = SdSnackBarPlacementV2.top;
 
   /// Localized outcome for a failed purchase or restore.
   String _errorMessage(AppLocalizations l10n, Object error) => switch (error) {
@@ -65,19 +64,14 @@ class PaywallScreen extends HookConsumerWidget {
 
       if (!context.mounted || !entitled) return;
 
-      SdSnackBarUtilsV2.success(
-        context,
-        l10n.paywallPurchaseDone,
-        placement: _placement,
-      );
+      SDNotice(message: l10n.paywallPurchaseDone).show(context);
       context.pop();
     } catch (error) {
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(
-          context,
-          _errorMessage(l10n, error),
-          placement: _placement,
-        );
+        SDNotice(
+          message: _errorMessage(l10n, error),
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       // The hook is gone once the sheet pops, and writing to it then throws.
@@ -105,26 +99,20 @@ class PaywallScreen extends HookConsumerWidget {
       if (!context.mounted) return;
 
       if (!restored) {
-        SdSnackBarUtilsV2.info(
-          context,
-          l10n.paywallRestoreNothing,
-          placement: _placement,
-        );
+        SDNotice(
+          message: l10n.paywallRestoreNothing,
+          kind: SDNoticeKind.info,
+        ).show(context);
         return;
       }
-      SdSnackBarUtilsV2.success(
-        context,
-        l10n.paywallPurchaseDone,
-        placement: _placement,
-      );
+      SDNotice(message: l10n.paywallPurchaseDone).show(context);
       context.pop();
     } catch (error) {
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(
-          context,
-          _errorMessage(l10n, error),
-          placement: _placement,
-        );
+        SDNotice(
+          message: _errorMessage(l10n, error),
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (context.mounted) busy.value = false;
@@ -162,23 +150,21 @@ class PaywallScreen extends HookConsumerWidget {
       children: [
         // Sheet chrome: drag-handle indicator + title row with the X.
         Padding(
-          padding: EdgeInsets.only(top: SdSpacingConstant.h12),
+          padding: EdgeInsets.only(top: SDSpacingConstant.h12),
           child: Container(
-            width: SdSpacingConstant.w32,
-            height: SdSpacingConstant.h4,
+            width: SDSpacingConstant.w32,
+            height: SDSpacingConstant.h4,
             decoration: BoxDecoration(
-              color: context.colorScheme.onSurfaceVariant.withValues(
-                alpha: 0.4,
-              ),
-              borderRadius: BorderRadius.circular(SdSpacingConstant.r3),
+              color: context.palette.muted.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(SDSpacingConstant.r3),
             ),
           ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(
-            SdContentPaddingV2.horizontal,
-            SdSpacingConstant.h4,
-            SdSpacingConstant.w8,
+            AppPadding.horizontal,
+            SDSpacingConstant.h4,
+            SDSpacingConstant.w8,
             0,
           ),
           child: Stack(
@@ -187,12 +173,10 @@ class PaywallScreen extends HookConsumerWidget {
               Text(l10n.paywallTitle, style: AppTextStyle.titleLarge.w600),
               Align(
                 alignment: AlignmentDirectional.topEnd,
-                child: SdAppBarButtonV2(
+                child: SDRoundButton(
                   icon: AppIconConstant.close,
-                  // Bare on the panel: the sheet chrome carries no surface of its own.
-                  surface: SdAppBarButtonSurfaceV2.none,
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  onPressed: () => context.pop(),
+                  label: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onTap: () => context.pop(),
                 ),
               ),
             ],
@@ -201,11 +185,11 @@ class PaywallScreen extends HookConsumerWidget {
         Expanded(
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              SdSpacingConstant.h8,
-              SdContentPaddingV2.horizontal,
+              AppPadding.horizontal,
+              SDSpacingConstant.h8,
+              AppPadding.horizontal,
               // A sheet route rather than a screen, but the same rule: clears the home indicator by 16.
-              SdContentPaddingV2.bottom(context),
+              AppPadding.bottom(context),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -222,7 +206,7 @@ class PaywallScreen extends HookConsumerWidget {
                           textAlign: TextAlign.center,
                           style: AppTextStyle.titleLarge.w600,
                         ),
-                        SizedBox(height: SdSpacingConstant.h20),
+                        SizedBox(height: SDSpacingConstant.h20),
                         const _Benefits(),
                       ],
                     ),
@@ -231,7 +215,7 @@ class PaywallScreen extends HookConsumerWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: SdSpacingConstant.h8),
+                    SizedBox(height: SDSpacingConstant.h8),
                     _Plans(
                       offers: offers,
                       isLoading: offersState.isLoading,
@@ -239,12 +223,12 @@ class PaywallScreen extends HookConsumerWidget {
                       onSelected: (PremiumOffer offer) =>
                           selectedId.value = offer.id,
                     ),
-                    SizedBox(height: SdSpacingConstant.h12),
-                    SdButtonV2(
-                      variant: SdButtonVariantV2.primary,
+                    SizedBox(height: SDSpacingConstant.h12),
+                    SDButton(
                       // The spinner is the only thing on screen saying the tap landed: a store call runs for seconds with nothing else to show for it.
-                      loading: busy.value,
                       // Null while offerings load or when the store has nothing to sell — never a CTA that can only fail.
+                      label: l10n.premiumUnlock,
+                      busy: busy.value,
                       onPressed: active != null
                           ? () {
                               AppAnalytics.logPaywallCtaTapped(
@@ -253,25 +237,27 @@ class PaywallScreen extends HookConsumerWidget {
                               unawaited(_buy(context, ref, active, busy));
                             }
                           : null,
-                      label: l10n.premiumUnlock,
                     ),
-                    SizedBox(height: SdSpacingConstant.h8),
+                    SizedBox(height: SDSpacingConstant.h8),
                     // App Store 3.1.1 requires a restore path — a reinstall or a second device.
-                    SdTextActionV2(
+                    SDButton(
                       label: l10n.paywallRestore,
-                      // Null while a store call runs: the control greys out, which is the only thing on screen saying the tap landed.
-                      onTap: busy.value
+                      variant: SDButtonVariant.secondary,
+                      size: SDButtonSize.small,
+                      onPressed: busy.value
                           ? null
                           : () => unawaited(_restore(context, ref, busy)),
                     ),
                     // The optional half of 5.1.1(v): a way to register at any time, saying what registering is worth, under a purchase that never waited on it.
                     if (!signedIn)
-                      SdTextActionV2(
+                      SDButton(
                         label: l10n.paywallWhySignIn,
-                        onTap: () =>
+                        variant: SDButtonVariant.secondary,
+                        size: SDButtonSize.small,
+                        onPressed: () =>
                             unawaited(NavigationUtils.toLogin(context)),
                       ),
-                    SizedBox(height: SdSpacingConstant.h8),
+                    SizedBox(height: SDSpacingConstant.h8),
                     // App Store 3.1.2 requires these in the binary too, not only in the listing's metadata.
                     const _LegalLinks(),
                   ],
@@ -285,9 +271,9 @@ class PaywallScreen extends HookConsumerWidget {
 
     final Widget surface = Material(
       // The app's modal colour, a step darker than the card colour this wore: the cards it holds only read as cards while what is under them is darker than they are.
-      color: AppColors.surfaceModal,
+      color: AppColors.surface,
       borderRadius: BorderRadius.vertical(
-        top: Radius.circular(SdSpacingConstant.r22),
+        top: Radius.circular(SDSpacingConstant.r22),
       ),
       clipBehavior: Clip.antiAlias,
       child: sheet,
@@ -299,7 +285,7 @@ class PaywallScreen extends HookConsumerWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: SdBreakpointV2.contentMaxWidth),
+        constraints: const BoxConstraints(maxWidth: SDDimension.panelMaxWidth),
         child: FractionallySizedBox(
           heightFactor: 0.9,
           widthFactor: 1,

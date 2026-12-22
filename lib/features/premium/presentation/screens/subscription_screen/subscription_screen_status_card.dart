@@ -10,42 +10,36 @@ class _StatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return SdCardV2(
-      child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                SdIconV2(
-                  icon: premium
-                      ? AppIconConstant.premium
-                      : AppIconConstant.locked,
-                  size: AppIconSize.medium,
-                  color: premium ? context.colorScheme.primary : null,
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.w20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              SDIcon(
+                premium ? AppIconConstant.premium : AppIconConstant.locked,
+                size: SDIconSize.large,
+                color: premium ? context.palette.primary : null,
+              ),
+              SizedBox(width: SDSpacingConstant.w8),
+              Expanded(
+                child: Text(
+                  premium ? l10n.accountPremiumActive : l10n.accountPremiumFree,
+                  style: AppTextStyle.titleMedium.w600,
                 ),
-                SizedBox(width: SdSpacingConstant.w8),
-                Expanded(
-                  child: Text(
-                    premium
-                        ? l10n.accountPremiumActive
-                        : l10n.accountPremiumFree,
-                    style: AppTextStyle.titleMedium.w600,
-                  ),
-                ),
-                if (premium) const PremiumBadge(),
-              ],
-            ),
-            SizedBox(height: SdSpacingConstant.h8),
-            Text(
-              premium
-                  ? l10n.accountPremiumActiveBody
-                  : l10n.accountPremiumFreeBody,
-              style: AppTextStyle.bodyMedium.secondary,
-            ),
-          ],
-        ),
+              ),
+              if (premium) const PremiumBadge(),
+            ],
+          ),
+          SizedBox(height: SDSpacingConstant.h8),
+          Text(
+            premium
+                ? l10n.accountPremiumActiveBody
+                : l10n.accountPremiumFreeBody,
+            style: AppTextStyle.bodyMedium.secondary,
+          ),
+        ],
       ),
     );
   }

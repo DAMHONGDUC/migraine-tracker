@@ -11,7 +11,7 @@ class _Plans extends StatelessWidget {
 
   /// The shortest a plan card comes out, so the placeholder reserves the same
   /// space and the CTA under it does not jump when the store answers.
-  static double get cardHeight => SdSpacingConstant.h96;
+  static double get cardHeight => SDSpacingConstant.h96;
 
   /// What the store offers here: monthly, yearly and lifetime.
   static const int placeholderCards = 3;
@@ -32,8 +32,8 @@ class _Plans extends StatelessWidget {
       return Row(
         children: <Widget>[
           for (int i = 0; i < placeholderCards; i++) ...<Widget>[
-            if (i > 0) SizedBox(width: SdSpacingConstant.w8),
-            Expanded(child: SdSkeletonV2(height: cardHeight)),
+            if (i > 0) SizedBox(width: SDSpacingConstant.w8),
+            Expanded(child: SDSkeleton(height: cardHeight)),
           ],
         ],
       );
@@ -41,10 +41,10 @@ class _Plans extends StatelessWidget {
 
     if (offers.isEmpty) {
       // An icon, not a line of prose where the plans should be: a bare sentence there reads as a failure rather than as a state.
-      return SdEmptyStateV2(
+      return SDEmptyState(
         icon: AppIconConstant.premium,
-        message: context.l10n.paywallNoPlans,
-        size: SdEmptyStateSizeV2.compact,
+        title: context.l10n.paywallNoPlans,
+        kind: SDEmptyKind.section,
       );
     }
 
@@ -54,7 +54,7 @@ class _Plans extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           for (int i = 0; i < offers.length; i++) ...<Widget>[
-            if (i > 0) SizedBox(width: SdSpacingConstant.w8),
+            if (i > 0) SizedBox(width: SDSpacingConstant.w8),
             Expanded(
               child: _PlanCard(
                 offer: offers[i],
@@ -96,32 +96,31 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final Color accent = context.colorScheme.primary;
-    final Color muted = context.colorScheme.onSurfaceVariant;
+    final Color accent = context.palette.primary;
+    final Color muted = context.palette.muted;
 
-    // - SdCardV2 rather than a Container of its own: an accent fill inside an accent hairline is what it already draws for one offer among identical ones. - The check says it a second way, so colour is never the only signal (hard rule 3).
-    return SdCardV2(
+    // - SDCard rather than a Container of its own: an accent fill inside an accent hairline is what it already draws for one offer among identical ones. - The check says it a second way, so colour is never the only signal (hard rule 3).
+    return SDCard(
       onTap: onTap,
-      borderColor: selected ? accent : null,
-      fillColor: selected ? accent.withValues(alpha: 0.14) : null,
+      color: selected ? accent.withValues(alpha: 0.14) : null,
+      outline: selected ? accent : null,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: _Plans.cardHeight),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: SdSpacingConstant.w8,
-            vertical: SdSpacingConstant.h12,
+            horizontal: SDSpacingConstant.w8,
+            vertical: SDSpacingConstant.h12,
           ),
           child: Column(
             children: <Widget>[
-              SdIconV2(
-                icon: selected
+              SDIcon(
+                selected
                     ? AppIconConstant.planSelected
                     : AppIconConstant.planUnselected,
-                size: AppIconSize.medium,
-                fill: selected ? 1 : 0,
+                size: SDIconSize.large,
                 color: selected ? accent : muted,
               ),
-              SizedBox(height: SdSpacingConstant.h8),
+              SizedBox(height: SDSpacingConstant.h8),
               Text(
                 _title(l10n),
                 style: AppTextStyle.labelLarge.copyWith(
@@ -129,8 +128,8 @@ class _PlanCard extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: SdSpacingConstant.h4),
-              // FittedBox, not SdFittedTextV2: that one measures through a LayoutBuilder, which IntrinsicHeight above cannot ask.
+              SizedBox(height: SDSpacingConstant.h4),
+              // FittedBox, not AppFittedText: that one measures through a LayoutBuilder, which IntrinsicHeight above cannot ask.
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -147,11 +146,11 @@ class _PlanCard extends StatelessWidget {
               // The trial sits at the foot, so every card's price lines up with its neighbours'.
               if (offer.hasTrial) ...<Widget>[
                 const Spacer(),
-                SizedBox(height: SdSpacingConstant.h8),
+                SizedBox(height: SDSpacingConstant.h8),
                 // scaleDown: a locale whose trial line outruns a third of the width shrinks rather than ellipsing.
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: SdTagV2(
+                  child: SDTagPill(
                     label: l10n.paywallPlanTrial(offer.trialDays!),
                     color: accent,
                   ),
