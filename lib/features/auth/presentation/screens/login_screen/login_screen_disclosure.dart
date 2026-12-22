@@ -7,23 +7,21 @@ class _PrivacyDisclosure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(SdSpacingConstant.w16),
+      padding: EdgeInsets.all(SDSpacingConstant.w16),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
-        border: Border.all(
-          color: context.colorScheme.outlineVariant.withValues(alpha: 0.4),
-        ),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
+        border: Border.all(color: context.palette.line.withValues(alpha: 0.4)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          SdIconV2(
-            icon: AppIconConstant.locked,
-            size: AppIconSize.xSmall,
-            color: context.colorScheme.onSurfaceVariant,
+          SDIcon(
+            AppIconConstant.locked,
+            size: SDIconSize.small,
+            color: context.palette.muted,
           ),
-          SizedBox(width: SdSpacingConstant.w12),
+          SizedBox(width: SDSpacingConstant.w12),
           Expanded(
             child: Text(
               context.l10n.loginPrivacyNote,

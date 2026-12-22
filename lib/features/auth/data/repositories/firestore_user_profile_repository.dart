@@ -30,9 +30,8 @@ class FirestoreUserProfileRepository implements UserProfileRepository {
   /// One read before the write, to answer two questions the write itself cannot.
   @override
   Future<bool> upsertFromAccount(AuthUser user) async {
-    final DocumentSnapshot<Map<String, dynamic>> existing = await _doc(
-      user.uid,
-    ).get();
+    final DocumentSnapshot<Map<String, dynamic>> existing = await _doc(user.uid)
+        .get();
     final bool hasOwnName =
         UserProfileMapper.fromMap(
           user.uid,
@@ -57,14 +56,14 @@ class FirestoreUserProfileRepository implements UserProfileRepository {
       'fields': write.keys.toList(),
     };
 
-    SdLogger.action(LogTagConstant.profile, 'Write profile', what);
+    SDLogger.action(LogTagConstant.profile, 'Write profile', what);
     try {
       await _doc(user.uid).set(write, SetOptions(merge: true));
-      SdLogger.info(LogTagConstant.profile, 'Profile written', what);
+      SDLogger.info(LogTagConstant.profile, 'Profile written', what);
 
       return !existing.exists;
     } on FirebaseException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.profile,
         'Write profile failed',
         error: error,
@@ -80,7 +79,7 @@ class FirestoreUserProfileRepository implements UserProfileRepository {
     required String uid,
     required String displayName,
   }) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.profile,
       'Write profile name',
       <String, Object?>{'uid': uid, 'length': displayName.length},
@@ -90,13 +89,13 @@ class FirestoreUserProfileRepository implements UserProfileRepository {
         UserProfileMapper.displayNameField: displayName,
         UserProfileMapper.updatedAtField: FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.profile,
         'Profile name written',
         <String, Object?>{'uid': uid},
       );
     } on FirebaseException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.profile,
         'Write profile name failed',
         error: error,
