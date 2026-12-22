@@ -41,27 +41,29 @@ class _LabelledValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) => Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.bodyLarge,
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.bodyLarge,
+              ),
             ),
-          ),
-          // The floor between them: the label ellipsizes into its own space
-          // rather than up against the value.
-          SizedBox(width: SdSpacingConstant.w8),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: constraints.maxWidth * valueMaxFraction,
+            // The floor between them: the label ellipsizes into its own space
+            // rather than up against the value.
+            SizedBox(width: SDSpacingConstant.w8),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth * valueMaxFraction,
+              ),
+              child: value,
             ),
-            child: value,
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }

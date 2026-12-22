@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/log_flow_constant.dart';
 import '../../../../../core/extensions/context_extensions.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/widgets/app_fitted_text.dart';
+import '../../../../../core/widgets/app_slot_header.dart';
 import '../../../domain/enums/exertion_level.dart';
 import '../../../domain/enums/head_region.dart';
 import '../../../providers.dart';
@@ -51,74 +54,56 @@ class LogScreen extends ConsumerWidget {
 
     // - Body clears the floating step bar while it shows. - Else just the home indicator + a gap, once saved.
     final bottomInset = question != null
-        ? SdContentPaddingV2.bottomBar(context)
-        : SdContentPaddingV2.bottom(context);
+        ? AppPadding.stepBar(context)
+        : AppPadding.bottom(context);
     // Medication step scrolls its grid behind the step bar (like the tab flows); the grid applies [bottomInset] as its own scroll padding.
     final isMedication = state.step == LogStep.medication;
     final regions = state.step == LogStep.location
         ? (state.draft as List<HeadRegion>?) ?? const <HeadRegion>[]
         : const <HeadRegion>[];
 
-    return SdScaffoldV2(
+    return SDScaffold(
       // The question IS the title: a headline in the body under a bar saying "Log" spent the top of every step twice.
-      //
-      // Sized against every other step's question, not against itself: fitted
-      // alone, "Where does it hurt?" came out at full size and "Were you
-      // exerting yourself?" a few points smaller, and the title jumping size
-      // step to step read as the bar moving rather than the question changing.
-      title: SdFittedTextV2(
-        question ?? l10n.logTitle,
-        style: AppTextStyle.titleLarge,
-        maxLines: 1,
-        peers: <String>[
-          l10n.logTitle,
-          l10n.logIntensityTitle,
-          l10n.logLocationTitle,
-          l10n.logMedicationTitle,
-          l10n.logExertionTitle,
-        ],
-      ),
-      // - First step: leading button cancels the whole flow (pops route).
-      leading: switch (state.step) {
-        LogStep.saved => null,
-        LogStep.intensity => SdAppBarButtonV2(
-          icon: SdAppBarButtonV2.backIcon,
-          onPressed: closeFlow,
+      header: AppSlotHeader(
+        // The first step's button cancels the whole flow; once saved, Done is the way out.
+        leading: state.step == LogStep.saved
+            ? null
+            : SDRoundButton(
+                icon: SDGlyph.back,
+                label: MaterialLocalizations.of(context).backButtonTooltip,
+                onTap: state.step == LogStep.intensity
+                    ? closeFlow
+                    : controller.back,
+              ),
+        // Sized against every step's question, so the title does not change size from step to step.
+        title: AppFittedText(
+          question ?? l10n.logTitle,
+          style: AppTextStyle.titleMedium,
+          peers: <String>[
+            l10n.logTitle,
+            l10n.logIntensityTitle,
+            l10n.logLocationTitle,
+            l10n.logMedicationTitle,
+            l10n.logExertionTitle,
+          ],
         ),
-        _ => SdAppBarButtonV2(
-          icon: SdAppBarButtonV2.backIcon,
-          onPressed: controller.back,
-        ),
-      },
-      actions: [
-        // Next holds its slot on every step, shown or not. The app bar gives
-        // the title whatever the actions leave, so a Next that vanished on
-        // the intensity and saved steps handed those two a wider box — and
-        // [SdFittedTextV2] sized the shared question larger there, which is
-        // the very jump `peers` exists to prevent.
-        Visibility(
+        // Next holds its slot on every step, shown or not: a wider title box would size the question larger there.
+        trailing: Visibility(
           visible: showNext,
           maintainSize: true,
           maintainAnimation: true,
           maintainState: true,
-          child: SdButtonV2(
-            variant: SdButtonVariantV2.primary,
-            size: SdButtonSizeV2.small,
-            onPressed: canAdvance ? () => controller.confirmStep() : null,
+          child: SDButton(
             label: l10n.logNext,
+            size: SDButtonSize.small,
+            onPressed: canAdvance ? () => controller.confirmStep() : null,
           ),
         ),
-        SizedBox(width: SdSpacingConstant.w12),
-      ],
-      // Step progress lives in the bottom bar slot (same floating spot the shell's nav morphs into); hidden once saved, body uses a plain inset.
-      bottomNavigationBar: question != null
-          ? LogStepBar(step: state.step)
-          : null,
+      ),
+      bottom: question != null ? LogStepBar(step: state.step) : null,
+      extendBody: true,
       body: Padding(
-        padding: EdgeInsets.only(
-          top: SdContentPaddingV2.appBarInset(context),
-          bottom: isMedication ? 0 : bottomInset,
-        ),
+        padding: EdgeInsets.only(bottom: isMedication ? 0 : bottomInset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -171,9 +156,16 @@ class LogScreen extends ConsumerWidget {
             // One slot under the content, one button per step — the first step asks WHEN, every step after it offers the way out.
             if (state.step == LogStep.intensity)
               Padding(
-                padding: EdgeInsets.only(top: SdSpacingConstant.h8),
-                child: SdButtonV2(
-                  variant: SdButtonVariantV2.text,
+                padding: EdgeInsets.only(top: SDSpacingConstant.h8),
+                child: SDButton(
+                  label: state.startedAt == null
+                      ? l10n.logStartEarlier
+                      : l10n.logStartedAt(
+                          DateFormat.MMMd(l10n.localeName)
+                              .add_jm()
+                              .format(state.startedAt!.toLocal()),
+                        ),
+                  variant: SDButtonVariant.secondary,
                   onPressed: () async {
                     final ({DateTime startedAt})? picked =
                         await AttackStartSheet(
@@ -184,13 +176,6 @@ class LogScreen extends ConsumerWidget {
                       controller.setStartedAt(picked.startedAt);
                     }
                   },
-                  label: state.startedAt == null
-                      ? l10n.logStartEarlier
-                      : l10n.logStartedAt(
-                          DateFormat.MMMd(
-                            l10n.localeName,
-                          ).add_jm().format(state.startedAt!.toLocal()),
-                        ),
                 ),
               )
             // The way out for the attack that is too bad to finish answering. Under the content rather than in the app bar: the bar already carries Next, and this one belongs where the thumb is.
@@ -198,7 +183,7 @@ class LogScreen extends ConsumerWidget {
             // on one line, each centred in its half, so neither outranks Next.
             else if (state.step == LogStep.location)
               Padding(
-                padding: EdgeInsets.only(top: SdSpacingConstant.h8),
+                padding: EdgeInsets.only(top: SDSpacingConstant.h8),
                 child: Row(
                   children: [
                     Expanded(
@@ -208,10 +193,10 @@ class LogScreen extends ConsumerWidget {
                       ),
                     ),
                     Expanded(
-                      child: SdButtonV2(
-                        variant: SdButtonVariantV2.text,
-                        onPressed: () => controller.saveNow(),
+                      child: SDButton(
                         label: l10n.logSaveNow,
+                        variant: SDButtonVariant.secondary,
+                        onPressed: () => controller.saveNow(),
                       ),
                     ),
                   ],
@@ -219,11 +204,11 @@ class LogScreen extends ConsumerWidget {
               )
             else if (question != null)
               Padding(
-                padding: EdgeInsets.only(top: SdSpacingConstant.h8),
-                child: SdButtonV2(
-                  variant: SdButtonVariantV2.text,
-                  onPressed: () => controller.saveNow(),
+                padding: EdgeInsets.only(top: SDSpacingConstant.h8),
+                child: SDButton(
                   label: l10n.logSaveNow,
+                  variant: SDButtonVariant.secondary,
+                  onPressed: () => controller.saveNow(),
                 ),
               ),
           ],
