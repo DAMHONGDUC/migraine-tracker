@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../features/attacks/presentation/screens/attack_detail_screen/attack_detail_screen.dart';
 import '../../features/attacks/presentation/screens/attack_now_screen/attack_now_screen.dart';
 import '../../features/attacks/presentation/screens/log_screen/log_screen.dart';
@@ -175,124 +174,164 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRoutes.splash.name,
         path: AppRoutes.splash.path,
-        builder: (context, state) => const SplashScreen(),
+        builder: (context, state) {
+          return const SplashScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.onboarding.name,
         path: AppRoutes.onboarding.path,
-        builder: (context, state) => const OnboardingScreen(),
+        builder: (context, state) {
+          return const OnboardingScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.attack.name,
         path: AppRoutes.attack.path,
-        builder: (context, state) => AttackDetailScreen(
-          attackId: state.pathParameters[AppRoutes.attackIdParam]!,
-        ),
+        builder: (context, state) {
+          return AttackDetailScreen(
+            attackId: state.pathParameters[AppRoutes.attackIdParam]!,
+          );
+        },
       ),
       GoRoute(
         name: AppRoutes.weather.name,
         path: AppRoutes.weather.path,
-        builder: (context, state) =>
-            WeatherDetailScreen(args: state.extra! as WeatherDetailArgs),
+        builder: (context, state) {
+          return WeatherDetailScreen(args: state.extra! as WeatherDetailArgs);
+        },
       ),
       GoRoute(
         name: AppRoutes.riskForecast.name,
         path: AppRoutes.riskForecast.path,
-        builder: (context, state) => const RiskForecastScreen(),
+        builder: (context, state) {
+          return const RiskForecastScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.medication.name,
         path: AppRoutes.medication.path,
-        builder: (context, state) => MedicationDetailScreen(
-          medicationId: state.pathParameters[AppRoutes.medicationIdParam]!,
-        ),
+        builder: (context, state) {
+          return MedicationDetailScreen(
+            medicationId: state.pathParameters[AppRoutes.medicationIdParam]!,
+          );
+        },
       ),
       GoRoute(
         name: AppRoutes.attackNow.name,
         path: AppRoutes.attackNow.path,
-        builder: (context, state) => const AttackNowScreen(),
+        builder: (context, state) {
+          return const AttackNowScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.midas.name,
         path: AppRoutes.midas.path,
-        builder: (context, state) => const MidasScreen(),
+        builder: (context, state) {
+          return const MidasScreen();
+        },
       ),
       // Pushed from the dashboard card, so it covers the tab bar and returns to where it opened from.
       GoRoute(
         name: AppRoutes.dailyLog.name,
         path: AppRoutes.dailyLog.path,
         // The day rides in the query rather than the path: the ordinary case has no day at all, and a path segment would need a placeholder for "today".
-        builder: (context, state) => DailyLogScreen(
-          dayKey: state.uri.queryParameters['day'],
-          // The answer tapped on the dashboard card; anything but 1–5 is dropped rather than trusted.
-          initialSleep: switch (int.tryParse(
-            state.uri.queryParameters['sleep'] ?? '',
-          )) {
-            final int sleep when sleep >= 1 && sleep <= 5 => sleep,
-            _ => null,
-          },
-        ),
+        builder: (context, state) {
+          return DailyLogScreen(
+            dayKey: state.uri.queryParameters['day'],
+            // The answer tapped on the dashboard card; anything but 1–5 is dropped rather than trusted.
+            initialSleep: switch (int.tryParse(
+              state.uri.queryParameters['sleep'] ?? '',
+            )) {
+              final int sleep when sleep >= 1 && sleep <= 5 => sleep,
+              _ => null,
+            },
+          );
+        },
       ),
       // - Full-screen pushed route (opened from the dashboard's log button), not a tab — no distractions, own step progress lives in the screen.
       GoRoute(
         name: AppRoutes.log.name,
         path: AppRoutes.log.path,
-        builder: (context, state) => const LogScreen(),
+        builder: (context, state) {
+          return const LogScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.login.name,
         path: AppRoutes.login.path,
-        builder: (context, state) => const LoginScreen(),
+        builder: (context, state) {
+          return const LoginScreen();
+        },
       ),
       // Both pushed from Settings, so they cover the tab bar and return to where they opened from.
       GoRoute(
         name: AppRoutes.account.name,
         path: AppRoutes.account.path,
-        builder: (context, state) => const AccountScreen(),
+        builder: (context, state) {
+          return const AccountScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.premium.name,
         path: AppRoutes.premium.path,
-        builder: (context, state) => const SubscriptionScreen(),
+        builder: (context, state) {
+          return const SubscriptionScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.export.name,
         path: AppRoutes.export.path,
-        builder: (context, state) => const ExportScreen(),
+        builder: (context, state) {
+          return const ExportScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.exportPreview.name,
         path: AppRoutes.exportPreview.path,
-        builder: (context, state) => ExportPreviewScreen(
-          exportId: state.pathParameters[AppRoutes.exportIdParam]!,
-        ),
+        builder: (context, state) {
+          return ExportPreviewScreen(
+            exportId: state.pathParameters[AppRoutes.exportIdParam]!,
+          );
+        },
       ),
       GoRoute(
         name: AppRoutes.checkInReminder.name,
         path: AppRoutes.checkInReminder.path,
-        builder: (context, state) => const CheckInReminderScreen(),
+        builder: (context, state) {
+          return const CheckInReminderScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.notifications.name,
         path: AppRoutes.notifications.path,
-        builder: (context, state) => const NotificationsScreen(),
+        builder: (context, state) {
+          return const NotificationsScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.notification.name,
         path: AppRoutes.notification.path,
-        builder: (context, state) => NotificationDetailScreen(
-          notificationId: state.pathParameters[AppRoutes.notificationIdParam]!,
-        ),
+        builder: (context, state) {
+          return NotificationDetailScreen(
+            notificationId:
+                state.pathParameters[AppRoutes.notificationIdParam]!,
+          );
+        },
       ),
       GoRoute(
         name: AppRoutes.contact.name,
         path: AppRoutes.contact.path,
-        builder: (context, state) => const ContactScreen(),
+        builder: (context, state) {
+          return const ContactScreen();
+        },
       ),
       GoRoute(
         name: AppRoutes.about.name,
         path: AppRoutes.about.path,
-        builder: (context, state) => const AboutScreen(),
+        builder: (context, state) {
+          return const AboutScreen();
+        },
       ),
       // - Presents as a modal bottom sheet: transparent route, dim barrier, content covers ~80% (see PaywallScreen). - Tap above the sheet dismisses.
       GoRoute(
@@ -301,36 +340,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => CustomTransitionPage(
           key: state.pageKey,
           opaque: false,
-          barrierColor: AppColors.barrier,
+          barrierColor: Colors.black54,
           barrierDismissible: true,
-          barrierLabel: MaterialLocalizations.of(
-            context,
-          ).modalBarrierDismissLabel,
+          barrierLabel: MaterialLocalizations.of(context)
+              .modalBarrierDismissLabel,
           transitionDuration: const Duration(milliseconds: 300),
           reverseTransitionDuration: const Duration(milliseconds: 250),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-              SlideTransition(
-                position: animation.drive(
-                  Tween<Offset>(
-                    begin: const Offset(0, 1),
-                    end: Offset.zero,
-                  ).chain(CurveTween(curve: Curves.easeOutCubic)),
-                ),
-                child: child,
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return SlideTransition(
+              position: animation.drive(
+                Tween<Offset>(
+                  begin: const Offset(0, 1),
+                  end: Offset.zero,
+                ).chain(CurveTween(curve: Curves.easeOutCubic)),
               ),
+              child: child,
+            );
+          },
           child: const PaywallScreen(),
         ),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            AppShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) {
+          return AppShell(navigationShell: navigationShell);
+        },
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 name: AppRoutes.dashboard.name,
                 path: AppRoutes.dashboard.path,
-                builder: (context, state) => const DashboardScreen(),
+                builder: (context, state) {
+                  return const DashboardScreen();
+                },
               ),
             ],
           ),
@@ -339,7 +381,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 name: AppRoutes.history.name,
                 path: AppRoutes.history.path,
-                builder: (context, state) => const HistoryScreen(),
+                builder: (context, state) {
+                  return const HistoryScreen();
+                },
               ),
             ],
           ),
@@ -348,7 +392,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 name: AppRoutes.medications.name,
                 path: AppRoutes.medications.path,
-                builder: (context, state) => const MedicationsScreen(),
+                builder: (context, state) {
+                  return const MedicationsScreen();
+                },
               ),
             ],
           ),
@@ -357,7 +403,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 name: AppRoutes.insights.name,
                 path: AppRoutes.insights.path,
-                builder: (context, state) => const InsightsScreen(),
+                builder: (context, state) {
+                  return const InsightsScreen();
+                },
               ),
             ],
           ),
@@ -366,7 +414,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 name: AppRoutes.settings.name,
                 path: AppRoutes.settings.path,
-                builder: (context, state) => const SettingsScreen(),
+                builder: (context, state) {
+                  return const SettingsScreen();
+                },
               ),
             ],
           ),
