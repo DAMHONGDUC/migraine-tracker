@@ -36,13 +36,13 @@ class SecureStore {
     try {
       final Map<String, String> values = await storage.readAll();
 
-      SdLogger.info(LogTagConstant.storage, 'Secure store loaded', {
+      SDLogger.info(LogTagConstant.storage, 'Secure store loaded', {
         'keys': values.length,
       });
 
       return SecureStore(storage, Map<String, String>.of(values));
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.storage,
         'Secure store read failed, starting empty',
         error: error,
@@ -82,7 +82,7 @@ class SecureStore {
       await _storage.delete(key: key);
       _values.remove(key);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.storage,
         'Secure store delete failed',
         error: error,
@@ -98,9 +98,9 @@ class SecureStore {
     try {
       await _storage.deleteAll();
       _values.clear();
-      SdLogger.info(LogTagConstant.storage, 'Secure store cleared');
+      SDLogger.info(LogTagConstant.storage, 'Secure store cleared');
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.storage,
         'Secure store clear failed',
         error: error,
@@ -116,7 +116,7 @@ class SecureStore {
       _values[key] = value;
     } catch (error, stackTrace) {
       // The value is never logged: this store is where the private things live.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.storage,
         'Secure store write failed',
         error: error,
