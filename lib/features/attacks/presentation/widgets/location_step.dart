@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../domain/enums/head_region.dart';
 import 'head_diagram.dart';
@@ -29,7 +29,7 @@ class LocationStep extends StatelessWidget {
     // Vertical only: [HeadRegionPicker] pads its own tabs and tiles, and
     // insets the head further than the gutter, so the sides are its business.
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h12),
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h12),
       child: HeadRegionPicker(
         selected: selected,
         onChanged: onChanged,

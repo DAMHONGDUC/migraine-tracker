@@ -34,7 +34,7 @@ class TemporaryShareFileStore implements AttackShareFileStore {
       if (dir.existsSync()) await dir.delete(recursive: true);
     } catch (error, stackTrace) {
       // Best-effort, like every other wipe step that touches the filesystem: a folder that cannot be removed must not abort the rest of the wipe.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackShare,
         'Failed to clear share images',
         error: error,
