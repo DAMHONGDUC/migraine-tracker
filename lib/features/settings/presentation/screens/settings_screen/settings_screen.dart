@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/log_tag_constant.dart';
 import '../../../../../core/env/app_env.dart';
@@ -14,8 +14,12 @@ import '../../../../../core/router/app_router.dart';
 import '../../../../../core/router/navigation_utils.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_refresh.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/premium_gate.dart';
 import '../../../../../core/widgets/sections/account_section.dart';
 import '../../../../../core/widgets/sections/alerts_settings_tile.dart';
@@ -66,21 +70,21 @@ class SettingsScreen extends ConsumerWidget {
     // Sync only exists for an account, so its card does too.
     final bool showSync = ref.watch(isSignedInProvider);
 
-    return SdScaffoldV2(
-      title: Text(l10n.settingsTitle, style: AppTextStyle.titleLarge),
-      body: SdRefreshIndicatorV2(
+    return SDScaffold(
+      header: AppHeader(title: l10n.settingsTitle),
+      body: SDRefreshIndicator(
         onRefresh: () =>
-            SdRefreshIndicatorV2.run(() => ref.invalidate(isPremiumProvider)),
+            AppRefresh.run(() => ref.invalidate(isPremiumProvider)),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           // Full-bleed: every row is a ListTile, which insets itself.
-          padding: SdContentPaddingV2.fullBleed(context, floatingNav: true),
+          padding: AppPadding.fullBleed(context, floatingNav: true),
           children: [
             // Above everything, Dev included: sign-out refuses while changes are owed, and this is where that shows first.
             if (showSync) const _SyncCard(),
             // Keep non-production fixture tools at the top for quick access.
             if (showDev) ...[
-              SdSectionHeaderV2(l10n.settingsSectionDev, first: !showSync),
+              AppSectionHeader(l10n.settingsSectionDev, first: !showSync),
               // Forced premium needs no account, exactly like the real thing (App Store 5.1.1(v) — see `hasPremiumProvider`).
               // On the flavour, not on the grant: `hasPremiumProvider` ignores the override in prod, so a prod build the allow-list opened the group on would draw a switch that does nothing.
               if (!AppEnv.isProd) const _DevPremiumTile(),
@@ -103,17 +107,17 @@ class SettingsScreen extends ConsumerWidget {
               const _DevResetTile(),
             ],
             // `first` follows the section above: the dev group takes the screen's top gap whenever it is there.
-            SdSectionHeaderV2(
+            AppSectionHeader(
               l10n.settingsSectionGeneral,
               first: !showDev && !showSync,
             ),
             const _GeneralSection(),
-            SdSectionHeaderV2(l10n.settingsSectionMonitoring),
+            AppSectionHeader(l10n.settingsSectionMonitoring),
             const _MonitoringSection(),
-            SdSectionHeaderV2(l10n.settingsSectionData),
+            AppSectionHeader(l10n.settingsSectionData),
             const _DataSection(),
             // Diagnostic info — always last, so a bug report always names its build.
-            SdSectionHeaderV2(l10n.settingsSectionAbout),
+            AppSectionHeader(l10n.settingsSectionAbout),
             const _AboutSection(),
           ],
         ),

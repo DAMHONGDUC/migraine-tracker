@@ -16,30 +16,14 @@ class _DevResetTileState extends ConsumerState<_DevResetTile> {
 
     if (_running) return;
 
-    final bool? confirmed = await showSdDialogV2<bool>(
-      context,
-      builder: (BuildContext dialogContext) => SdDialogV2(
-        title: l10n.settingsDevResetConfirmTitle,
-        content: Text(
-          l10n.settingsDevResetConfirmBody,
-          style: AppTextStyle.bodyMedium,
-        ),
-        actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.text,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: l10n.commonCancel,
-          ),
-          SdButtonV2(
-            variant: SdButtonVariantV2.destructive,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: l10n.settingsDevResetConfirmAction,
-          ),
-        ],
-      ),
-    );
+    final bool confirmed = await SDConfirmDialog(
+      title: l10n.settingsDevResetConfirmTitle,
+      body: l10n.settingsDevResetConfirmBody,
+      confirmLabel: l10n.settingsDevResetConfirmAction,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
 
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _running = true);
     try {
@@ -49,7 +33,10 @@ class _DevResetTileState extends ConsumerState<_DevResetTile> {
       if (mounted) context.goNamed(AppRoutes.onboarding.name);
     } catch (_) {
       if (mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.settingsDevResetFailed);
+        SDNotice(
+          message: l10n.settingsDevResetFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (mounted) setState(() => _running = false);
@@ -62,12 +49,12 @@ class _DevResetTileState extends ConsumerState<_DevResetTile> {
 
     return SettingsTile(
       icon: AppIconConstant.reset,
-      titleColor: context.colorScheme.error,
+      titleColor: context.palette.danger,
       title: l10n.settingsDevReset,
       trailing: _running
           ? SizedBox(
-              width: SdSpacingConstant.r20,
-              height: SdSpacingConstant.r20,
+              width: SDSpacingConstant.r20,
+              height: SDSpacingConstant.r20,
               child: const CircularProgressIndicator(strokeWidth: 2),
             )
           : null,

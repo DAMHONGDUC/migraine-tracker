@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/calendar_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/export_date_filter.dart';
 import 'date_range_calendar.dart';
@@ -58,16 +59,15 @@ class _ExportDateFilterSheetState extends State<ExportDateFilterSheet> {
         ? _from!
         : CalendarConstant.exportFilterFirstDay;
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.exportFilterTitle,
-      closeTooltip: l10n.commonClose,
       confirmLabel: l10n.commonDone,
-      onConfirm: () => Navigator.of(
-        context,
-      ).pop(ExportDateFilter.ordered(from: _from, to: _to)),
-      footer: SdButtonV2(
-        variant: SdButtonVariantV2.text,
+      onConfirm: () =>
+          Navigator.of(context)
+              .pop(ExportDateFilter.ordered(from: _from, to: _to)),
+      footer: SDButton(
         label: l10n.exportFilterClear,
+        variant: SDButtonVariant.secondary,
         onPressed: () => Navigator.of(context).pop(const ExportDateFilter()),
       ),
       child: Column(
@@ -83,7 +83,7 @@ class _ExportDateFilterSheetState extends State<ExportDateFilterSheet> {
                   onTap: () => setState(() => _editing = _Bound.from),
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
                 child: _BoundTile(
                   label: l10n.exportFilterToLabel,
@@ -94,7 +94,7 @@ class _ExportDateFilterSheetState extends State<ExportDateFilterSheet> {
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           // Keyed on the bound, so switching ends re-centres the calendar on that end's own month.
           DateRangeCalendar(
             key: ValueKey<_Bound>(_editing),
@@ -136,18 +136,18 @@ class _BoundTile extends StatelessWidget {
       button: true,
       selected: selected,
       child: InkWell(
-        borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: SdSpacingConstant.w14,
-            vertical: SdSpacingConstant.h12,
+            horizontal: SDSpacingConstant.w14,
+            vertical: SDSpacingConstant.h12,
           ),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.14)
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
             border: Border.all(
               color: selected
                   ? AppColors.primary
@@ -159,7 +159,7 @@ class _BoundTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(label, style: AppTextStyle.bodySmall.secondary),
-              SizedBox(height: SdSpacingConstant.h2),
+              SizedBox(height: SDSpacingConstant.h2),
               Text(value, style: AppTextStyle.titleSmall),
             ],
           ),
@@ -172,9 +172,5 @@ class _BoundTile extends StatelessWidget {
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension ExportDateFilterSheetExt on ExportDateFilterSheet {
   Future<ExportDateFilter?> show(BuildContext context) =>
-      showSdBottomSheetV2<ExportDateFilter>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<ExportDateFilter>(context, sheet: this);
 }
