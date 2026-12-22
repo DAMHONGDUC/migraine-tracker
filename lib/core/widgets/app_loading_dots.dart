@@ -22,10 +22,12 @@ class AppLoadingDots extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: LoadingAnimationWidget.staggeredDotsWave(
-      color: AppColors.primary,
-      size: size,
-    ),
-  );
+  Widget build(BuildContext context) {
+    return Center(
+      child: LoadingAnimationWidget.staggeredDotsWave(
+        color: AppColors.primary,
+        size: size,
+      ),
+    );
+  }
 }
