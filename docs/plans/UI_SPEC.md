@@ -46,7 +46,7 @@ was open to being redrawn — and most of it was.
 |---|---|---|
 | `background` | `#0E0E10` | Screen background |
 | `surface` | `#1C1C1E` | Every card, the one card colour |
-| `surfaceModal` | `#161618` | Every bottom sheet and dialog — a step *darker* than a card |
+| `surface` | `#161618` | Every bottom sheet and dialog — a step *darker* than a card |
 | `surfaceElevated` | `#2C2C2E` | Anything sitting *on* a card/sheet: option tiles, filter chips, snack bars, chart tooltips, dividers |
 | `primary` | `#A594F9` | Accent — muted lavender. Primary buttons, selected states, links |
 | `onPrimary` | `#1C1C1E` | Text/icon on a primary fill |

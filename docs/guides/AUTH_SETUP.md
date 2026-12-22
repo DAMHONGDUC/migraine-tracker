@@ -60,7 +60,7 @@ added yet because the value does not exist until step 2. In
 
 …where the string is the `REVERSED_CLIENT_ID` value verbatim.
 
-**Edit `env_assets/<env>-Info.plist`, not the file in the tree.** Each Firebase
+**Edit `env_assets/<env>/Info.plist`, not the file in the tree.** Each Firebase
 project mints its own reversed client id, so `packages/script-tools/flutter/prepare_env.sh dev|prod`
 installs `ios/Runner/Info.plist` alongside `GoogleService-Info.plist` and
 overwrites whatever was there — a scheme typed straight into the tree survives
@@ -97,7 +97,7 @@ Order matters:
   about the device.
 - **Google button branding**: label-only today. Google's guidelines want the "G"
   mark; add the asset before submission.
-- **Apple button styling**: drawn with `SdButtonV2` (filled, `Icons.apple`) rather than the plugin's `SignInWithAppleButton`, to stay inside
+- **Apple button styling**: drawn with `SDSocialButton` (filled, `Icons.apple`) rather than the plugin's `SignInWithAppleButton`, to stay inside
   the design system. Close to Apple's HIG but not pixel-identical — worth a look
   before review.
 - **Orphaned alert registration**: signing out, or signing into an existing

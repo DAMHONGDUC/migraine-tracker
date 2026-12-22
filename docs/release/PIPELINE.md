@@ -21,12 +21,12 @@ flowchart TD
     num["Settle the build number<br/><small>pubspec 30, TestFlight 34 → 35</small>"]
     certs["Install the signing identity<br/><small>match appstore, then installs</small>"]
     sign["Switch to manual signing<br/><small>Runner + BaroEaseWidgetExtension</small>"]
-    build["build_ipa.sh makes the IPA<br/><small>flutter build ipa --dart-define-from-file=env/prod.json</small>"]
+    build["build_ipa.sh makes the IPA<br/><small>flutter build ipa --dart-define-from-file=env_assets/prod/env.json</small>"]
     upload["Upload to TestFlight<br/><small>build 1.1.0 (35), waits for processing to attach the note</small>"]
     dsym["Upload dSYMs to Crashlytics<br/><small>best effort, never blocks</small>"]
     commit["Commit the build number<br/><small>pubspec version: 1.1.0+35</small>"]
 
-    envjson(["GitHub Secret<br/><small>ENV_PROD_JSON → env/prod.json</small>"])
+    envjson(["GitHub Secret<br/><small>ENV_PROD_JSON → env_assets/prod/env.json</small>"])
     firebaserc([".firebaserc<br/><small>prod → the production project id</small>"])
     asc1(["App Store Connect<br/><small>latest build number: 34</small>"])
     matchrepo(["Repo certificates<br/><small>MATCH_PASSWORD, MATCH_GIT_BASIC_AUTHORIZATION</small>"])
