@@ -36,7 +36,7 @@ class HealthController extends Notifier<HealthConnections> {
 
   /// Returns false when the platform refused outright (no HealthKit on this device, or the sheet failed) — the caller surfaces that.
   Future<bool> connect(HealthDataKind kind) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.health,
       'Connect Apple Health ${kind.name}',
       true,
@@ -54,7 +54,7 @@ class HealthController extends Notifier<HealthConnections> {
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.health,
         'Connect Apple Health ${kind.name} failed',
         error: error,
@@ -66,7 +66,7 @@ class HealthController extends Notifier<HealthConnections> {
 
   /// Stops the app reading this source.
   Future<void> disconnect(HealthDataKind kind) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.health,
       'Connect Apple Health ${kind.name}',
       false,
@@ -76,7 +76,7 @@ class HealthController extends Notifier<HealthConnections> {
       AppAnalytics.logHealthConnectionToggled(enabled: false);
       state = state.withKind(kind, false);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.health,
         'Disconnect Apple Health ${kind.name} failed',
         error: error,
