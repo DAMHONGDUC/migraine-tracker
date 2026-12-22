@@ -67,71 +67,62 @@ class _SyncCard extends ConsumerWidget {
     };
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        SdContentPaddingV2.horizontal,
-        SdContentPaddingV2.topGap,
-        SdContentPaddingV2.horizontal,
-        0,
-      ),
-      child: SdCardV2(
-        // The app's one hairline, so the card reads as a framed status rather than a bare patch of surface above the rows.
-        borderColor: SdOutlineV2.color(context),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: SdSpacingConstant.w12,
-            vertical: SdSpacingConstant.h10,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  SdIconV2(icon: icon, size: AppIconSize.small, color: color),
-                  SizedBox(width: SdSpacingConstant.w12),
-                  // Title over detail, one line each — "Syncing" over "12/40".
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          title,
-                          style: AppTextStyle.titleSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          body,
-                          style: AppTextStyle.bodySmall.secondary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+      child: SDCard(
+        outline: context.palette.outline,
+        padding: EdgeInsets.symmetric(
+          horizontal: SDSpacingConstant.w12,
+          vertical: SDSpacingConstant.h10,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                SDIcon(icon, color: color),
+                SizedBox(width: SDSpacingConstant.w12),
+                // Title over detail, one line each — "Syncing" over "12/40".
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        title,
+                        style: AppTextStyle.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        body,
+                        style: AppTextStyle.bodySmall.secondary,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                if (status.isSyncing && progress != null) ...<Widget>[
+                  SizedBox(width: SDSpacingConstant.w8),
+                  Text(
+                    NumberFormat.percentPattern(l10n.localeName)
+                        .format(progress),
+                    style: AppTextStyle.titleSmall.copyWith(
+                      color: AppColors.primary,
                     ),
                   ),
-                  if (status.isSyncing && progress != null) ...<Widget>[
-                    SizedBox(width: SdSpacingConstant.w8),
-                    Text(
-                      NumberFormat.percentPattern(
-                        l10n.localeName,
-                      ).format(progress),
-                      style: AppTextStyle.titleSmall.copyWith(
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
                 ],
-              ),
-              if (status.isSyncing) ...<Widget>[
-                SizedBox(height: SdSpacingConstant.h8),
-                // Indeterminate until the first count lands: a pass that has not fetched yet knows nothing to measure.
-                LinearProgressIndicator(
-                  value: progress,
-                  minHeight: SdSpacingConstant.h4,
-                  borderRadius: BorderRadius.circular(SdSpacingConstant.r3),
-                ),
               ],
+            ),
+            if (status.isSyncing) ...<Widget>[
+              SizedBox(height: SDSpacingConstant.h8),
+              // Indeterminate until the first count lands: a pass that has not fetched yet knows nothing to measure.
+              LinearProgressIndicator(
+                value: progress,
+                minHeight: SDSpacingConstant.h4,
+                borderRadius: BorderRadius.circular(SDSpacingConstant.r3),
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );
