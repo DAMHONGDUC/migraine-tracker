@@ -19,7 +19,7 @@ class OnboardingController {
     try {
       await _ref.read(locationSourceProvider).requestPermission();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.onboarding,
         'Location permission request failed',
         error: error,
@@ -37,7 +37,7 @@ class OnboardingController {
       await prefs.remove(PrefsKeyConstant.onboardingCompleted);
       await prefs.remove(PrefsKeyConstant.alertThreshold);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.onboarding,
         'Reset onboarding failed',
         error: error,
@@ -54,7 +54,7 @@ class OnboardingController {
           .read(appPermissionProvider)
           .request(AppPermissionType.notification);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.onboarding,
         'Notification permission request failed',
         error: error,
@@ -73,7 +73,7 @@ class OnboardingController {
       await prefs.setBool(PrefsKeyConstant.onboardingCompleted, true);
       AppAnalytics.logOnboardingCompleted(thresholdHpa: thresholdHpa);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.onboarding,
         'Complete onboarding failed',
         error: error,
