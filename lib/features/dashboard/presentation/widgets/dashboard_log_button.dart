@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/navigation_utils.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
 
 /// The dashboard's hero call-to-action, opening the sacred 3-tap log flow (a pushed route).
@@ -29,45 +28,43 @@ class DashboardLogButton extends ConsumerWidget {
     final l10n = context.l10n;
 
     return Semantics(
-      button: true,
-      label: l10n.dashboardLogButton,
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
-        pressedScale: 0.97,
+      container: true,
+      child: SDPressableScale(
+        label: l10n.dashboardLogButton,
         onTap: () => unawaited(NavigationUtils.toLog(context, ref)),
         child: Container(
           width: double.infinity,
           padding: EdgeInsets.symmetric(
-            horizontal: SdSpacingConstant.w20,
-            vertical: SdSpacingConstant.h16,
+            horizontal: SDSpacingConstant.w20,
+            vertical: SDSpacingConstant.h16,
           ),
           decoration: BoxDecoration(
             color: AppColors.primary,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r24),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r24),
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.28),
-                blurRadius: SdSpacingConstant.r24,
-                offset: Offset(0, SdSpacingConstant.h8),
+                blurRadius: SDSpacingConstant.r24,
+                offset: Offset(0, SDSpacingConstant.h8),
               ),
             ],
           ),
           child: Row(
             children: [
               Container(
-                width: SdSpacingConstant.r48,
-                height: SdSpacingConstant.r48,
+                width: SDSpacingConstant.r48,
+                height: SDSpacingConstant.r48,
                 decoration: BoxDecoration(
                   color: AppColors.onPrimary.withValues(alpha: _discAlpha),
                   shape: BoxShape.circle,
                 ),
-                child: SdIconV2(
-                  icon: AppIconConstant.add,
-                  size: AppIconSize.large,
+                child: const SDIcon(
+                  AppIconConstant.add,
+                  size: SDIconSize.large,
                   color: AppColors.onPrimary,
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w16),
+              SizedBox(width: SDSpacingConstant.w16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +76,7 @@ class DashboardLogButton extends ConsumerWidget {
                         color: AppColors.onPrimary,
                       ),
                     ),
-                    SizedBox(height: SdSpacingConstant.h2),
+                    SizedBox(height: SDSpacingConstant.h2),
                     Text(
                       l10n.dashboardLogButtonHint,
                       style: AppTextStyle.bodySmall.copyWith(
@@ -89,10 +86,9 @@ class DashboardLogButton extends ConsumerWidget {
                   ],
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
-              SdIconV2(
-                icon: AppIconConstant.disclosure,
-                size: AppIconSize.small,
+              SizedBox(width: SDSpacingConstant.w8),
+              const SDIcon(
+                AppIconConstant.disclosure,
                 color: AppColors.onPrimary,
               ),
             ],

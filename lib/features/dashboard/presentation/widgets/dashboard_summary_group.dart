@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../insights/providers.dart';
 import 'dashboard_severity_card.dart';
@@ -21,28 +21,26 @@ class DashboardSummaryGroup extends ConsumerWidget {
     // Asked here, not left to the card: a month card that hid itself inside the row would leave the week at half width beside nothing.
     final bool hasMonth = ref.watch(migraineDaysProvider).currentMonth != null;
 
-    return SdCardV2(
-      child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w12),
-        child: Column(
-          children: [
-            if (hasMonth)
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Expanded(child: WeekSummaryCard()),
-                    SizedBox(width: SdSpacingConstant.w12),
-                    const Expanded(child: MonthDaysCard()),
-                  ],
-                ),
-              )
-            else
-              const WeekSummaryCard(),
-            SizedBox(height: SdSpacingConstant.h12),
-            const DashboardSeverityCard(),
-          ],
-        ),
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.w12),
+      child: Column(
+        children: [
+          if (hasMonth)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Expanded(child: WeekSummaryCard()),
+                  SizedBox(width: SDSpacingConstant.w12),
+                  const Expanded(child: MonthDaysCard()),
+                ],
+              ),
+            )
+          else
+            const WeekSummaryCard(),
+          SizedBox(height: SDSpacingConstant.h12),
+          const DashboardSeverityCard(),
+        ],
       ),
     );
   }
