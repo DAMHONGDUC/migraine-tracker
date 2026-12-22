@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_theme.dart';
 import 'package:migraine_tracker/core/widgets/weather/weather_card.dart';
 import 'package:migraine_tracker/features/weather/domain/entities/weather_report.dart';
@@ -64,26 +64,29 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(393, 852),
         minTextAdapt: true,
-        builder: (BuildContext context, Widget? child) => MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            // The home indicator, so the page is measured against the room a real iPhone leaves rather than 34 points it does not have.
-            builder: (BuildContext context) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(padding: const EdgeInsets.only(bottom: 34)),
-              child: WeatherDetailScreen(
-                args: WeatherDetailArgs(
-                  title: 'Weather',
-                  data: WeatherCardData.of(data),
-                  place: 'Bến Nghé',
-                ),
-              ),
+        builder: (BuildContext context, Widget? child) {
+          return MaterialApp(
+            theme: AppTheme.dark,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              // The home indicator, so the page is measured against the room a real iPhone leaves rather than 34 points it does not have.
+              builder: (BuildContext context) {
+                return MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(padding: const EdgeInsets.only(bottom: 34)),
+                  child: WeatherDetailScreen(
+                    args: WeatherDetailArgs(
+                      title: 'Weather',
+                      data: WeatherCardData.of(data),
+                      place: 'Bến Nghé',
+                    ),
+                  ),
+                );
+              },
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     await settleFrames(tester);
