@@ -67,7 +67,7 @@ class CheckInReminderController extends Notifier<CheckInReminderSettings> {
 
     try {
       if (enabled && !await scheduler.ensurePermission()) {
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.dailyLog,
           'Check-in reminder refused by the OS',
         );
@@ -82,7 +82,7 @@ class CheckInReminderController extends Notifier<CheckInReminderSettings> {
         enabled: enabled,
         minuteOfDay: state.minuteOfDay,
       );
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.dailyLog,
         'Check-in reminder',
         <String, Object?>{'enabled': enabled, 'minuteOfDay': state.minuteOfDay},
@@ -91,7 +91,7 @@ class CheckInReminderController extends Notifier<CheckInReminderSettings> {
 
       return enabled;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dailyLog,
         'Check-in reminder toggle failed',
         error: error,
@@ -110,14 +110,14 @@ class CheckInReminderController extends Notifier<CheckInReminderSettings> {
         enabled: state.enabled,
         minuteOfDay: minuteOfDay,
       );
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.dailyLog,
         'Check-in reminder time',
         minuteOfDay,
       );
       await reschedule();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dailyLog,
         'Check-in reminder time failed',
         error: error,
@@ -158,13 +158,13 @@ class CheckInReminderController extends Notifier<CheckInReminderSettings> {
         title: l10n.checkInReminderTitle,
         body: l10n.checkInReminderBody,
       );
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.dailyLog,
         'Check-in reminder armed',
         when.toIso8601String(),
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dailyLog,
         'Arming the check-in reminder failed',
         error: error,

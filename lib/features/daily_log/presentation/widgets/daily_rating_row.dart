@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_style.dart';
@@ -37,11 +37,11 @@ class DailyRatingRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(question, style: AppTextStyle.titleSmall),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Row(
           children: <Widget>[
             for (int rating = 1; rating <= labels.length; rating++) ...<Widget>[
-              if (rating > 1) SizedBox(width: SdSpacingConstant.w8),
+              if (rating > 1) SizedBox(width: SDSpacingConstant.w8),
               Expanded(
                 child: _RatingTile(
                   rating: rating,
@@ -53,7 +53,7 @@ class DailyRatingRow extends StatelessWidget {
             ],
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         // Always drawn, so picking an answer never moves the question below it.
         Text(
           selected == null ? '' : labels[selected! - 1],
@@ -82,12 +82,11 @@ class _RatingTile extends StatelessWidget {
     final Color color = selected ? AppColors.primary : AppColors.textSecondary;
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
-      // The word, not the number: "3" tells a screen reader nothing about what was picked.
-      label: label,
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        // The word, not the number: "3" tells a screen reader nothing about what was picked.
+        label: label,
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -98,7 +97,7 @@ class _RatingTile extends StatelessWidget {
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.14)
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
             border: Border.all(
               color: selected
                   ? AppColors.primary

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_router.dart';
@@ -25,7 +25,7 @@ import 'daily_rating_row.dart';
 ///
 /// **Two rows in one card, not two cards** (owner's call): both are one-line
 /// prompts that open one screen each, so they were already drawn the same way
-/// — a tinted `SdIconBadgeV2`, an accent name over a muted line, a chevron —
+/// — a tinted `SDRoundIcon`, an accent name over a muted line, a chevron —
 /// and sitting them apart on the same list made the same kind of row read as
 /// two kinds of thing. Colour is what still tells them apart: primary for the
 /// day's own ask, secondary for a medication.
@@ -86,7 +86,7 @@ class _DailyCheckInCardState extends ConsumerState<DailyCheckInCard> {
       now: DateTime.now(),
     );
 
-    return SdCardV2(
+    return SDCard(
       child: Column(
         children: <Widget>[
           Semantics(
@@ -108,7 +108,7 @@ class _DailyCheckInCardState extends ConsumerState<DailyCheckInCard> {
           if (!done)
             Padding(
               // No bottom inset: the row always reserves a line under the targets for the picked word, and here nothing is ever picked, so that line is the card's bottom padding.
-              padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w16),
+              padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
               child: DailyRatingRow(
                 question: l10n.dailyLogSleepQuestion,
                 labels: <String>[
@@ -127,7 +127,7 @@ class _DailyCheckInCardState extends ConsumerState<DailyCheckInCard> {
             ),
           // Offered only once today is answered: two check-in prompts on one card is how both stop being read.
           if (done && missed.isNotEmpty) ...<Widget>[
-            const SdDividerV2(),
+            const SDDivider(),
             _PromptRow(
               icon: AppIconConstant.dailyLog,
               accent: AppColors.primary,
@@ -142,7 +142,7 @@ class _DailyCheckInCardState extends ConsumerState<DailyCheckInCard> {
             ),
           ],
           if (reminder != null) ...<Widget>[
-            const SdDividerV2(),
+            const SDDivider(),
             _PromptRow(
               icon: AppIconConstant.medication,
               accent: AppColors.secondary,
@@ -204,11 +204,11 @@ class _PromptRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w16),
+        padding: EdgeInsets.all(SDSpacingConstant.w16),
         child: Row(
           children: <Widget>[
-            SdIconBadgeV2(icon: icon, color: accent),
-            SizedBox(width: SdSpacingConstant.w16),
+            SDRoundIcon(icon, color: accent),
+            SizedBox(width: SDSpacingConstant.w16),
             // Separate prompt and detail so neither depends on colour for emphasis.
             Expanded(
               child: Column(
@@ -221,7 +221,7 @@ class _PromptRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: SdSpacingConstant.h2),
+                  SizedBox(height: SDSpacingConstant.h2),
                   Text(
                     subtitle,
                     style: AppTextStyle.bodySmall.secondary,
@@ -231,7 +231,7 @@ class _PromptRow extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             const DashboardChevron(),
           ],
         ),
