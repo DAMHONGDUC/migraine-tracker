@@ -30,12 +30,12 @@ class GeocodingPlaceNameSource implements PlaceNameSource {
       );
       final String? name = places.isEmpty ? null : _name(places.first);
 
-      SdLogger.info(LogTagConstant.location, 'Reverse geocoded', name);
+      SDLogger.info(LogTagConstant.location, 'Reverse geocoded', name);
 
       return name;
     } catch (error) {
       // - a name is decoration on a weather card, so this is recoverable - `.warning` prints the error without filing a non-fatal for it
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.location,
         'Reverse geocoding failed',
         error,

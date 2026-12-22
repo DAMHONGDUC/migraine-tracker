@@ -21,7 +21,7 @@ class BackendWeatherRepository implements WeatherRepository {
     final GeoPoint? point = await _location.currentPosition();
 
     if (point == null) {
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.weather,
         'Weather snapshot skipped: no location/permission',
       );
@@ -35,7 +35,7 @@ class BackendWeatherRepository implements WeatherRepository {
       instant: instant,
     );
 
-    SdLogger.debug(
+    SDLogger.debug(
       LogTagConstant.weather,
       'Weather snapshot fetched',
       snapshot?.pressureHpa,
@@ -49,7 +49,7 @@ class BackendWeatherRepository implements WeatherRepository {
     final GeoPoint? point = await _location.currentPosition();
 
     if (point == null) {
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.weather,
         'Pressure forecast skipped: no location/permission',
       );
@@ -74,7 +74,7 @@ class BackendWeatherRepository implements WeatherRepository {
     final GeoPoint? point = await _location.currentPosition();
 
     if (point == null) {
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.weather,
         'Weather report skipped: no location/permission',
       );
@@ -89,12 +89,12 @@ class BackendWeatherRepository implements WeatherRepository {
 
     // Not `report?.hours.length`: that logs "— null" for a failed fetch, which reads the same as a fetch that returned nothing.
     if (report == null) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.weather,
         'Weather report unavailable — see the getWeather line',
       );
     } else {
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.weather,
         'Weather report fetched',
         <String, Object?>{

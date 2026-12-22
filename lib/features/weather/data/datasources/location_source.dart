@@ -22,7 +22,7 @@ class FakeLocationSource implements LocationSource {
   @override
   Future<GeoPoint?> currentPosition() async {
     // Loud on purpose: every weather number downstream is from somewhere the device is not, and that must be obvious in the log rather than deduced.
-    SdLogger.warning(
+    SDLogger.warning(
       LogTagConstant.location,
       'Faked position',
       <String, Object?>{
@@ -46,7 +46,7 @@ class GeolocatorLocationSource implements LocationSource {
   Future<GeoPoint?> currentPosition() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        SdLogger.warning(
+        SDLogger.warning(
           LogTagConstant.location,
           'No position: location services are off',
         );
@@ -59,7 +59,7 @@ class GeolocatorLocationSource implements LocationSource {
 
       if (!_granted(permission)) {
         // Every weather read starts here, so the reason there is no weather is usually this line rather than anything the backend did.
-        SdLogger.warning(
+        SDLogger.warning(
           LogTagConstant.location,
           'No position: permission',
           permission.name,
@@ -81,12 +81,12 @@ class GeolocatorLocationSource implements LocationSource {
       );
     } catch (error, stackTrace) {
       // Not fatal, and usually not even a fault.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.location,
         'No fresh fix; falling back to the last known position',
         error,
       );
-      SdLogger.debug(LogTagConstant.location, 'Position stack', stackTrace);
+      SDLogger.debug(LogTagConstant.location, 'Position stack', stackTrace);
 
       return _lastKnown();
     }
@@ -98,7 +98,7 @@ class GeolocatorLocationSource implements LocationSource {
       final Position? position = await Geolocator.getLastKnownPosition();
 
       if (position == null) {
-        SdLogger.warning(LogTagConstant.location, 'No last known position');
+        SDLogger.warning(LogTagConstant.location, 'No last known position');
 
         return null;
       }
@@ -108,7 +108,7 @@ class GeolocatorLocationSource implements LocationSource {
         longitude: position.longitude,
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.location,
         'Reading the last known position failed',
         error: error,
@@ -129,7 +129,7 @@ class GeolocatorLocationSource implements LocationSource {
         permission = await Geolocator.requestPermission();
       }
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.location,
         'Location permission',
         permission.name,
@@ -137,7 +137,7 @@ class GeolocatorLocationSource implements LocationSource {
 
       return _granted(permission);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.location,
         'Requesting location permission failed',
         error: error,
