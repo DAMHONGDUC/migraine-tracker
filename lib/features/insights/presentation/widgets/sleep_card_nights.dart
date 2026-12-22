@@ -32,9 +32,9 @@ class _NightsSection extends ConsumerWidget {
             selected: range,
             onSelected: ref.read(sleepRangeProvider.notifier).set,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           _Headline(nights: nights, range: range),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           HealthRangeChart(
             buckets: buckets,
             range: range,
@@ -44,12 +44,12 @@ class _NightsSection extends ConsumerWidget {
             semanticsLabel: l10n.a11ySleepSummaryChart(buckets.length),
           ),
         ] else
-          SdEmptyStateV2(
+          SDEmptyState(
             icon: AppIconConstant.sleep,
-            message: l10n.insightsSleepNotConnected,
-            size: SdEmptyStateSizeV2.compact,
+            title: l10n.insightsSleepNotConnected,
+            kind: SDEmptyKind.section,
           ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Text(
           l10n.settingsHealthCaptionSleep,
           style: AppTextStyle.bodySmall.secondary,
@@ -72,10 +72,10 @@ class _Headline extends StatelessWidget {
     final bool isAverage = range != HealthRange.day;
 
     if (nights.isEmpty) {
-      return SdEmptyStateV2(
+      return SDEmptyState(
         icon: AppIconConstant.sleep,
-        message: l10n.sleepSummaryEmpty,
-        size: SdEmptyStateSizeV2.compact,
+        title: l10n.sleepSummaryEmpty,
+        kind: SDEmptyKind.section,
       );
     }
 
@@ -91,10 +91,10 @@ class _Headline extends StatelessWidget {
           isAverage ? l10n.sleepSummaryAverage : l10n.sleepSummaryLatest,
           style: AppTextStyle.bodyMedium.secondary,
         ),
-        SizedBox(height: SdSpacingConstant.h4),
+        SizedBox(height: SDSpacingConstant.h4),
         Text(
           Duration(minutes: (hours * 60).round()).label(l10n),
-          style: AppTextStyle.headlineMedium.w600,
+          style: AppTextStyle.titleLarge.w600,
         ),
       ],
     );

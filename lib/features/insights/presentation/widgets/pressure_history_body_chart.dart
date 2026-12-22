@@ -11,20 +11,19 @@ class _Chart extends StatelessWidget {
   final PressureTimeline timeline;
 
   /// Big enough to find with a thumb on a card-width axis, small enough that two on neighbouring days do not merge into one blob.
-  static double get dotRadius => SdSpacingConstant.r4;
+  static double get dotRadius => SDSpacingConstant.r4;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final TextStyle labelStyle = AppTextStyle.bodySmall.copyWith(
       color: AppColors.textSecondary,
-      fontSize: SdSpacingConstant.sp10,
+      fontSize: SDSpacingConstant.sp10,
     );
     final DateFormat dayFormat = DateFormat.Md(l10n.localeName);
     // Date and hour together: an attack's mark is only meaningful beside the day it fell on.
-    final DateFormat hourFormat = DateFormat.Md(
-      l10n.localeName,
-    ).addPattern(DateFormat.HOUR_MINUTE, ' ');
+    final DateFormat hourFormat = DateFormat.Md(l10n.localeName)
+        .addPattern(DateFormat.HOUR_MINUTE, ' ');
     final List<PressureTimelineDay> days = timeline.days;
     final List<FlSpot> spots = <FlSpot>[
       for (final (int i, PressureTimelineDay day) in days.indexed)
@@ -53,7 +52,7 @@ class _Chart extends StatelessWidget {
       ),
       child: ExcludeSemantics(
         child: SizedBox(
-          height: SdSpacingConstant.h160,
+          height: SDSpacingConstant.h160,
           child: LineChart(
             LineChartData(
               minY: minY,
@@ -61,8 +60,10 @@ class _Chart extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: gridInterval,
-                getDrawingHorizontalLine: (_) =>
-                    const FlLine(color: AppColors.chartGrid, strokeWidth: 1),
+                getDrawingHorizontalLine: (_) => const FlLine(
+                  color: AppColors.surfaceElevated,
+                  strokeWidth: 1,
+                ),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -72,16 +73,17 @@ class _Chart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     interval: gridInterval,
-                    reservedSize: SdSpacingConstant.w32,
-                    getTitlesWidget: (double value, _) =>
-                        Text(value.toInt().toString(), style: labelStyle),
+                    reservedSize: SDSpacingConstant.w32,
+                    getTitlesWidget: (double value, _) {
+                      return Text(value.toInt().toString(), style: labelStyle);
+                    },
                   ),
                 ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     interval: dayInterval,
-                    reservedSize: SdSpacingConstant.h24,
+                    reservedSize: SDSpacingConstant.h24,
                     getTitlesWidget: (double value, _) {
                       final int index = value.round();
 
@@ -90,7 +92,7 @@ class _Chart extends StatelessWidget {
                       }
 
                       return Padding(
-                        padding: EdgeInsets.only(top: SdSpacingConstant.h6),
+                        padding: EdgeInsets.only(top: SDSpacingConstant.h6),
                         child: Text(
                           dayFormat.format(days[index].day),
                           style: labelStyle,
