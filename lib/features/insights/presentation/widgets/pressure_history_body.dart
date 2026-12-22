@@ -1,8 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -28,18 +28,18 @@ class PressureHistoryBody extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(l10n.insightsPressureHistoryTitle, style: AppTextStyle.titleSmall),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         if (timeline.isEmpty)
-          SdEmptyStateV2(
+          SDEmptyState(
             icon: AppIconConstant.pressure,
-            message: l10n.insightsPressureHistoryEmpty,
-            size: SdEmptyStateSizeV2.compact,
+            title: l10n.insightsPressureHistoryEmpty,
+            kind: SDEmptyKind.section,
           )
         else ...<Widget>[
           _Chart(timeline: timeline),
           // Said rather than silently dropped: a user counting dots against their own memory deserves to know why the two disagree.
           if (timeline.attacksWithoutReading > 0) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             Text(
               // Once more attacks are missing than are shown, the count stops informing and starts looking like a fault.
               timeline.strandedOutweighsPlotted

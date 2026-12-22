@@ -49,10 +49,12 @@ class TriggerVerdictEngine {
 
   /// Pressure counts only with a reliable baseline behind it.
   TriggerStrength? _pressure(CorrelationResult result) {
-    if (result case CorrelationInsight(
-      isPreliminary: false,
-      baseline: final PressureBaseline baseline,
-    ) when baseline.isReliable) {
+    if (result
+        case CorrelationInsight(
+          isPreliminary: false,
+          baseline: final PressureBaseline baseline,
+        )
+        when baseline.isReliable) {
       return _strength(
         TriggerFactor.pressure,
         baseline.dropDayAttackPercent,
