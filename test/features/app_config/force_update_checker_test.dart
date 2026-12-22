@@ -152,10 +152,9 @@ void main() {
     }) => expect(
       checker.decide(
         published: published,
-        installed: installed ?? const InstalledAppVersion(
-          buildName: '1.4.0',
-          buildNumber: 10,
-        ),
+        installed:
+            installed ??
+            const InstalledAppVersion(buildName: '1.4.0', buildNumber: 10),
       ),
       expected,
     );
@@ -217,14 +216,14 @@ void main() {
     test('blockingUpdate agrees with decide, every time', () {
       for (final (PlatformUpdateConfig? record, InstalledAppVersion device)
           in <(PlatformUpdateConfig?, InstalledAppVersion)>[
-        (null, installed()),
-        (published(enabled: false), installed(buildNumber: 1)),
-        (published(storeLink: ''), installed(buildNumber: 1)),
-        (published(), installed(buildName: '1.5.0')),
-        (published(), installed(buildNumber: 0)),
-        (published(), installed()),
-        (published(), installed(buildNumber: 9)),
-      ]) {
+            (null, installed()),
+            (published(enabled: false), installed(buildNumber: 1)),
+            (published(storeLink: ''), installed(buildNumber: 1)),
+            (published(), installed(buildName: '1.5.0')),
+            (published(), installed(buildNumber: 0)),
+            (published(), installed()),
+            (published(), installed(buildNumber: 9)),
+          ]) {
         expect(
           checker.blockingUpdate(published: record, installed: device) != null,
           checker.decide(published: record, installed: device).isBlocking,

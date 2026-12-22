@@ -11,15 +11,13 @@ import '../../helpers/pump_app.dart';
 void main() {
   group('ErrorViewMapper', () {
     test('reads a switched-on section in full', () {
-      final ErrorViewConfig? config = ErrorViewMapper.fromMap(
-        <String, Object?>{
-          'enable': true,
-          'title': 'We are down',
-          'subtitle_1': 'The backend is being repaired.',
-          'subtitle_2': 'Your logs are safe on this device.',
-          'type': 'warning',
-        },
-      );
+      final ErrorViewConfig? config = ErrorViewMapper.fromMap(<String, Object?>{
+        'enable': true,
+        'title': 'We are down',
+        'subtitle_1': 'The backend is being repaired.',
+        'subtitle_2': 'Your logs are safe on this device.',
+        'type': 'warning',
+      });
 
       expect(config?.title, 'We are down');
       expect(config?.subtitle1, 'The backend is being repaired.');
@@ -28,9 +26,10 @@ void main() {
     });
 
     test('the subtitles are optional', () {
-      final ErrorViewConfig? config = ErrorViewMapper.fromMap(
-        <String, Object?>{'enable': true, 'title': 'We are down'},
-      );
+      final ErrorViewConfig? config = ErrorViewMapper.fromMap(<String, Object?>{
+        'enable': true,
+        'title': 'We are down',
+      });
 
       expect(config?.subtitle1, isEmpty);
       expect(config?.subtitle2, isEmpty);
