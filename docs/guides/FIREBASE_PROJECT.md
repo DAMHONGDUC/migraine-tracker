@@ -1,13 +1,13 @@
 # A separate prod Firebase project
 
-Today there is one project, `migraine-tracker-9f7b2`, and both `env/dev.json`
-and `env/prod.json` point at it. So there is nothing to practise on: a rules
+Today there is one project, `migraine-tracker-9f7b2`, and both `env_assets/dev/env.json`
+and `env_assets/prod/env.json` point at it. So there is nothing to practise on: a rules
 deploy reaches real users immediately, a force-update record written while
 testing blocks them, and `sendTestPush` ships wherever the functions ship. This
 is the work that ends that.
 
 **Nothing in the repo has to change first.** The app already reads every Firebase
-identifier from `AppEnv`, so a second project is a second `env/*.json` and a
+identifier from `AppEnv`, so a second project is a second `env_assets/*/env.json` and a
 second pair of native config files — no code, no `firebase_options.dart` edit.
 
 **It is not free.** Cloud Functions v2, Cloud Scheduler and any outbound call to
@@ -81,7 +81,7 @@ optional**: it is the default session every install runs on, and without it
 - **Anonymous**
 - **Google** — this is what mints the `CLIENT_ID` / `REVERSED_CLIENT_ID` in the
   new `GoogleService-Info.plist`, so download that file again after enabling it,
-  and put the matching URL scheme in `env_assets/prod-Info.plist` — not in
+  and put the matching URL scheme in `env_assets/prod/Info.plist` — not in
   `ios/Runner/Info.plist`, which the next `prepare-env` run overwrites
   (`docs/guides/AUTH_SETUP.md`).
 - **Apple** — same Services ID, Team ID, Key ID and `.p8` as the dev project.
@@ -95,13 +95,13 @@ quota rather than a plan.
 
 ```bash
 firebase use --add          # pick the new project, alias it `prod`
-make deploy-prod ONLY=rules
+make deploy-be-prod ONLY=rules
 ```
 
 `firebase use --add` rewrites the `prod` alias in `.firebaserc`, which today
 still points at the dev project — that alias is the only thing the deploy
 commands switch on, so pointing it at the new project is what makes
-`make deploy-prod` mean it. Leave `dev` where it is. **Rules and indexes
+`make deploy-be-prod` mean it. Leave `dev` where it is. **Rules and indexes
 always deploy together** — a missing composite index fails at runtime, not at
 build.
 
@@ -128,7 +128,7 @@ firebase functions:secrets:set REVENUECAT_WEBHOOK_AUTH  # invent a long random s
 Then:
 
 ```bash
-make deploy-prod ONLY=functions
+make deploy-be-prod ONLY=functions
 ```
 
 Six functions land, all in **europe-west1** (`FirebaseConstants.functionsRegion`
@@ -154,9 +154,9 @@ RevenueCat dashboard → Integrations → Webhooks. Point it at the new project'
 `REVENUECAT_WEBHOOK_AUTH` in step 7. Without this, a purchase never flips
 `premium` on the user doc and the alert cron skips that user for ever.
 
-### 10. Fill `env/prod.json`
+### 10. Fill `env_assets/prod/env.json`
 
-The key names are in `env/prod.example.json` — the committed, value-free
+The key names are in `AppEnv` — the committed, value-free
 template. Copy every Firebase identifier out of the new project's settings and
 the two RevenueCat keys as they are.
 
@@ -166,7 +166,7 @@ Then put everything where the build reads it:
 make env-prod
 ```
 
-**Do not open `env/*.json` to check the values** (hard rule 13). If a build
+**Do not open `env_assets/*/env.json` to check the values** (hard rule 13). If a build
 comes up misconfigured, `AppEnv.missingConfigKeys` names the empty keys for you.
 
 ### 11. `app_config` in the new project

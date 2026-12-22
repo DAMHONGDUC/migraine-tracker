@@ -36,7 +36,7 @@ the `id` header claim (`{TeamID}.{ServicesID}`).
 
 ## Step 4 — The `.p8` into Secret Manager
 
-Never in the repo, never in `env/` — a `--dart-define` is a build-time value, not
+Never in the repo, never in `env.json` — a `--dart-define` is a build-time value, not
 a secret store (hard rule 13).
 
 ```bash
@@ -56,7 +56,7 @@ WEATHERKIT_TEAM_ID=A1B2C3D4E5
 WEATHERKIT_SERVICE_ID=app.dd.migraine.tracker.weather
 ```
 
-`make set-up` copies `functions/.env.example` into place; the file itself is
+`make setup` copies `functions/.env.example` into place; the file itself is
 gitignored, because the values are per-developer.
 
 **Leaving it empty fails the deploy rather than prompting:**
@@ -143,7 +143,7 @@ home screen widget.
 ## Step 10 — Deploy and verify
 
 ```bash
-make deploy-dev ONLY=functions
+make deploy-be-dev ONLY=functions
 ```
 
 Verify against the cron's own path rather than a simpler one:

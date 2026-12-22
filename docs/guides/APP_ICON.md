@@ -34,14 +34,14 @@ file — owner's rule is that `assets/images/app_icon.png` is the only input, so
 replacing that one file and running this is the whole procedure:
 
 ```sh
-make app-icon
+make icon
 ```
 
 New artwork carrying the image generator's watermark gets its own command
 first, once, before the one above:
 
 ```sh
-make app-icon-strip-marker
+make icon STRIP=1
 ```
 
 It rewrites `assets/images/app_icon.png` in place through a temp file. The
