@@ -13,10 +13,10 @@ import '../env/app_env.dart';
 import '../env/flavor_config_mismatch.dart';
 import '../logging/crash_reporter.dart';
 
-/// The work `main` hands to `SdBootstrap`, one method per step.
+/// The work `main` hands to `SDBootstrap`, one method per step.
 ///
 /// **Nothing here writes a `try` of its own**, with one stated exception.
-/// Every step is guarded and logged by [SdBootstrap], and one of them failing
+/// Every step is guarded and logged by [SDBootstrap], and one of them failing
 /// must not take the launch with it — a step that swallowed its own failure
 /// would report as started. [initFirebase] catches, and only to *widen* what
 /// is reported: `duplicate-app` is the shape a flavour mismatch arrives in, so
@@ -37,7 +37,7 @@ final class AppBootstrap {
         options: DefaultFirebaseOptions.currentPlatform,
       );
     } on FirebaseException catch (error) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.bootstrap,
         'Firebase.initializeApp refused the options this build passed',
         <String, String>{'code': error.code},
@@ -97,17 +97,17 @@ final class AppBootstrap {
     );
 
     // **Logged here as well as thrown**, which is the one place in this file
-    // worth spending a second line on. `SdBootstrap` logs every step that
+    // worth spending a second line on. `SDBootstrap` logs every step that
     // throws, but that line says "Firebase failed to start" — it names the
     // step, not the two projects, and someone scrolling a console is looking
     // for the ids and the command. They go in as `data` so a structured log
     // can be filtered on them rather than grepped out of a sentence.
     //
-    // It does not double-report: `SdCrashReporter` is attached by the *next*
+    // It does not double-report: `SDCrashReporter` is attached by the *next*
     // step, so nothing here reaches Crashlytics — which is the point, because
     // a build pointed at the wrong project must not file its crashes there
     // either.
-    SdLogger.error(
+    SDLogger.error(
       LogTagConstant.bootstrap,
       'Checking the build flavour against the native Firebase config',
       error: mismatch,
@@ -126,8 +126,8 @@ final class AppBootstrap {
   /// every failure after it, so it must not be skipped by one before it.
   static Future<void> initCrashReporting() async {
     await CrashReporter.init();
-    // After init, so the first report SdLogger forwards has somewhere to go.
-    SdCrashReporter.attach(const FirebaseCrashReporter());
+    // After init, so the first report SDLogger forwards has somewhere to go.
+    SDCrashReporter.attach(const FirebaseCrashReporter());
     CrashReporter.setCustomKey('flavor', AppEnv.flavor);
   }
 
@@ -150,7 +150,7 @@ final class AppBootstrap {
         (await FlutterTimezone.getLocalTimezone()).identifier;
 
     tz.setLocalLocation(tz.getLocation(localTz));
-    SdLogger.info(LogTagConstant.bootstrap, 'Timezone set', {'tz': localTz});
+    SDLogger.info(LogTagConstant.bootstrap, 'Timezone set', {'tz': localTz});
   }
 
   /// "Anonymous by default": the app is fully usable without an account, but
@@ -178,7 +178,7 @@ final class AppBootstrap {
     try {
       await user.getIdToken(true);
     } on FirebaseAuthException catch (error) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.bootstrap,
         'Cached session is dead; signing in again',
         <String, Object?>{'uid': user.uid, 'code': error.code},

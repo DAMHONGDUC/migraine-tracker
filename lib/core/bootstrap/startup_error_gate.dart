@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../env/flavor_config_mismatch.dart';
 import '../extensions/context_extensions.dart';
 import '../theme/app_icon_constant.dart';
+import '../widgets/app_error_view.dart';
 import 'startup_failures_provider.dart';
 
 /// Replaces the whole app when a startup step it cannot work without failed.
@@ -47,7 +47,7 @@ class StartupErrorGate extends ConsumerWidget {
 
     // **The failure itself does not come with it.** It was already logged, in
     // full, by whoever threw it — `AppBootstrap` puts the flavour, both
-    // project ids and the fix command into a `SdLogger.error` before this ever
+    // project ids and the fix command into a `SDLogger.error` before this ever
     // runs. Carrying it onto the screen as well would only put it somewhere
     // the person reading cannot act on and should not be shown.
     return const StartupErrorView();
@@ -56,7 +56,7 @@ class StartupErrorGate extends ConsumerWidget {
 
 /// The screen itself, in the app's words: a glyph, what happened, what to do.
 ///
-/// The look is [SdErrorViewV2]'s, so a second app of ours gets the same screen
+/// The look is [AppErrorView]'s, so a second app of ours gets the same screen
 /// without copying it. What stays here is what that package cannot know: the
 /// strings and the app's error glyph.
 ///
@@ -74,7 +74,7 @@ class StartupErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return SdErrorViewV2(
+    return AppErrorView(
       icon: AppIconConstant.error,
       title: l10n.startupErrorTitle,
       message: l10n.startupErrorBody,
