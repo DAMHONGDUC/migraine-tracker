@@ -6,10 +6,10 @@ class _NotConnected extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdEmptyStateV2(
+    return SDEmptyState(
       icon: AppIconConstant.sleep,
-      message: context.l10n.insightsSleepNotConnected,
-      size: SdEmptyStateSizeV2.compact,
+      title: context.l10n.insightsSleepNotConnected,
+      kind: SDEmptyKind.section,
     );
   }
 }

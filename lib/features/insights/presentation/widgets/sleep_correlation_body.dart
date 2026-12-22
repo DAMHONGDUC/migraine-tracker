@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/duration_label.dart';
@@ -14,8 +14,8 @@ import 'insight_progress_body.dart';
 import 'insight_settling_note.dart';
 
 part 'sleep_correlation_body_insight.dart';
-part 'sleep_correlation_body_not_connected.dart';
 part 'sleep_correlation_body_no_variation.dart';
+part 'sleep_correlation_body_not_connected.dart';
 
 /// What the sleep analysis found: did attacks follow the short nights?
 class SleepCorrelationBody extends ConsumerWidget {

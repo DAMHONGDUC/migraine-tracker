@@ -6,10 +6,10 @@ class _StepNotConnected extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdEmptyStateV2(
+    return SDEmptyState(
       icon: AppIconConstant.steps,
-      message: context.l10n.insightsStepsNotConnected,
-      size: SdEmptyStateSizeV2.compact,
+      title: context.l10n.insightsStepsNotConnected,
+      kind: SDEmptyKind.section,
     );
   }
 }
