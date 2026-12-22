@@ -1,117 +1,46 @@
-import 'package:flutter/painting.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import 'app_colors.dart';
+import 'app_palette.dart';
 
-/// Single home for every text style in the app — no inline `TextStyle(...)` and no `context.textTheme.*` in widgets.
+/// Every text style in the app: the kit's scale under the names the screens use, so no widget names a size.
 final class AppTextStyle {
-  // - Line heights as M3 total-height / font-size ratios, defined once and reused. - Ratios are unitless, so they hold under `.sp`.
-  static const double _height36 = 44 / 36;
-  static const double _height28 = 36 / 28;
-  static const double _height24 = 32 / 24;
-  static const double _height22 = 28 / 22;
-  static const double _height16 = 24 / 16;
-  static const double _height14 = 20 / 14;
-  static const double _height12 = 16 / 12;
-  static const double _height11 = 16 / 11;
+  // Material spaces its letters out; whatever inherits from it does not.
+  static TextStyle _plain(TextStyle style) => style.copyWith(letterSpacing: 0);
 
-  static TextStyle get displaySmall => TextStyle(
-    fontSize: SdSpacingConstant.sp36,
-    height: _height36,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get _strong =>
+      _plain(SDTextStyle.bodyStrong(AppPalette.dark));
+  static TextStyle get _body => _plain(SDTextStyle.body(AppPalette.dark));
+  static TextStyle get _caption =>
+      _plain(SDTextStyle.caption(AppPalette.dark))
+          .copyWith(color: AppColors.textPrimary);
 
-  static TextStyle get headlineMedium => TextStyle(
-    fontSize: SdSpacingConstant.sp28,
-    height: _height28,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
-  );
+  /// The one number a card or a screen is about.
+  static TextStyle get displaySmall => SDTextStyle.display(AppPalette.dark);
 
-  static TextStyle get headlineSmall => TextStyle(
-    fontSize: SdSpacingConstant.sp24,
-    height: _height24,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get titleLarge => _plain(SDTextStyle.title(AppPalette.dark));
+  static TextStyle get titleMedium => _strong;
+  static TextStyle get titleSmall => _strong;
 
-  static TextStyle get titleLarge => TextStyle(
-    fontSize: SdSpacingConstant.sp22,
-    height: _height22,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get bodyLarge => _body;
+  static TextStyle get bodyMedium => _body;
+  static TextStyle get bodySmall => _caption;
 
-  static TextStyle get titleMedium => TextStyle(
-    fontSize: SdSpacingConstant.sp16,
-    height: _height16,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.15,
-    color: AppColors.textPrimary,
-  );
+  static TextStyle get labelLarge => _strong;
+  static TextStyle get labelSmall =>
+      _caption.copyWith(fontWeight: SDTextStyle.semibold);
 
-  static TextStyle get titleSmall => TextStyle(
-    fontSize: SdSpacingConstant.sp14,
-    height: _height14,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.1,
-    color: AppColors.textPrimary,
-  );
-
-  static TextStyle get bodyLarge => TextStyle(
-    fontSize: SdSpacingConstant.sp16,
-    height: _height16,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0.5,
-    color: AppColors.textPrimary,
-  );
-
-  static TextStyle get bodyMedium => TextStyle(
-    fontSize: SdSpacingConstant.sp14,
-    height: _height14,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0.25,
-    color: AppColors.textPrimary,
-  );
-
-  static TextStyle get bodySmall => TextStyle(
-    fontSize: SdSpacingConstant.sp12,
-    height: _height12,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0.4,
-    color: AppColors.textPrimary,
-  );
-
-  static TextStyle get labelLarge => TextStyle(
-    fontSize: SdSpacingConstant.sp14,
-    height: _height14,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.1,
-    color: AppColors.textPrimary,
-  );
-
-  static TextStyle get labelSmall => TextStyle(
-    fontSize: SdSpacingConstant.sp11,
-    height: _height11,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.5,
-    color: AppColors.textPrimary,
-  );
-
-  /// Below the Material scale — bottom-nav / step-progress labels only.
-  static TextStyle get labelTiny => TextStyle(
-    fontSize: SdSpacingConstant.sp10,
-    fontWeight: FontWeight.w500,
-    color: AppColors.textPrimary,
-  );
+  /// Below the scale: the step bar's labels only.
+  static TextStyle get labelTiny => _plain(SDTextStyle.note(AppPalette.dark))
+      .copyWith(fontWeight: SDTextStyle.semibold, color: AppColors.textPrimary);
 }
 
-/// Shorthand tweaks for the two adjustments used all over the app.
+/// Shorthand for the two adjustments used all over the app.
 extension AppTextStyleX on TextStyle {
   /// Muted variant for supporting copy.
   TextStyle get secondary => copyWith(color: AppColors.textSecondary);
 
-  /// Semi-bold emphasis for headings and highlighted values.
-  TextStyle get w600 => copyWith(fontWeight: FontWeight.w600);
+  /// Semi-bold emphasis for highlighted values.
+  TextStyle get w600 => copyWith(fontWeight: SDTextStyle.semibold);
 }

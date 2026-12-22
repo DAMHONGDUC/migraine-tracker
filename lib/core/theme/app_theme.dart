@@ -1,49 +1,49 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'dart:io';
 
-import 'app_colors.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
+import 'app_padding.dart';
+import 'app_palette.dart';
 import 'app_text_style.dart';
 
-/// Dark-first theme. Users are photophobic: dark is the default and only theme in v1, and no flashing/emphasis animations are added here.
+/// The app's one `ThemeData`, and the one place [AppPalette] is registered.
+///
+/// Dark only: the users are photophobic, and nothing flashes. **Registering the extension is not
+/// optional**: every kit widget reads its colours from it, so a widget test pumps [dark] too.
 final class AppTheme {
+  /// Liquid Glass from iOS 26, plain surfaces everywhere else.
+  static final SDStyle _style = SDLook.detect(
+    isIos: Platform.isIOS,
+    osVersion: Platform.operatingSystemVersion,
+  );
+
   static ThemeData get dark {
-    final scheme =
-        ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          brightness: Brightness.dark,
-        ).copyWith(
-          primary: AppColors.primary,
-          onPrimary: AppColors.onPrimary,
-          secondary: AppColors.secondary,
-          surface: AppColors.surface,
-          surfaceContainerHigh: AppColors.surfaceElevated,
-          surfaceContainerHighest: AppColors.surfaceElevated,
-          onSurface: AppColors.textPrimary,
-          onSurfaceVariant: AppColors.textSecondary,
-          error: AppColors.error,
-        );
+    const AppPalette palette = AppPalette.dark;
 
     return ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      // - Fills the slots ColorScheme has no name for.
-      extensions: <ThemeExtension<dynamic>>[
-        SdThemeV2(
-          background: AppColors.background,
-          surfaceModal: AppColors.surfaceModal,
-          surfaceElevated: AppColors.surfaceElevated,
-          textPrimary: AppColors.textPrimary,
-          textSecondary: AppColors.textSecondary,
-          chartGrid: AppColors.chartGrid,
-          barrier: AppColors.barrier,
-        ),
-      ],
-      // Ambient defaults (ListTile, AppBar, buttons) share one source with explicit styles: AppTextStyle.
+      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: palette.primary,
+        brightness: Brightness.dark,
+        primary: palette.primary,
+        onPrimary: palette.onPrimary,
+        secondary: palette.secondary,
+        surface: palette.surface,
+        surfaceContainerHigh: palette.segment,
+        surfaceContainerHighest: palette.segment,
+        onSurface: palette.ink,
+        onSurfaceVariant: palette.muted,
+        error: palette.danger,
+      ),
+      extensions: <ThemeExtension<dynamic>>[palette, SDLook(_style)],
       textTheme: TextTheme(
         displaySmall: AppTextStyle.displaySmall,
-        headlineMedium: AppTextStyle.headlineMedium,
-        headlineSmall: AppTextStyle.headlineSmall,
+        headlineMedium: AppTextStyle.titleLarge,
+        headlineSmall: AppTextStyle.titleLarge,
         titleLarge: AppTextStyle.titleLarge,
         titleMedium: AppTextStyle.titleMedium,
         titleSmall: AppTextStyle.titleSmall,
@@ -51,68 +51,24 @@ final class AppTheme {
         bodyMedium: AppTextStyle.bodyMedium,
         bodySmall: AppTextStyle.bodySmall,
         labelLarge: AppTextStyle.labelLarge,
+        labelMedium: AppTextStyle.labelSmall,
         labelSmall: AppTextStyle.labelSmall,
       ),
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: palette.background,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-        centerTitle: false,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
-      // Facebook-style tabs: no M3 indicator pill — active tab switches outline→solid and tints primary.
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.surface,
-        indicatorColor: AppColors.transparent,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            size: 24,
-            color: states.contains(WidgetState.selected)
-                ? scheme.primary
-                : AppColors.textSecondary,
-          ),
-        ),
-        // Fixed size/weight — only the color changes on tab switch, so labels never jump.
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => AppTextStyle.labelSmall.copyWith(
-            color: states.contains(WidgetState.selected)
-                ? scheme.primary
-                : AppColors.textSecondary,
-          ),
-        ),
-      ),
-      // **Every row in the app is inset the same from both edges.** Material
-      // 3's own default is `start: 16, end: 24` — asymmetric in the spec, and
-      // on a card it reads plainly as a row whose two sides do not match: the
-      // owner reported it on the attack detail, where the label sat 16pt from
-      // the card's left edge and the chevron 24pt from its right. Set here
-      // rather than at seventeen call sites, so a new row cannot be the one
-      // that forgets; a row wanting something else still passes its own
-      // `contentPadding`, and the handful that pass `EdgeInsets.zero` are
-      // untouched.
+      // A calm press: a faint wash, no ripple.
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: palette.pressed,
+      hoverColor: Colors.transparent,
+      // Every row is inset the same from both edges. Material's own default is 16 before and 24 after,
+      // and set here a new row cannot be the one that forgets.
       listTileTheme: ListTileThemeData(
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: SdContentPaddingV2.horizontal,
-        ),
-      ),
-      // - Backstop only: every card in the app is an SdCardV2, which reads colorScheme.surface itself.
-      cardTheme: const CardThemeData(
-        color: AppColors.surface,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-      ),
-      dialogTheme: const DialogThemeData(
-        backgroundColor: AppColors.surfaceModal,
-      ),
-      // - Backstop only — the app's look lives in SdSnackBarUtilsV2. - Without it, M3's default inverse surface is a bright bar on a dark screen.
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.surfaceElevated,
-        contentTextStyle: AppTextStyle.bodyMedium,
-        behavior: SnackBarBehavior.floating,
+        contentPadding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(
-        builders: {
+        builders: <TargetPlatform, PageTransitionsBuilder>{
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
           TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
         },
