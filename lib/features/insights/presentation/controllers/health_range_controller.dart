@@ -10,7 +10,7 @@ class StepRangeController extends Notifier<HealthRange> {
   HealthRange build() => HealthRange.week;
 
   void set(HealthRange range) {
-    SdLogger.action(LogTagConstant.insights, 'Step range', range.name);
+    SDLogger.action(LogTagConstant.insights, 'Step range', range.name);
     state = range;
   }
 }
@@ -20,7 +20,7 @@ class SleepRangeController extends Notifier<HealthRange> {
   HealthRange build() => HealthRange.week;
 
   void set(HealthRange range) {
-    SdLogger.action(LogTagConstant.insights, 'Sleep range', range.name);
+    SDLogger.action(LogTagConstant.insights, 'Sleep range', range.name);
     state = range;
   }
 }
