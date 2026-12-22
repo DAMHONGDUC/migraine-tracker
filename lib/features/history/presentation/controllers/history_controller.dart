@@ -15,7 +15,7 @@ class HistoryViewModeController extends Notifier<HistoryViewMode> {
   HistoryViewMode build() => HistoryViewMode.list;
 
   void select(HistoryViewMode mode) {
-    SdLogger.action(LogTagConstant.history, 'History view', mode.name);
+    SDLogger.action(LogTagConstant.history, 'History view', mode.name);
     state = mode;
   }
 

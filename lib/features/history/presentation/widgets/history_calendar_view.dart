@@ -1,15 +1,18 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../../core/constants/calendar_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/date_time_utils.dart';
+import '../../../../core/widgets/app_colour_dot.dart';
+import '../../../../core/widgets/app_legacy_material.dart';
 import '../../../attacks/domain/entities/attack.dart';
 import '../../domain/services/attacks_by_day.dart';
 import 'attack_tile.dart';
@@ -18,15 +21,12 @@ import 'attack_tile.dart';
 class HistoryCalendarView extends HookWidget {
   const HistoryCalendarView({
     required this.attacks,
-    required this.topInset,
     required this.bottomInset,
     super.key,
   });
 
   final List<Attack> attacks;
 
-  /// Bar clearances, computed by the parent from a context inside the Scaffold body (where MediaQuery reports the real bar heights).
-  final double topInset;
   final double bottomInset;
 
   static const _grouper = AttacksByDayGrouper();
@@ -44,7 +44,7 @@ class HistoryCalendarView extends HookWidget {
     useEffect(() {
       void onScroll() {
         if (!collapsed.value &&
-            scrollController.offset > SdSpacingConstant.h32) {
+            scrollController.offset > SDSpacingConstant.h32) {
           collapsed.value = true;
         }
       }
@@ -60,7 +60,7 @@ class HistoryCalendarView extends HookWidget {
         OverscrollNotification(:final dragDetails, :final overscroll) =>
           dragDetails != null && overscroll < 0,
         ScrollUpdateNotification(:final dragDetails, :final metrics) =>
-          dragDetails != null && metrics.pixels < -SdSpacingConstant.h8,
+          dragDetails != null && metrics.pixels < -SDSpacingConstant.h8,
         _ => false,
       };
       if (pulling) collapsed.value = false;
@@ -69,15 +69,13 @@ class HistoryCalendarView extends HookWidget {
 
     final selectedAttacks = byDay[selected.value] ?? const <Attack>[];
 
-    final daysOfWeekH = SdSpacingConstant.h20;
-    final rowH = SdSpacingConstant.h44;
+    final daysOfWeekH = SDSpacingConstant.h20;
+    final rowH = SDSpacingConstant.h44;
 
-    // Top inset lives OUTSIDE the scroll view: the calendar must sit below the app bar, never slide behind it.
     return Padding(
       padding: EdgeInsets.only(
-        left: SdContentPaddingV2.horizontal,
-        right: SdContentPaddingV2.horizontal,
-        top: topInset,
+        left: AppPadding.horizontal,
+        right: AppPadding.horizontal,
       ),
       child: Column(
         children: [
@@ -87,83 +85,84 @@ class HistoryCalendarView extends HookWidget {
               duration: const Duration(milliseconds: 250),
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
-              child: TableCalendar<Attack>(
-                firstDay: CalendarConstant.historyFirstDay,
-                lastDay: DateTimeUtils.lastSelectableDay(today),
-                focusedDay: focused.value,
-                currentDay: today,
-                startingDayOfWeek: StartingDayOfWeek.monday,
-                locale: context.l10n.localeName,
-                calendarFormat: collapsed.value
-                    ? CalendarFormat.week
-                    : CalendarFormat.month,
-                // The collapsed strip drops the month-title header too: just the weekday labels and the selected week.
-                headerVisible: !collapsed.value,
-                rowHeight: rowH,
-                daysOfWeekHeight: daysOfWeekH,
-                selectedDayPredicate: (day) => isSameDay(day, selected.value),
-                eventLoader: (day) => byDay[_grouper.dayKey(day)] ?? const [],
-                onDaySelected: (selectedDay, focusedDay) {
-                  selected.value = _grouper.dayKey(selectedDay);
-                  focused.value = focusedDay;
-                },
-                onPageChanged: (focusedDay) => focused.value = focusedDay,
-                // Vertical swipe on the calendar itself: down expands to the month grid, up collapses to the week strip.
-                onFormatChanged: (format) =>
-                    collapsed.value = format == CalendarFormat.week,
-                availableCalendarFormats: const {
-                  CalendarFormat.month: '',
-                  CalendarFormat.week: '',
-                },
-                headerStyle: HeaderStyle(
-                  formatButtonVisible: false,
-                  titleCentered: true,
-                  titleTextStyle: AppTextStyle.titleMedium,
-                  leftChevronIcon: SdIconV2(
-                    icon: AppIconConstant.previous,
-                    size: AppIconSize.medium,
-                  ),
-                  rightChevronIcon: SdIconV2(
-                    icon: AppIconConstant.disclosure,
-                    size: AppIconSize.medium,
-                  ),
-                ),
-                calendarStyle: CalendarStyle(
-                  outsideDaysVisible: false,
-                  defaultTextStyle: AppTextStyle.bodyMedium,
-                  weekendTextStyle: AppTextStyle.bodyMedium,
-                  todayDecoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: context.colorScheme.primary.withValues(alpha: 0.6),
+              child: AppLegacyMaterial(
+                child: TableCalendar<Attack>(
+                  firstDay: CalendarConstant.historyFirstDay,
+                  lastDay: DateTimeUtils.lastSelectableDay(today),
+                  focusedDay: focused.value,
+                  currentDay: today,
+                  startingDayOfWeek: StartingDayOfWeek.monday,
+                  locale: context.l10n.localeName,
+                  calendarFormat: collapsed.value
+                      ? CalendarFormat.week
+                      : CalendarFormat.month,
+                  // The collapsed strip drops the month-title header too: just the weekday labels and the selected week.
+                  headerVisible: !collapsed.value,
+                  rowHeight: rowH,
+                  daysOfWeekHeight: daysOfWeekH,
+                  selectedDayPredicate: (day) => isSameDay(day, selected.value),
+                  eventLoader: (day) => byDay[_grouper.dayKey(day)] ?? const [],
+                  onDaySelected: (selectedDay, focusedDay) {
+                    selected.value = _grouper.dayKey(selectedDay);
+                    focused.value = focusedDay;
+                  },
+                  onPageChanged: (focusedDay) => focused.value = focusedDay,
+                  // Vertical swipe on the calendar itself: down expands to the month grid, up collapses to the week strip.
+                  onFormatChanged: (format) =>
+                      collapsed.value = format == CalendarFormat.week,
+                  availableCalendarFormats: const {
+                    CalendarFormat.month: '',
+                    CalendarFormat.week: '',
+                  },
+                  headerStyle: HeaderStyle(
+                    formatButtonVisible: false,
+                    titleCentered: true,
+                    titleTextStyle: AppTextStyle.titleMedium,
+                    leftChevronIcon: const SDIcon(
+                      AppIconConstant.previous,
+                      size: SDIconSize.large,
+                    ),
+                    rightChevronIcon: const SDIcon(
+                      AppIconConstant.disclosure,
+                      size: SDIconSize.large,
                     ),
                   ),
-                  todayTextStyle: AppTextStyle.bodyMedium,
-                  selectedDecoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: context.colorScheme.primary.withValues(alpha: 0.28),
+                  calendarStyle: CalendarStyle(
+                    outsideDaysVisible: false,
+                    defaultTextStyle: AppTextStyle.bodyMedium,
+                    weekendTextStyle: AppTextStyle.bodyMedium,
+                    todayDecoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: context.palette.primary.withValues(alpha: 0.6),
+                      ),
+                    ),
+                    todayTextStyle: AppTextStyle.bodyMedium,
+                    selectedDecoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: context.palette.primary.withValues(alpha: 0.28),
+                    ),
+                    selectedTextStyle: AppTextStyle.bodyMedium,
                   ),
-                  selectedTextStyle: AppTextStyle.bodyMedium,
-                ),
-                calendarBuilders: CalendarBuilders<Attack>(
-                  markerBuilder: (context, day, events) {
-                    final peak = _grouper.peakIntensity(events);
-                    if (peak == null) return null;
-                    // The dot is colour-only — give VoiceOver count + peak.
-                    return Semantics(
-                      label: context.l10n.a11yCalendarMarker(
-                        events.length,
-                        peak,
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: SdSpacingConstant.h4),
-                        child: SdColorDotV2(
-                          color: AppColors.intensity(peak),
-                          size: SdSpacingConstant.r6,
+                  calendarBuilders: CalendarBuilders<Attack>(
+                    markerBuilder: (context, day, events) {
+                      final peak = _grouper.peakIntensity(events);
+                      if (peak == null) return null;
+                      // The dot is colour-only — give VoiceOver count + peak.
+                      return Semantics(
+                        label: context.l10n.a11yCalendarMarker(
+                          events.length,
+                          peak,
                         ),
-                      ),
-                    );
-                  },
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: SDSpacingConstant.h4,
+                          ),
+                          child: AppColourDot(color: AppColors.intensity(peak)),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -173,22 +172,21 @@ class HistoryCalendarView extends HookWidget {
               onNotification: onScrollNotification,
               child: ListView(
                 controller: scrollController,
-                // - app bar clearance is handled by topInset above the calendar.
                 padding: EdgeInsets.zero,
                 children: [
                   Padding(
-                    padding: EdgeInsets.only(top: SdSpacingConstant.h8),
+                    padding: EdgeInsets.only(top: SDSpacingConstant.h8),
                     child: Text(
                       context.l10n.historyCalendarLegend,
                       textAlign: TextAlign.center,
                       style: AppTextStyle.bodySmall.secondary,
                     ),
                   ),
-                  SizedBox(height: SdSpacingConstant.h8),
+                  SizedBox(height: SDSpacingConstant.h8),
                   if (selectedAttacks.isEmpty)
                     Padding(
                       padding: EdgeInsets.symmetric(
-                        vertical: SdSpacingConstant.h16,
+                        vertical: SDSpacingConstant.h16,
                       ),
                       child: Text(
                         context.l10n.historyCalendarNoAttacks,
@@ -198,12 +196,11 @@ class HistoryCalendarView extends HookWidget {
                     )
                   else
                     for (final (i, attack) in selectedAttacks.indexed) ...[
-                      if (i > 0)
-                        SizedBox(height: SdContentPaddingV2.listItemGap),
+                      if (i > 0) SizedBox(height: AppPadding.listItemGap),
                       AttackTile(attack: attack),
                     ],
                   // Clearance so the last tile scrolls past the floating glass nav.
-                  SizedBox(height: bottomInset + SdSpacingConstant.h16),
+                  SizedBox(height: bottomInset + SDSpacingConstant.h16),
                 ],
               ),
             ),

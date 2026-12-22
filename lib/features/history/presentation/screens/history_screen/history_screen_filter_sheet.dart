@@ -26,9 +26,7 @@ class _HistoryFilterSheetState extends State<_HistoryFilterSheet> {
           axis.section(_draft, _update),
       ],
       onApply: () => Navigator.of(context).pop(_draft),
-      onClear: _draft.isDefault
-          ? null
-          : () => _update(const AttackFilters()),
+      onClear: _draft.isDefault ? null : () => _update(const AttackFilters()),
     );
   }
 }
@@ -36,9 +34,5 @@ class _HistoryFilterSheetState extends State<_HistoryFilterSheet> {
 /// Sheets expose their opener as `.show(context)` (CLAUDE.md § Code style).
 extension _HistoryFilterSheetExt on _HistoryFilterSheet {
   Future<AttackFilters?> show(BuildContext context) =>
-      showSdBottomSheetV2<AttackFilters>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<AttackFilters>(context, sheet: this);
 }
