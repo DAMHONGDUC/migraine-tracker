@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/entities/attack.dart';
 import '../../providers.dart';
 import 'attack_share_card.dart';
@@ -15,15 +16,8 @@ class AttackShareSheet extends ConsumerStatefulWidget {
 
   final Attack attack;
 
-  static Future<void> show(
-    BuildContext context,
-    Attack attack,
-  ) => showSdBottomSheetV2<void>(
-    context,
-    // Without it the route caps near half the screen and SdSheetContentV2's ceiling never applies.
-    isScrollControlled: true,
-    builder: (_) => AttackShareSheet(attack: attack),
-  );
+  static Future<void> show(BuildContext context, Attack attack) =>
+      showSDSheet<void>(context, sheet: AttackShareSheet(attack: attack));
 
   @override
   ConsumerState<AttackShareSheet> createState() => _AttackShareSheetState();
@@ -46,7 +40,10 @@ class _AttackShareSheetState extends ConsumerState<AttackShareSheet> {
     if (shared) {
       Navigator.of(context).pop();
     } else {
-      SdSnackBarUtilsV2.error(context, context.l10n.attackShareFailed);
+      SDNotice(
+        message: context.l10n.attackShareFailed,
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -54,9 +51,8 @@ class _AttackShareSheetState extends ConsumerState<AttackShareSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.attackShareTitle,
-      closeTooltip: l10n.commonClose,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -64,18 +60,17 @@ class _AttackShareSheetState extends ConsumerState<AttackShareSheet> {
             key: _boundaryKey,
             child: AttackShareCard(attack: widget.attack),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           Text(
             l10n.attackSharePrivacy,
             textAlign: TextAlign.center,
             style: AppTextStyle.labelSmall.secondary,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdButtonV2(
-            variant: SdButtonVariantV2.primary,
+          SizedBox(height: SDSpacingConstant.h16),
+          SDButton(
+            // Disabled rather than spinning: the capture is a frame or two, and a spinner that flashes for 30ms reads as a glitch.
             label: l10n.attackShareAction,
             icon: AppIconConstant.share,
-            // Disabled rather than spinning: the capture is a frame or two, and a spinner that flashes for 30ms reads as a glitch.
             onPressed: _sharing ? null : _share,
           ),
         ],

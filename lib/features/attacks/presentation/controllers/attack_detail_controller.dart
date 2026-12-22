@@ -24,7 +24,7 @@ class AttackDetailController {
     required List<HeadRegion> regions,
     required String? medicationName,
   }) async {
-    SdLogger.action(LogTagConstant.attackDetail, 'Edit attack', id);
+    SDLogger.action(LogTagConstant.attackDetail, 'Edit attack', id);
     AppAnalytics.logAttackEdited();
     try {
       await _ref
@@ -36,7 +36,7 @@ class AttackDetailController {
             medicationName: medicationName,
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Update attack failed',
         error: error,
@@ -53,7 +53,7 @@ class AttackDetailController {
   /// a miss leaves the attack in the backfill queue rather than on a reading
   /// taken for an hour it did not happen in.
   Future<void> updateStartedAt(String id, DateTime startedAt) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackDetail,
       'Edit attack start',
       <String, Object?>{
@@ -70,7 +70,7 @@ class AttackDetailController {
             .onStartedAtChanged(id, startedAt),
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Update attack start failed',
         error: error,
@@ -82,14 +82,14 @@ class AttackDetailController {
 
   /// Corrects the exertion answer, which the log flow's fourth step set.
   Future<void> updateExertion(String id, ExertionLevel? exertionLevel) async {
-    SdLogger.action(LogTagConstant.attackDetail, 'Edit attack exertion', id);
+    SDLogger.action(LogTagConstant.attackDetail, 'Edit attack exertion', id);
     AppAnalytics.logAttackEdited();
     try {
       await _ref
           .read(attackRepositoryProvider)
           .updateExertion(id, exertionLevel);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Update attack exertion failed',
         error: error,
@@ -101,7 +101,7 @@ class AttackDetailController {
 
   /// Records (or takes back) which auras the attack came with.
   Future<void> updateAura(String id, List<AuraType>? aura) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackDetail,
       'Update aura',
       <String, Object?>{
@@ -112,7 +112,7 @@ class AttackDetailController {
     try {
       await _ref.read(attackRepositoryProvider).updateAura(id, aura);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Failed to update aura',
         error: error,
@@ -129,7 +129,7 @@ class AttackDetailController {
     required DateTime? takenAt,
     required DateTime? reliefAt,
   }) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackDetail,
       'Update medication timing',
       <String, Object?>{
@@ -144,7 +144,7 @@ class AttackDetailController {
           .read(attackRepositoryProvider)
           .updateMedicationTiming(id, takenAt: takenAt, reliefAt: reliefAt);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Update medication timing failed',
         error: error,
@@ -157,7 +157,7 @@ class AttackDetailController {
 
   /// Records (or takes back) when the attack stopped.
   Future<void> updateEndedAt(String id, DateTime? endedAt) async {
-    SdLogger.action(LogTagConstant.attackDetail, 'Edit attack end', id);
+    SDLogger.action(LogTagConstant.attackDetail, 'Edit attack end', id);
     AppAnalytics.logAttackEdited();
     try {
       await _ref.read(attackRepositoryProvider).updateEndedAt(id, endedAt);
@@ -166,7 +166,7 @@ class AttackDetailController {
         unawaited(_ref.read(attackLiveActivityProvider).end());
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Update attack end failed',
         error: error,
@@ -181,7 +181,7 @@ class AttackDetailController {
     String id,
     MedicationEffect? effect,
   ) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackDetail,
       'Edit attack medication effect',
       id,
@@ -192,7 +192,7 @@ class AttackDetailController {
           .read(attackRepositoryProvider)
           .updateMedicationEffect(id, effect);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Update attack medication effect failed',
         error: error,
@@ -203,14 +203,14 @@ class AttackDetailController {
   }
 
   Future<void> delete(String id) async {
-    SdLogger.action(LogTagConstant.attackDetail, 'Delete attack', id);
+    SDLogger.action(LogTagConstant.attackDetail, 'Delete attack', id);
     AppAnalytics.logAttackDeleted();
     try {
       await _ref.read(attackRepositoryProvider).deleteById(id);
       // A card for an attack that no longer exists is the one state it must never be left in.
       unawaited(_ref.read(attackLiveActivityProvider).end());
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackDetail,
         'Delete attack failed',
         error: error,
