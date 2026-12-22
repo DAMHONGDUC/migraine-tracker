@@ -130,9 +130,9 @@ void main() {
 
     // Additive, so schemaVersion stays 1: a payload written before aura existed has no such key and must still decode.
     test('a payload written before aura decodes as unanswered', () {
-      final Map<String, dynamic> payload =
-          jsonDecode(codec.encode(attack(aura: <AuraType>[AuraType.visual])))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> payload = jsonDecode(
+        codec.encode(attack(aura: <AuraType>[AuraType.visual])),
+      ) as Map<String, dynamic>;
 
       payload.remove('aura');
 
@@ -141,9 +141,9 @@ void main() {
 
     // The other direction: a build that learned a fifth kind must not make this one throw away the whole record.
     test('an unknown kind is dropped, never thrown on', () {
-      final Map<String, dynamic> payload =
-          jsonDecode(codec.encode(attack(aura: <AuraType>[AuraType.visual])))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> payload = jsonDecode(
+        codec.encode(attack(aura: <AuraType>[AuraType.visual])),
+      ) as Map<String, dynamic>;
 
       payload['aura'] = <String>['visual', 'retinal'];
 

@@ -17,9 +17,8 @@ void main() {
 
   test('an unfinished attack that started an hour ago is running', () {
     expect(
-      attack(
-        startedAt: now.subtract(const Duration(hours: 1)),
-      ).isRunningAt(now),
+      attack(startedAt: now.subtract(const Duration(hours: 1)))
+          .isRunningAt(now),
       isTrue,
     );
   });
@@ -48,9 +47,8 @@ void main() {
 
   test('the window edge itself still counts as running', () {
     expect(
-      attack(
-        startedAt: now.subtract(AttackProgressConstant.window),
-      ).isRunningAt(now),
+      attack(startedAt: now.subtract(AttackProgressConstant.window))
+          .isRunningAt(now),
       isTrue,
     );
   });

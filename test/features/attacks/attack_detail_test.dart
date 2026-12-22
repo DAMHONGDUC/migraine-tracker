@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
+import 'package:migraine_tracker/core/widgets/app_sheet.dart';
 import 'package:migraine_tracker/features/attacks/data/repositories/drift_attack_repository.dart';
 import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
@@ -11,7 +11,7 @@ import 'package:migraine_tracker/features/attacks/presentation/widgets/location_
 import 'package:migraine_tracker/features/medications/data/repositories/drift_medication_repository.dart';
 import 'package:migraine_tracker/features/medications/domain/entities/medication.dart';
 import 'package:migraine_tracker/features/weather/domain/entities/weather_snapshot.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -69,7 +69,7 @@ Future<void> openEditSheet(WidgetTester tester, String row) async {
 /// already carries, so they all label it `commonUpdate`; the pencil that used
 /// to sit in the header is gone.
 Future<void> confirmSheet(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(SdButtonV2, 'Update'));
+  await tester.tap(find.widgetWithText(SDButton, 'Update'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
@@ -254,7 +254,7 @@ void main() {
 
     // The sheet's own commit is what says it opened; the row's label is on the
     // screen underneath either way.
-    expect(find.widgetWithText(SdButtonV2, 'Update'), findsOneWidget);
+    expect(find.widgetWithText(SDButton, 'Update'), findsOneWidget);
 
     await tester.tap(find.text('Crown').last);
     await tester.pump();
@@ -286,7 +286,7 @@ void main() {
         .ancestor(of: label, matching: find.byType(ListTile))
         .first;
     final Rect card = tester.getRect(
-      find.ancestor(of: tile, matching: find.byType(SdCardV2)).first,
+      find.ancestor(of: tile, matching: find.byType(SDCard)).first,
     );
     final Rect chevron = tester.getRect(
       find.descendant(
@@ -394,13 +394,13 @@ void main() {
       await openEditSheet(tester, row);
 
       expect(
-        find.byType(SdSheetContentV2),
+        find.byType(AppSheet),
         findsOneWidget,
         reason: '$row should open a sheet',
       );
       // Leave in the header, commit along the bottom edge. "Update", not "Save": these overwrite a value the attack already has.
-      expect(find.byIcon(Symbols.close_rounded), findsOneWidget);
-      expect(find.widgetWithText(SdButtonV2, 'Update'), findsOneWidget);
+      expect(find.byIcon(SDGlyph.close), findsOneWidget);
+      expect(find.widgetWithText(SDButton, 'Update'), findsOneWidget);
 
       await closeSheet(tester);
     }

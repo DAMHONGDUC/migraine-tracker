@@ -38,11 +38,9 @@ void main() {
       final int kind = data.getUint32(offset + 4, Endian.little);
 
       if (kind == 0x4E4F534A) {
-        json =
-            jsonDecode(
-                  utf8.decode(bytes.sublist(offset + 8, offset + 8 + length)),
-                )
-                as Map<String, Object?>;
+        json = jsonDecode(
+          utf8.decode(bytes.sublist(offset + 8, offset + 8 + length)),
+        ) as Map<String, Object?>;
       }
 
       if (kind == 0x004E4942) {
