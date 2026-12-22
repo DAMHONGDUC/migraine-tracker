@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/attack_start_constant.dart';
 import '../../../../core/constants/log_flow_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/duration_label.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import 'attack_option_tile.dart';
 
 /// Corrects when an attack started — the 3am one logged at 9am, or yesterday's logged today.
@@ -34,9 +35,8 @@ class AttackStartSheet extends StatelessWidget {
       return end == null || candidate.isBefore(end);
     }
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.attackStartSheetTitle,
-      closeTooltip: l10n.commonClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -51,7 +51,7 @@ class AttackStartSheet extends StatelessWidget {
               onTap: () => _pick(context, now),
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           GridView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
@@ -59,8 +59,8 @@ class AttackStartSheet extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: LogFlowConstant.optionsPerRow,
-              mainAxisSpacing: SdSpacingConstant.h8,
-              crossAxisSpacing: SdSpacingConstant.w8,
+              mainAxisSpacing: SDSpacingConstant.h8,
+              crossAxisSpacing: SDSpacingConstant.w8,
               mainAxisExtent: AttackOptionTile.height,
             ),
             itemCount: AttackStartConstant.agoOptions.length,
@@ -86,9 +86,5 @@ class AttackStartSheet extends StatelessWidget {
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension AttackStartSheetExt on AttackStartSheet {
   Future<({DateTime startedAt})?> show(BuildContext context) =>
-      showSdBottomSheetV2<({DateTime startedAt})>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<({DateTime startedAt})>(context, sheet: this);
 }

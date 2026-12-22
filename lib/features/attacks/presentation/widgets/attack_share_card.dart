@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/duration_label.dart';
 import '../../../../core/extensions/head_region_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/widgets/app_colour_dot.dart';
 import '../../domain/entities/attack.dart';
 
 /// The picture that leaves the phone: what this attack was, in the fewest facts somebody who is not the patient can act on.
@@ -26,8 +28,8 @@ class AttackShareCard extends StatelessWidget {
 
     return Container(
       width: width,
-      padding: EdgeInsets.all(SdSpacingConstant.w20),
-      color: context.colorScheme.surface,
+      padding: EdgeInsets.all(SDSpacingConstant.w20),
+      color: context.palette.surface,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -36,20 +38,20 @@ class AttackShareCard extends StatelessWidget {
             l10n.attackShareHeadline,
             style: AppTextStyle.labelSmall.secondary,
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: <Widget>[
-              SdColorDotV2(color: AppColors.intensity(attack.intensity)),
-              SizedBox(width: SdSpacingConstant.w8),
+              AppColourDot(color: AppColors.intensity(attack.intensity)),
+              SizedBox(width: SDSpacingConstant.w8),
               Text(
                 '${attack.intensity}/10',
                 style: AppTextStyle.displaySmall.w600,
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           _CardRow(
             label: l10n.attackShareStarted,
             value: DateFormat.yMMMd(l10n.localeName).add_Hm().format(startedAt),
@@ -79,7 +81,7 @@ class _CardRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: SdSpacingConstant.h4),
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

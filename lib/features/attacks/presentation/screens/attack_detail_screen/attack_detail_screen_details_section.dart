@@ -30,10 +30,7 @@ class _DetailsSection extends StatelessWidget {
               l10n.attackDetailNoDetails,
               style: AppTextStyle.bodyMedium.secondary,
             ),
-            trailing: SdIconV2(
-              icon: AppIconConstant.add,
-              size: AppIconSize.medium,
-            ),
+            trailing: const SDIcon(AppIconConstant.add, size: SDIconSize.large),
             onTap: edit,
           )
         else ...[
@@ -60,16 +57,16 @@ class _DetailsSection extends StatelessWidget {
             ),
           Padding(
             padding: EdgeInsets.only(
-              right: SdSpacingConstant.w8,
-              bottom: SdSpacingConstant.h8,
+              right: SDSpacingConstant.w8,
+              bottom: SDSpacingConstant.h8,
             ),
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: SdButtonV2(
-                variant: SdButtonVariantV2.text,
-                onPressed: edit,
-                icon: AppIconConstant.edit,
+              child: SDButton(
                 label: l10n.attackDetailEdit,
+                variant: SDButtonVariant.secondary,
+                icon: AppIconConstant.edit,
+                onPressed: edit,
               ),
             ),
           ),
