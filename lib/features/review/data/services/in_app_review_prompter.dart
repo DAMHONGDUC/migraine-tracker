@@ -16,20 +16,20 @@ class InAppReviewPrompter implements ReviewPrompter {
       final bool available = await _review.isAvailable();
 
       if (!available) {
-        SdLogger.info(LogTagConstant.review, 'Review prompt unavailable', {
+        SDLogger.info(LogTagConstant.review, 'Review prompt unavailable', {
           'available': false,
         });
         return false;
       }
       await _review.requestReview();
       // "Asked", never "shown": iOS returns nothing and may draw nothing.
-      SdLogger.info(LogTagConstant.review, 'Review prompt requested', {
+      SDLogger.info(LogTagConstant.review, 'Review prompt requested', {
         'available': true,
       });
 
       return true;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.review,
         'Review prompt failed',
         error: error,
