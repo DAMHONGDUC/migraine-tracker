@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/storage/secure_store.dart';
+import 'package:migraine_tracker/core/theme/app_padding.dart';
 import 'package:migraine_tracker/core/theme/app_theme.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/head_diagram.dart';
@@ -15,9 +16,9 @@ import 'package:migraine_tracker/features/attacks/presentation/widgets/head_scen
 import 'package:migraine_tracker/features/attacks/presentation/widgets/location_picker_sheet.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/location_step.dart';
 import 'package:migraine_tracker/l10n/gen/app_localizations.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
-import '../../helpers/settle_frames.dart';
+import '../../helpers/pump_app.dart';
 
 /// The location step's two doors onto one answer, and the one-screen rule it has to keep: the head, the named tiles under it, and no scrolling anywhere.
 void main() {
@@ -52,26 +53,29 @@ void main() {
         overrides: [secureStoreProvider.overrideWithValue(prefs)],
         child: ScreenUtilInit(
           designSize: const Size(393, 852),
-          builder: (BuildContext context, Widget? child) => MaterialApp(
-            theme: AppTheme.dark,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: Center(
-                child: SizedBox(
-                  height: height,
-                  child: StatefulBuilder(
-                    builder: (BuildContext context, StateSetter setState) =>
-                        HeadRegionPicker(
+          builder: (BuildContext context, Widget? child) {
+            return MaterialApp(
+              theme: AppTheme.dark,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    height: height,
+                    child: StatefulBuilder(
+                      builder: (BuildContext context, StateSetter setState) {
+                        return HeadRegionPicker(
                           selected: selected,
                           onChanged: (List<HeadRegion> regions) =>
                               setState(() => selected = regions),
-                        ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -204,7 +208,7 @@ void main() {
     final Rect head = tester.getRect(find.byType(HeadDiagram));
     final Rect grid = tester.getRect(find.byType(HeadRegionGrid));
     // The owner's number, read from the constant rather than copied: it has moved twice (40 → 30 → 24) and a literal here fails on the move rather than on the ring going uneven, which is what the test is for.
-    final double inset = SdSpacingConstant.w24;
+    final double inset = SDSpacingConstant.w24;
 
     // Derive height from the width so the head stays aligned.
     expect(head.left, inset);
@@ -221,7 +225,7 @@ void main() {
     // Measured off the ROW, not off the tabs' own pill: the pill is 42 in a
     // 44pt row and sits centred in it, so its bottom edge is 1pt short of
     // where the head's air actually starts.
-    final Rect tabs = tester.getRect(find.byType(SdSegmentedTabsV2));
+    final Rect tabs = tester.getRect(segmentedControl);
     final double rowBottom =
         tabs.bottom + (HeadRegionPicker.topRowHeight - tabs.height) / 2;
 
@@ -270,14 +274,16 @@ void main() {
         overrides: [secureStoreProvider.overrideWithValue(prefs)],
         child: ScreenUtilInit(
           designSize: const Size(393, 852),
-          builder: (BuildContext context, Widget? child) => MaterialApp(
-            theme: AppTheme.dark,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: Align(alignment: Alignment.bottomCenter, child: child),
-            ),
-          ),
+          builder: (BuildContext context, Widget? child) {
+            return MaterialApp(
+              theme: AppTheme.dark,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: Align(alignment: Alignment.bottomCenter, child: child),
+              ),
+            );
+          },
           child: child,
         ),
       ),
@@ -310,7 +316,7 @@ void main() {
 
     expect(sheetGrid.left, stepGrid.left);
     expect(sheetGrid.width, stepGrid.width);
-    expect(stepGrid.left, SdContentPaddingV2.horizontal);
+    expect(stepGrid.left, AppPadding.horizontal);
   });
 
   // The picker's one-screen rule reaches the SHEET too, and there it is not a

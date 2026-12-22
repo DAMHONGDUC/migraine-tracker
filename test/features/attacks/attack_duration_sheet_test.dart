@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_theme.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/attack_duration_sheet.dart';
 import 'package:migraine_tracker/l10n/gen/app_localizations.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/settle_frames.dart';
 
@@ -18,22 +18,24 @@ void main() {
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(393, 852),
-        builder: (BuildContext context, Widget? child) => MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: Align(
-              alignment: Alignment.bottomCenter,
-              child: AttackDurationSheet(
-                startedAt: DateTime.now().toUtc().subtract(
-                  const Duration(minutes: 20),
+        builder: (BuildContext context, Widget? child) {
+          return MaterialApp(
+            theme: AppTheme.dark,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.bottomCenter,
+                child: AttackDurationSheet(
+                  startedAt: DateTime.now().toUtc().subtract(
+                    const Duration(minutes: 20),
+                  ),
+                  endedAt: null,
                 ),
-                endedAt: null,
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     await settleFrames(tester);
@@ -48,13 +50,13 @@ void main() {
     final Size justEnded = tester.getSize(
       find.ancestor(
         of: find.text('It just ended'),
-        matching: find.byType(SdPressableScaleV2),
+        matching: find.byType(SDPressableScale),
       ),
     );
     final Size anOption = tester.getSize(
       find.ancestor(
         of: find.text('30m'),
-        matching: find.byType(SdPressableScaleV2),
+        matching: find.byType(SDPressableScale),
       ),
     );
 
@@ -70,7 +72,7 @@ void main() {
         .getSize(
           find.ancestor(
             of: find.text('It just ended'),
-            matching: find.byType(SdPressableScaleV2),
+            matching: find.byType(SDPressableScale),
           ),
         )
         .width;
@@ -78,7 +80,7 @@ void main() {
         .getSize(
           find.ancestor(
             of: find.text('30m'),
-            matching: find.byType(SdPressableScaleV2),
+            matching: find.byType(SDPressableScale),
           ),
         )
         .width;
@@ -99,22 +101,26 @@ void main() {
     await tester.pumpWidget(
       ScreenUtilInit(
         designSize: const Size(393, 852),
-        builder: (BuildContext context, Widget? child) => MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (BuildContext context) => TextButton(
-              onPressed: () async => results.add(
-                await AttackDurationSheet(
-                  startedAt: startedAt,
-                  endedAt: null,
-                ).show(context),
-              ),
-              child: const Text('open'),
+        builder: (BuildContext context, Widget? child) {
+          return MaterialApp(
+            theme: AppTheme.dark,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (BuildContext context) {
+                return TextButton(
+                  onPressed: () async => results.add(
+                    await AttackDurationSheet(
+                      startedAt: startedAt,
+                      endedAt: null,
+                    ).show(context),
+                  ),
+                  child: const Text('open'),
+                );
+              },
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     await tester.tap(find.text('open'));
@@ -122,8 +128,9 @@ void main() {
     return results;
   }
 
-  SdButtonV2 saveButton(WidgetTester tester) =>
-      tester.widget<SdButtonV2>(find.widgetWithText(SdButtonV2, 'Save'));
+  SDButton saveButton(WidgetTester tester) {
+    return tester.widget<SDButton>(find.widgetWithText(SDButton, 'Save'));
+  }
 
   testWidgets('typed hours and minutes save as the end time', (tester) async {
     final DateTime startedAt = DateTime.utc(2026, 10, 1, 8);
@@ -138,7 +145,7 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), '5');
     await tester.enterText(find.byType(TextField).at(1), '40');
     await tester.pump();
-    await tester.tap(find.widgetWithText(SdButtonV2, 'Save'));
+    await tester.tap(find.widgetWithText(SDButton, 'Save'));
     await settleFrames(tester);
 
     expect(results.single?.endedAt, DateTime.utc(2026, 10, 1, 13, 40));

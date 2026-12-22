@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_rotation_speed.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/head_gesture_surface.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/head_model_contract.dart';
@@ -218,18 +218,20 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) => Center(
-            child: SizedBox(
-              width: 300,
-              height: 420,
-              child: HeadGestureSurface(
-                pose: pose,
-                onChanged: (HeadViewport next) => setState(() => pose = next),
-                onTap: (Offset _) => taps++,
-                child: const ColoredBox(color: Colors.black),
+          builder: (BuildContext context, StateSetter setState) {
+            return Center(
+              child: SizedBox(
+                width: 300,
+                height: 420,
+                child: HeadGestureSurface(
+                  pose: pose,
+                  onChanged: (HeadViewport next) => setState(() => pose = next),
+                  onTap: (Offset _) => taps++,
+                  child: const ColoredBox(color: Colors.black),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
@@ -302,13 +304,14 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) =>
-              HeadGestureSurface(
-                pose: pose,
-                rotationSpeed: HeadRotationSpeed.slow,
-                onChanged: (HeadViewport next) => setState(() => pose = next),
-                child: const SizedBox.expand(),
-              ),
+          builder: (BuildContext context, StateSetter setState) {
+            return HeadGestureSurface(
+              pose: pose,
+              rotationSpeed: HeadRotationSpeed.slow,
+              onChanged: (HeadViewport next) => setState(() => pose = next),
+              child: const SizedBox.expand(),
+            );
+          },
         ),
       ),
     );
@@ -333,12 +336,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) =>
-              HeadGestureSurface(
-                pose: pose,
-                onChanged: (HeadViewport next) => setState(() => pose = next),
-                child: const SizedBox.expand(),
-              ),
+          builder: (BuildContext context, StateSetter setState) {
+            return HeadGestureSurface(
+              pose: pose,
+              onChanged: (HeadViewport next) => setState(() => pose = next),
+              child: const SizedBox.expand(),
+            );
+          },
         ),
       ),
     );
