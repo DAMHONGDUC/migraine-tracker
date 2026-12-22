@@ -19,7 +19,7 @@ final class WidgetCaptureUtils {
     final RenderObject? object = boundaryKey.currentContext?.findRenderObject();
 
     if (object is! RenderRepaintBoundary) {
-      SdLogger.warning(tag, 'No repaint boundary to capture', <String, Object?>{
+      SDLogger.warning(tag, 'No repaint boundary to capture', <String, Object?>{
         'hasContext': boundaryKey.currentContext != null,
       });
 
@@ -33,14 +33,14 @@ final class WidgetCaptureUtils {
       );
 
       image.dispose();
-      SdLogger.info(tag, 'Captured widget to PNG', <String, Object?>{
+      SDLogger.info(tag, 'Captured widget to PNG', <String, Object?>{
         'bytes': bytes?.lengthInBytes,
         'pixelRatio': pixelRatio,
       });
 
       return bytes?.buffer.asUint8List();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         tag,
         'Failed to capture widget to PNG',
         error: error,
