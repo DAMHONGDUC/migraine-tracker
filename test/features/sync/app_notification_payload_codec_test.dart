@@ -52,17 +52,15 @@ void main() {
   });
 
   test('the id is never written into the payload', () {
-    final Map<String, dynamic> json =
-        jsonDecode(
-              codec.encode(
-                AppNotification(
-                  id: 'rem:r1:29000000',
-                  type: NotificationType.medicationReminder,
-                  occurredAt: DateTime.utc(2026, 8, 7, 9),
-                ),
-              ),
-            )
-            as Map<String, dynamic>;
+    final Map<String, dynamic> json = jsonDecode(
+      codec.encode(
+        AppNotification(
+          id: 'rem:r1:29000000',
+          type: NotificationType.medicationReminder,
+          occurredAt: DateTime.utc(2026, 8, 7, 9),
+        ),
+      ),
+    ) as Map<String, dynamic>;
 
     // The document id is the record's identity; a second copy inside could only ever disagree with it.
     expect(json.containsKey('id'), isFalse);
