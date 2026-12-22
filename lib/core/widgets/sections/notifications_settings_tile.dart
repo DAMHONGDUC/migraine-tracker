@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../features/notifications/providers.dart';
 import '../../extensions/context_extensions.dart';
@@ -20,7 +19,11 @@ class NotificationsSettingsTile extends ConsumerWidget {
     return SettingsTile(
       icon: AppIconConstant.notifications,
       title: context.l10n.notificationsTitle,
-      value: unread == 0 ? null : SdBadgeV2.formatCount(unread),
+      value: unread == 0
+          ? null
+          : unread > 99
+          ? '99+'
+          : '$unread',
       onTap: () => context.pushNamed<void>(AppRoutes.notifications.name),
     );
   }

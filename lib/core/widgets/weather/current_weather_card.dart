@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../features/weather/domain/entities/weather_report.dart';
 import '../../../features/weather/providers.dart';
@@ -8,8 +8,8 @@ import '../../constants/log_tag_constant.dart';
 import '../../extensions/context_extensions.dart';
 import '../../permissions/app_permission.dart';
 import '../../theme/app_icon_constant.dart';
-import '../../theme/app_icon_size.dart';
 import '../../theme/app_text_style.dart';
+import '../../theme/app_theme_context.dart';
 import 'weather_card.dart';
 
 part 'current_weather_card_location.dart';
