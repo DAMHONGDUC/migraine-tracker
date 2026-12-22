@@ -40,12 +40,12 @@ class LoginController extends Notifier<LoginState> {
     }
 
     state = LoginState(pending: provider);
-    SdLogger.action(LogTagConstant.signIn, 'Sign in', provider.name);
+    SDLogger.action(LogTagConstant.signIn, 'Sign in', provider.name);
 
     try {
       await ref.read(authRepositoryProvider).signIn(provider);
       state = const LoginState();
-      SdLogger.info(LogTagConstant.signIn, 'Signed in', provider.name);
+      SDLogger.info(LogTagConstant.signIn, 'Signed in', provider.name);
       AppAnalytics.logLogin(provider.name);
       return true;
     } on AuthException catch (e, stackTrace) {
@@ -54,7 +54,7 @@ class LoginController extends Notifier<LoginState> {
       );
       // Backing out is not a failure — only real ones get logged.
       if (e.error != AuthError.cancelled) {
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.signIn,
           'Sign in failed (${e.error.name})',
           error: e,
@@ -68,7 +68,7 @@ class LoginController extends Notifier<LoginState> {
       return false;
     } catch (error, stackTrace) {
       // Anything not mapped to an AuthException has no UI state, but must not vanish from the console.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.signIn,
         'Sign in crashed',
         error: error,
@@ -100,7 +100,7 @@ class AccountController {
   ///    what changed since, and the history would never come home.
   /// 4. **Sign out**, which fires the listener that clears the rest.
   Future<bool> signOut() async {
-    SdLogger.action(LogTagConstant.account, 'Sign out');
+    SDLogger.action(LogTagConstant.account, 'Sign out');
 
     final bool flushed = await _ref
         .read(syncControllerProvider.notifier)
@@ -108,7 +108,7 @@ class AccountController {
 
     if (!flushed) {
       // Already logged with its error where it failed. This line is the decision, which that one cannot see.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.account,
         'Sign out stopped — records are still owed to the server',
       );
@@ -125,7 +125,7 @@ class AccountController {
 
   /// Deletes the account, everything the backend held about it, and this device's copy (App Store 5.1.1(v)).
   Future<void> deleteAccount() async {
-    SdLogger.action(LogTagConstant.account, 'Delete account');
+    SDLogger.action(LogTagConstant.account, 'Delete account');
     try {
       // Apple first, and before the wipe: it re-opens the Apple sheet, so it is the one step the user can still back out of.
       await _ref.read(authRepositoryProvider).revokeAppleTokenIfLinked();
@@ -133,7 +133,7 @@ class AccountController {
       await _ref.read(authRepositoryProvider).deleteAccount();
       AppAnalytics.logAccountDeleted();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.account,
         'Delete account failed',
         error: error,
@@ -158,7 +158,7 @@ class AccountController {
           .read(userProfileRepositoryProvider)
           .upsertFromAccount(user);
 
-      SdLogger.info(LogTagConstant.profile, 'Profile synced', <String, Object?>{
+      SDLogger.info(LogTagConstant.profile, 'Profile synced', <String, Object?>{
         'uid': user.uid,
         'created': created,
       });
@@ -166,7 +166,7 @@ class AccountController {
         await _ref.read(defaultMedicationSeederProvider).seedIfEmpty();
       }
     } catch (error, stackTrace) {
-      SdLogger.warning(LogTagConstant.profile, 'Profile sync failed', error);
+      SDLogger.warning(LogTagConstant.profile, 'Profile sync failed', error);
       CrashReporter.recordError(
         error,
         stackTrace,
@@ -181,7 +181,7 @@ class AccountController {
     final String trimmed = displayName.trim();
 
     if (user == null || !user.isSignedIn || trimmed.isEmpty) return;
-    SdLogger.action(LogTagConstant.profile, 'Update display name');
+    SDLogger.action(LogTagConstant.profile, 'Update display name');
     AppAnalytics.logProfileNameUpdated();
     await _ref
         .read(userProfileRepositoryProvider)
