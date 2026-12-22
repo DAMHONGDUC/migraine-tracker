@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../domain/enums/history_view_mode.dart';
 
 /// Segmented toggle for the History representations: a pill track with an animated thumb that slides under the selected segment.
+///
+/// Its own control because the kit's segments are words, and three words do not fit beside the title.
 class HistoryViewToggle extends StatelessWidget {
   const HistoryViewToggle({
     required this.mode,
@@ -18,76 +19,61 @@ class HistoryViewToggle extends StatelessWidget {
   final HistoryViewMode mode;
   final ValueChanged<HistoryViewMode> onChanged;
 
-  static const _icons = {
-    HistoryViewMode.list: AppIconConstant.listView,
-    // Not calendar_month — that's the History tab's own icon in the bottom nav, and one icon must not mean two things.
-    HistoryViewMode.calendar: AppIconConstant.calendarView,
-    HistoryViewMode.chart: AppIconConstant.barChart,
-  };
+  static const Map<HistoryViewMode, IconData> _icons =
+      <HistoryViewMode, IconData>{
+        HistoryViewMode.list: AppIconConstant.listView,
+        // Not calendar_month — that's the History tab's own icon in the bottom nav, and one icon must not mean two things.
+        HistoryViewMode.calendar: AppIconConstant.calendarView,
+        HistoryViewMode.chart: AppIconConstant.barChart,
+      };
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
-    final modes = HistoryViewMode.values;
-    final segmentWidth = SdSpacingConstant.w54;
-    final height = SdSpacingConstant.h42;
-    final index = modes.indexOf(mode);
+    const List<HistoryViewMode> modes = HistoryViewMode.values;
+    final double height = SDDimension.touchTarget;
+    final BorderRadius radius = BorderRadius.circular(height / 2);
 
-    // Styled like the bottom nav pill: borderless glass surface, thumb floats inside the track with its own inset.
-    final track = Container(
-      width: segmentWidth * modes.length,
+    final Widget track = SizedBox(
+      width: SDSpacingConstant.w54 * modes.length,
       height: height,
-      decoration: BoxDecoration(
-        // Opaque fill only when glass is off; the glass supplies the surface.
-        color: SdGlassV2.isSupported ? null : scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(height / 2),
-        // A hairline edge so the track reads as a control against the app bar behind it — frosted glass alone left its bounds guessable.
-        border: Border.all(
-          color: scheme.onSurfaceVariant.withValues(alpha: 0.28),
-        ),
-      ),
       child: Stack(
-        children: [
-          // Thumb: 1/N wide, aligned to the selected segment.
+        children: <Widget>[
           AnimatedAlign(
-            duration: const Duration(milliseconds: 200),
+            duration: SDMotion.of(context, SDMotion.fast),
             curve: Curves.easeOutCubic,
             // Alignment.x spans -1 (start) … 1 (end).
             alignment: AlignmentDirectional(
-              -1 + 2 * index / (modes.length - 1),
+              -1 + 2 * modes.indexOf(mode) / (modes.length - 1),
               0,
             ),
             child: FractionallySizedBox(
               widthFactor: 1 / modes.length,
               heightFactor: 1,
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: SdSpacingConstant.w4,
-                  vertical: SdSpacingConstant.h4,
-                ),
-                // Solid, not a 22% wash.
+                padding: EdgeInsets.all(SDDimension.segmentTrack),
+                // Solid, not a wash: the thumb is the one thing saying which view is on.
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: scheme.primary,
-                    borderRadius: BorderRadius.circular(SdSpacingConstant.r999),
+                    color: context.palette.primary,
+                    borderRadius: radius,
                   ),
                 ),
               ),
             ),
           ),
           Row(
-            children: [
-              for (final m in modes)
+            children: <Widget>[
+              for (final HistoryViewMode option in modes)
                 Expanded(
                   child: _Segment(
-                    icon: _icons[m]!,
-                    label: switch (m) {
+                    icon: _icons[option]!,
+                    label: switch (option) {
                       HistoryViewMode.list => context.l10n.a11yViewList,
                       HistoryViewMode.calendar => context.l10n.a11yViewCalendar,
                       HistoryViewMode.chart => context.l10n.a11yViewChart,
                     },
-                    selected: m == mode,
-                    onTap: () => onChanged(m),
+                    selected: option == mode,
+                    onTap: () => onChanged(option),
                   ),
                 ),
             ],
@@ -96,12 +82,19 @@ class HistoryViewToggle extends StatelessWidget {
       ),
     );
 
-    if (!SdGlassV2.isSupported) return track;
-    // A frosted pill: refracts the (glass) app bar and content behind it, thumb + icons paint crisply on top (glassContainsChild: false).
-    return LiquidGlass.withOwnLayer(
-      settings: kChromeGlass,
-      shape: LiquidRoundedSuperellipse(borderRadius: height / 2),
-      clipBehavior: Clip.antiAlias,
+    if (context.sdLook.glass) {
+      return SDGlass(
+        borderRadius: radius,
+        tint: context.palette.glassTrack,
+        child: track,
+      );
+    }
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.palette.segment,
+        borderRadius: radius,
+      ),
       child: track,
     );
   }
@@ -122,7 +115,6 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.colorScheme;
     // Icon-only segment — VoiceOver needs the name + selected state.
     return Semantics(
       button: true,
@@ -134,12 +126,10 @@ class _Segment extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Center(
-          child: SdIconV2(
-            // Row-sized icons fit the compact segment thumb.
-            icon: icon,
-            size: AppIconSize.medium,
+          child: SDIcon(
+            icon,
             // Dark on the filled thumb, light off it — the pair inverts, so the selected one is legible rather than merely tinted.
-            color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+            color: selected ? context.palette.onPrimary : context.palette.muted,
           ),
         ),
       ),
