@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/app_update_config.dart';
 import '../../providers.dart';
@@ -24,7 +25,7 @@ import '../../providers.dart';
 /// So the same sheet is drawn as a `Stack` over [child] instead: there is no
 /// route to pop, nothing that can get out of step with the flag, and no
 /// navigator that has to exist first. **It keeps every part of the modal it
-/// replaced** — `SdThemeV2.barrier` over the app, `surfaceModal` panel, the
+/// replaced** — `AppPalette.barrier` over the app, `surfaceModal` panel, the
 /// r22 top corners, the `contentMaxWidth` cap that stops it spanning a
 /// landscape iPad, and no drag handle, because a handle promises a swipe that
 /// must not work.
@@ -45,31 +46,35 @@ class ForceUpdateSheet extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Stack(
-    children: <Widget>[
-      child,
-      // Opaque to hit-testing on purpose: `dismissible: false` stops it
-      // closing the sheet, and being there at all is what stops a tap
-      // reaching the dashboard behind it.
-      ModalBarrier(dismissible: false, color: context.sdTheme.barrier),
-      Align(
-        alignment: Alignment.bottomCenter,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: SdBreakpointV2.contentMaxWidth),
-          child: Material(
-            color: context.sdTheme.surfaceModal,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(SdSpacingConstant.r22),
-              ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Stack(
+      children: <Widget>[
+        child,
+        // Opaque to hit-testing on purpose: `dismissible: false` stops it
+        // closing the sheet, and being there at all is what stops a tap
+        // reaching the dashboard behind it.
+        const ModalBarrier(dismissible: false, color: Colors.black54),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: SDDimension.panelMaxWidth,
             ),
-            child: _ForceUpdatePanel(config: config),
+            child: Material(
+              color: context.palette.surface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(SDSpacingConstant.r22),
+                ),
+              ),
+              child: _ForceUpdatePanel(config: config),
+            ),
           ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// What is inside the sheet.
@@ -86,41 +91,41 @@ class _ForceUpdatePanel extends ConsumerWidget {
       top: false,
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          SdContentPaddingV2.horizontal,
-          SdSpacingConstant.h24,
-          SdContentPaddingV2.horizontal,
-          SdSpacingConstant.h16,
+          AppPadding.horizontal,
+          SDSpacingConstant.h24,
+          AppPadding.horizontal,
+          SDSpacingConstant.h16,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            SdIconV2(
-              icon: AppIconConstant.appUpdate,
-              size: AppIconSize.xLarge,
-              color: context.colorScheme.primary,
+            SDIcon(
+              AppIconConstant.appUpdate,
+              size: SDIconSize.hero,
+              color: context.palette.primary,
             ),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             Text(
               l10n.forceUpdateTitle,
               textAlign: TextAlign.center,
               style: AppTextStyle.titleLarge.w600,
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             Text(
               l10n.forceUpdateBody,
               textAlign: TextAlign.center,
               style: AppTextStyle.bodyMedium.secondary,
             ),
             if (config.buildName.isNotEmpty) ...<Widget>[
-              SizedBox(height: SdSpacingConstant.h8),
+              SizedBox(height: SDSpacingConstant.h8),
               Text(
                 l10n.forceUpdateVersion(config.buildName),
                 textAlign: TextAlign.center,
                 style: AppTextStyle.labelSmall.secondary,
               ),
             ],
-            SizedBox(height: SdSpacingConstant.h24),
+            SizedBox(height: SDSpacingConstant.h24),
             _UpdateButton(label: l10n.forceUpdateCta),
           ],
         ),
@@ -132,7 +137,7 @@ class _ForceUpdatePanel extends ConsumerWidget {
 /// Separate widget so a failed launch can flip its own state without rebuilding the sheet around it.
 ///
 /// **The failure is said inside the sheet, not in a snackbar** (2026-09-21).
-/// `SdSnackBarUtilsV2` draws into the root overlay, which lives inside the
+/// `SDNotice` draws into the root overlay, which lives inside the
 /// navigator — and the sheet is a layer ABOVE that navigator now, so a message
 /// raised here would be painted behind the very barrier that raised it. The
 /// sheet is the only thing on screen the user can see or touch, so it is the
@@ -171,13 +176,12 @@ class _UpdateButtonState extends ConsumerState<_UpdateButton> {
             l10n.forceUpdateStoreFailed,
             textAlign: TextAlign.center,
             style: AppTextStyle.labelSmall.copyWith(
-              color: context.colorScheme.error,
+              color: context.palette.danger,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
         ],
-        SdButtonV2(
-          variant: SdButtonVariantV2.primary,
+        SDButton(
           label: widget.label,
           icon: AppIconConstant.externalLink,
           onPressed: _open,

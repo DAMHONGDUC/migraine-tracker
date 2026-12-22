@@ -62,7 +62,7 @@ class ForceUpdateController extends Notifier<ForceUpdateState> {
       // at the wrong level, a section dropped for a missing store link and a
       // build that is simply not out of date all look identical: nothing
       // happens. Every input that fed the decision goes in beside it.
-      SdLogger.info(LogTagConstant.appUpdate, 'Force update check', {
+      SDLogger.info(LogTagConstant.appUpdate, 'Force update check', {
         'decision': decision.name,
         'platform': platform.name,
         'installed': '${installed.buildName}+${installed.buildNumber}',
@@ -81,7 +81,7 @@ class ForceUpdateController extends Notifier<ForceUpdateState> {
       });
 
       if (!decision.isBlocking || section == null) return;
-      SdLogger.warning(LogTagConstant.appUpdate, 'Force update required', {
+      SDLogger.warning(LogTagConstant.appUpdate, 'Force update required', {
         'installed': '${installed.buildName}+${installed.buildNumber}',
         'published': '${section.buildName}+${section.buildNumber}',
       });
@@ -92,7 +92,7 @@ class ForceUpdateController extends Notifier<ForceUpdateState> {
       state = ForceUpdateState(blockingUpdate: section);
     } catch (error, stackTrace) {
       // Swallowed on purpose: see the fail-open note above.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.appUpdate,
         'Force update check skipped',
         error,
@@ -110,7 +110,7 @@ class ForceUpdateController extends Notifier<ForceUpdateState> {
     final PlatformUpdateConfig? blocking = state.blockingUpdate;
 
     if (blocking == null) return false;
-    SdLogger.action(LogTagConstant.appUpdate, 'Force update: open store');
+    SDLogger.action(LogTagConstant.appUpdate, 'Force update: open store');
     AppAnalytics.logForceUpdateCtaTapped();
     return ref.read(storeLauncherProvider).open(blocking.storeLink);
   }
