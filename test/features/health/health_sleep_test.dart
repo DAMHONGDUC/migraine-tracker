@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/constants/prefs_key_constant.dart';
 import 'package:migraine_tracker/core/widgets/premium_gate.dart';
 import 'package:migraine_tracker/core/widgets/settings_tile.dart';
@@ -8,7 +8,6 @@ import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
 import 'package:migraine_tracker/features/health/domain/entities/sleep_night.dart';
 import 'package:migraine_tracker/features/health/domain/enums/health_data_kind.dart';
-import 'package:system_design_v2/v2.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -151,10 +150,7 @@ void main() {
 
       // Off HealthKit there is no sleep source, so Insights does not offer the tab — see InsightsScreen's own list.
       expect(
-        find.descendant(
-          of: find.byType(SdSegmentedTabsV2),
-          matching: find.text('Sleep'),
-        ),
+        find.descendant(of: segmentedControl, matching: find.text('Sleep')),
         findsNothing,
       );
 
