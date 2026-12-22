@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:migraine_tracker/core/db/app_database.dart';
 import 'package:migraine_tracker/features/medications/data/repositories/drift_medication_repository.dart';
 import 'package:migraine_tracker/features/medications/domain/entities/medication.dart';
+
 import '../../helpers/pump_app.dart';
 
 /// Every row in the app is inset the same from both of its edges.
@@ -71,9 +73,17 @@ void main() {
 
   testWidgets('Medications, list and detail', (tester) async {
     final PumpedApp app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Sumatriptan'));
+    await app.db
+        .into(app.db.medicationReminders)
+        .insert(
+          MedicationRemindersCompanion.insert(
+            id: 'r1',
+            medicationId: 'm1',
+            minuteOfDay: 60,
+          ),
+        );
     await tester.pump();
     await openMedications(tester);
 

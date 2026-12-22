@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/router/app_router.dart';
 import 'package:migraine_tracker/core/router/navigation_utils.dart';
 
@@ -20,24 +20,28 @@ void main() {
     routes: <RouteBase>[
       GoRoute(
         path: AppRoutes.splash.path,
-        builder: (_, _) => const SizedBox.shrink(),
+        builder: (_, _) {
+          return const SizedBox.shrink();
+        },
       ),
       GoRoute(
         path: AppRoutes.dashboard.path,
-        builder: (_, _) => const SizedBox.shrink(),
+        builder: (_, _) {
+          return const SizedBox.shrink();
+        },
       ),
       GoRoute(
         path: AppRoutes.notification.path,
-        builder: (_, _) => const SizedBox.shrink(),
+        builder: (_, _) {
+          return const SizedBox.shrink();
+        },
       ),
     ],
   );
 
   /// Pumps [router] so its delegate has a configuration to report.
   Future<void> mount(WidgetTester tester, GoRouter router) async {
-    await tester.pumpWidget(
-      MaterialApp.router(routerConfig: router),
-    );
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     addTearDown(router.dispose);
   }
 
