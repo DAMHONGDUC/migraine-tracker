@@ -112,9 +112,9 @@ class HeadControlsController extends Notifier<HeadControls> {
   Future<void> _forget(SecureStore prefs) async {
     try {
       await prefs.remove(PrefsKeyConstant.headZoom);
-      SdLogger.info(LogTagConstant.attackLog, 'Head zoom forgotten');
+      SDLogger.info(LogTagConstant.attackLog, 'Head zoom forgotten');
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackLog,
         'Head zoom forget failed',
         error: error,
@@ -127,7 +127,7 @@ class HeadControlsController extends Notifier<HeadControls> {
   void reduceRotationSpeed() {
     final HeadRotationSpeed next = state.rotationSpeed.slower;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Change head rotation speed',
       <String, Object?>{'percent': next.percent},
@@ -169,7 +169,7 @@ class HeadControlsController extends Notifier<HeadControls> {
         PrefsKeyConstant.headRotationSpeed,
         controls.rotationSpeed.percent,
       );
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.attackLog,
         'Head controls saved',
         <String, Object?>{
@@ -178,7 +178,7 @@ class HeadControlsController extends Notifier<HeadControls> {
         },
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackLog,
         'Head controls save failed',
         error: error,
