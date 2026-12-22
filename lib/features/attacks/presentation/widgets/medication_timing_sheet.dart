@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/log_flow_constant.dart';
 import '../../../../core/constants/medication_timing_constant.dart';
@@ -7,6 +7,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/duration_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 
 /// Records when the dose was taken and when the pain eased, after the fact.
@@ -61,9 +62,8 @@ class _MedicationTimingSheetState extends State<MedicationTimingSheet> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.medicationTimingSheetTitle,
-      closeTooltip: l10n.commonClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -72,7 +72,7 @@ class _MedicationTimingSheetState extends State<MedicationTimingSheet> {
             l10n.medicationTimingTakenQuestion,
             style: AppTextStyle.titleSmall,
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           _OffsetGrid(
             options: MedicationTimingConstant.takenOptions,
             selected: _taken,
@@ -82,32 +82,28 @@ class _MedicationTimingSheetState extends State<MedicationTimingSheet> {
                 : l10n.medicationTimingAfterStart(option.label(l10n)),
             onSelected: (Duration option) => setState(() => _taken = option),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           // The second question only exists once the first is answered: relief is measured from the dose.
           if (_taken != null) ...<Widget>[
             Text(
               l10n.medicationTimingReliefQuestion,
               style: AppTextStyle.titleSmall,
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             _OffsetGrid(
               options: MedicationTimingConstant.reliefOptions,
               selected: _relief,
               labelOf: (Duration option) => option.label(l10n),
               onSelected: (Duration option) => setState(() => _relief = option),
             ),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
           ],
-          SdButtonV2(
-            label: l10n.medicationTimingSave,
-            variant: SdButtonVariantV2.primary,
-            onPressed: _save,
-          ),
+          SDButton(label: l10n.medicationTimingSave, onPressed: _save),
           // Only offered once there is something to take back — a "clear" on a field that was never set says nothing.
           if (widget.takenAt != null)
-            SdButtonV2(
+            SDButton(
               label: l10n.medicationTimingNotRecorded,
-              variant: SdButtonVariantV2.text,
+              variant: SDButtonVariant.secondary,
               onPressed: () =>
                   Navigator.of(context).pop((takenAt: null, reliefAt: null)),
             ),
@@ -131,7 +127,7 @@ class _OffsetGrid extends StatelessWidget {
   final ValueChanged<Duration> onSelected;
 
   /// One owner for how tall an option is, as in every other grid in the flow.
-  static double get tileHeight => SdSpacingConstant.h56;
+  static double get tileHeight => SDSpacingConstant.h56;
 
   @override
   Widget build(BuildContext context) {
@@ -142,16 +138,18 @@ class _OffsetGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: LogFlowConstant.optionsPerRow,
-        mainAxisSpacing: SdSpacingConstant.h8,
-        crossAxisSpacing: SdSpacingConstant.w8,
+        mainAxisSpacing: SDSpacingConstant.h8,
+        crossAxisSpacing: SDSpacingConstant.w8,
         mainAxisExtent: tileHeight,
       ),
       itemCount: options.length,
-      itemBuilder: (BuildContext context, int index) => _OffsetTile(
-        label: labelOf(options[index]),
-        selected: selected == options[index],
-        onTap: () => onSelected(options[index]),
-      ),
+      itemBuilder: (BuildContext context, int index) {
+        return _OffsetTile(
+          label: labelOf(options[index]),
+          selected: selected == options[index],
+          onTap: () => onSelected(options[index]),
+        );
+      },
     );
   }
 }
@@ -172,22 +170,21 @@ class _OffsetTile extends StatelessWidget {
     final Color color = selected ? AppColors.primary : AppColors.textPrimary;
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
-      label: label,
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: label,
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w12),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w12),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.14)
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
             border: Border.all(
               color: selected
                   ? AppColors.primary
@@ -212,9 +209,8 @@ class _OffsetTile extends StatelessWidget {
 extension MedicationTimingSheetExt on MedicationTimingSheet {
   Future<({DateTime? takenAt, DateTime? reliefAt})?> show(
     BuildContext context,
-  ) => showSdBottomSheetV2<({DateTime? takenAt, DateTime? reliefAt})>(
+  ) => showSDSheet<({DateTime? takenAt, DateTime? reliefAt})>(
     context,
-    isScrollControlled: true,
-    builder: (_) => this,
+    sheet: this,
   );
 }

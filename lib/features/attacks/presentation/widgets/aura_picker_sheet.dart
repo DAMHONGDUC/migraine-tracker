@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/log_flow_constant.dart';
 import '../../../../core/extensions/aura_label.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/enums/aura_type.dart';
 
 /// Records which auras an attack came with.
@@ -31,9 +31,8 @@ class _AuraPickerSheetState extends State<AuraPickerSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.auraSheetTitle,
-      closeTooltip: l10n.commonClose,
       // Committing with nothing picked IS the "no aura" answer, so the button says so rather than being disabled.
       confirmLabel: _picked.isEmpty ? l10n.auraNone : l10n.commonUpdate,
       onConfirm: () =>
@@ -41,9 +40,9 @@ class _AuraPickerSheetState extends State<AuraPickerSheet> {
       // Only once there is something to take back — a "clear" on a field that was never set says nothing.
       footer: widget.selected == null
           ? null
-          : SdButtonV2(
-              variant: SdButtonVariantV2.text,
+          : SDButton(
               label: l10n.auraNotRecorded,
+              variant: SDButtonVariant.secondary,
               onPressed: () => Navigator.of(context).pop((aura: null)),
             ),
       child: Column(
@@ -52,7 +51,7 @@ class _AuraPickerSheetState extends State<AuraPickerSheet> {
         children: <Widget>[
           // The word means nothing to a good half of the people who get one.
           Text(l10n.auraSheetHint, style: AppTextStyle.bodySmall.secondary),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           GridView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
@@ -60,9 +59,9 @@ class _AuraPickerSheetState extends State<AuraPickerSheet> {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: LogFlowConstant.optionsPerRow,
-              mainAxisSpacing: SdSpacingConstant.h8,
-              crossAxisSpacing: SdSpacingConstant.w8,
-              mainAxisExtent: SdSpacingConstant.h64,
+              mainAxisSpacing: SDSpacingConstant.h8,
+              crossAxisSpacing: SDSpacingConstant.w8,
+              mainAxisExtent: SDSpacingConstant.h64,
             ),
             itemCount: AuraType.values.length,
             itemBuilder: (BuildContext context, int index) {
@@ -106,21 +105,20 @@ class _AuraTile extends StatelessWidget {
     final Color color = selected ? AppColors.primary : AppColors.textSecondary;
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
-      label: type.label(l10n),
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: type.label(l10n),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w12),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w12),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.12)
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
             border: Border.all(
               color: selected
                   ? AppColors.primary
@@ -130,12 +128,8 @@ class _AuraTile extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              SdIconV2(
-                icon: _icons[type]!,
-                size: AppIconSize.medium,
-                color: color,
-              ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SDIcon(_icons[type]!, size: SDIconSize.large, color: color),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
                 child: Text(
                   type.label(l10n),
@@ -152,12 +146,6 @@ class _AuraTile extends StatelessWidget {
 
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension AuraPickerSheetExt on AuraPickerSheet {
-  Future<({List<AuraType>? aura})?> show(
-    BuildContext context,
-  ) => showSdBottomSheetV2<({List<AuraType>? aura})>(
-    context,
-    // Without it the route caps near half the screen and SdSheetContentV2's ceiling never applies.
-    isScrollControlled: true,
-    builder: (_) => this,
-  );
+  Future<({List<AuraType>? aura})?> show(BuildContext context) =>
+      showSDSheet<({List<AuraType>? aura})>(context, sheet: this);
 }

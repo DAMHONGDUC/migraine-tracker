@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/log_flow_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/medication_effect_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/enums/medication_effect.dart';
 
 /// Records whether the medication taken for an attack helped.
@@ -20,9 +20,8 @@ class MedicationEffectSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.medicationEffectSheetTitle,
-      closeTooltip: l10n.commonClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -34,9 +33,9 @@ class MedicationEffectSheet extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: LogFlowConstant.optionsPerRow,
-              mainAxisSpacing: SdSpacingConstant.h8,
-              crossAxisSpacing: SdSpacingConstant.w8,
-              mainAxisExtent: SdSpacingConstant.h64,
+              mainAxisSpacing: SDSpacingConstant.h8,
+              crossAxisSpacing: SDSpacingConstant.w8,
+              mainAxisExtent: SDSpacingConstant.h64,
             ),
             itemCount: MedicationEffect.values.length,
             itemBuilder: (BuildContext context, int index) {
@@ -49,13 +48,13 @@ class MedicationEffectSheet extends StatelessWidget {
               );
             },
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           // Only once there is something to take back — a "clear" on a field that was never set says nothing.
           if (selected != null)
-            SdButtonV2(
-              variant: SdButtonVariantV2.text,
-              onPressed: () => Navigator.of(context).pop((effect: null)),
+            SDButton(
               label: l10n.medicationEffectNotRecorded,
+              variant: SDButtonVariant.secondary,
+              onPressed: () => Navigator.of(context).pop((effect: null)),
             ),
         ],
       ),
@@ -88,22 +87,21 @@ class _EffectTile extends StatelessWidget {
     final Color color = selected ? AppColors.primary : AppColors.textSecondary;
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
-      label: effect.label(l10n),
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: effect.label(l10n),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w16),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.14)
                 // A step above the sheet, or the tile disappears into it.
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
             border: Border.all(
               color: selected
                   ? AppColors.primary
@@ -113,12 +111,8 @@ class _EffectTile extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              SdIconV2(
-                icon: _icons[effect]!,
-                color: color,
-                size: AppIconSize.medium,
-              ),
-              SizedBox(width: SdSpacingConstant.w12),
+              SDIcon(_icons[effect]!, size: SDIconSize.large, color: color),
+              SizedBox(width: SDSpacingConstant.w12),
               Expanded(
                 child: Text(
                   effect.label(l10n),
@@ -138,9 +132,5 @@ class _EffectTile extends StatelessWidget {
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension MedicationEffectSheetExt on MedicationEffectSheet {
   Future<({MedicationEffect? effect})?> show(BuildContext context) =>
-      showSdBottomSheetV2<({MedicationEffect? effect})>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<({MedicationEffect? effect})>(context, sheet: this);
 }

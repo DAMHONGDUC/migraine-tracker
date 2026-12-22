@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:system_design_core/common.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -150,7 +150,7 @@ class _HeadSceneState extends State<HeadScene> {
     final ValueChanged<HeadRegion>? callback = widget.onRegionTapped;
 
     if (camera == null || callback == null || _viewSize.isEmpty) return;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Pick head surface',
       <String, Object?>{'x': position.dx, 'y': position.dy, 'zoom': _zoom},
@@ -161,7 +161,7 @@ class _HeadSceneState extends State<HeadScene> {
     final HeadRegion? region = HeadModelContract.regionOf(hit?.node.name);
 
     if (region != null) callback(region);
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.attackLog,
       'Head surface pick finished',
       <String, Object?>{'hit': region != null},
@@ -177,30 +177,33 @@ class _HeadSceneState extends State<HeadScene> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints constraints) {
-      _viewSize = constraints.biggest;
-      if (_viewSize.isEmpty ||
-          !_viewSize.width.isFinite ||
-          !_viewSize.height.isFinite) {
-        return const SizedBox.shrink();
-      }
-      _zoom = widget.zoom ?? HeadViewportUtils.fitZoom(_bounds, _viewSize);
-      _camera = HeadViewportUtils.camera(_bounds, _viewSize, _zoom);
-      return ClipRect(
-        child: HeadGestureSurface(
-          pose: _pose,
-          rotationSpeed: widget.rotationSpeed,
-          onChanged: widget.onPoseChanged == null && widget.onYawChanged == null
-              ? null
-              : _changePose,
-          onStart: widget.onInteractionStart,
-          onTap: widget.onRegionTapped == null ? null : _handleTap,
-          child: SceneView(_scene, camera: _camera),
-        ),
-      );
-    },
-  );
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        _viewSize = constraints.biggest;
+        if (_viewSize.isEmpty ||
+            !_viewSize.width.isFinite ||
+            !_viewSize.height.isFinite) {
+          return const SizedBox.shrink();
+        }
+        _zoom = widget.zoom ?? HeadViewportUtils.fitZoom(_bounds, _viewSize);
+        _camera = HeadViewportUtils.camera(_bounds, _viewSize, _zoom);
+        return ClipRect(
+          child: HeadGestureSurface(
+            pose: _pose,
+            rotationSpeed: widget.rotationSpeed,
+            onChanged:
+                widget.onPoseChanged == null && widget.onYawChanged == null
+                ? null
+                : _changePose,
+            onStart: widget.onInteractionStart,
+            onTap: widget.onRegionTapped == null ? null : _handleTap,
+            child: SceneView(_scene, camera: _camera),
+          ),
+        );
+      },
+    );
+  }
 
   static vm.Vector4 _factor(Color color) =>
       vm.Vector4(color.r, color.g, color.b, color.a);
