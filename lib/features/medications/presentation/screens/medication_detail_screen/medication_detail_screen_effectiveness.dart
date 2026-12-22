@@ -15,9 +15,7 @@ class _Effectiveness extends ConsumerWidget {
 
     if (row == null || row.answeredCount == 0) {
       return Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: SdContentPaddingV2.horizontal,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
         child: Text(
           l10n.medicationEffectNoAnswers,
           style: AppTextStyle.bodyMedium.secondary,
@@ -26,31 +24,29 @@ class _Effectiveness extends ConsumerWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV2.horizontal),
-      child: SdCardV2(
-        child: Padding(
-          padding: EdgeInsets.all(SdSpacingConstant.w20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(row.reliefLabel(l10n), style: AppTextStyle.titleMedium),
-              SizedBox(height: SdSpacingConstant.h8),
-              // The breakdown distinguishes partial relief from no relief.
-              Text(
-                <String>[
-                  '${l10n.medicationEffectHelped}: ${row.helpedCount}',
-                  '${l10n.medicationEffectPartly}: ${row.partlyCount}',
-                  '${l10n.medicationEffectDidNotHelp}: ${row.didNotHelpCount}',
-                ].join(' · '),
-                style: AppTextStyle.bodyMedium.secondary,
-              ),
-              // What the attacks it was taken for actually looked like.
-              if (row.typicalLabel(l10n) case final String typical) ...<Widget>[
-                SizedBox(height: SdSpacingConstant.h8),
-                Text(typical, style: AppTextStyle.bodySmall.secondary),
-              ],
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+      child: SDCard(
+        padding: EdgeInsets.all(SDSpacingConstant.w20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(row.reliefLabel(l10n), style: AppTextStyle.titleMedium),
+            SizedBox(height: SDSpacingConstant.h8),
+            // The breakdown distinguishes partial relief from no relief.
+            Text(
+              <String>[
+                '${l10n.medicationEffectHelped}: ${row.helpedCount}',
+                '${l10n.medicationEffectPartly}: ${row.partlyCount}',
+                '${l10n.medicationEffectDidNotHelp}: ${row.didNotHelpCount}',
+              ].join(' · '),
+              style: AppTextStyle.bodyMedium.secondary,
+            ),
+            // What the attacks it was taken for actually looked like.
+            if (row.typicalLabel(l10n) case final String typical) ...<Widget>[
+              SizedBox(height: SDSpacingConstant.h8),
+              Text(typical, style: AppTextStyle.bodySmall.secondary),
             ],
-          ),
+          ],
         ),
       ),
     );

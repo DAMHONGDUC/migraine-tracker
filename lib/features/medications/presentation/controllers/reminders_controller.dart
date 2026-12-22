@@ -30,12 +30,12 @@ class RemindersController {
   }) async {
     try {
       final reminder = MedicationReminder(
-        id: SdId.unique(),
+        id: SDId.unique(),
         medicationId: medicationId,
         minuteOfDay: minuteOfDay,
       );
 
-      SdLogger.action(LogTagConstant.reminders, 'Add reminder', {
+      SDLogger.action(LogTagConstant.reminders, 'Add reminder', {
         'medication': medicationName,
         'minuteOfDay': minuteOfDay,
       });
@@ -50,7 +50,7 @@ class RemindersController {
             bodyTemplate: notificationBody,
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.reminders,
         'Add reminder failed',
         error: error,
@@ -71,7 +71,7 @@ class RemindersController {
     try {
       final updated = reminder.copyWith(minuteOfDay: minuteOfDay);
 
-      SdLogger.action(LogTagConstant.reminders, 'Edit reminder time', {
+      SDLogger.action(LogTagConstant.reminders, 'Edit reminder time', {
         'id': reminder.id,
         'minuteOfDay': minuteOfDay,
       });
@@ -86,7 +86,7 @@ class RemindersController {
             bodyTemplate: notificationBody,
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.reminders,
         'Edit reminder time failed',
         error: error,
@@ -107,7 +107,7 @@ class RemindersController {
       final updated = reminder.copyWith(enabled: enabled);
       final scheduler = _ref.read(notificationSchedulerProvider);
 
-      SdLogger.action(LogTagConstant.reminders, 'Toggle reminder', {
+      SDLogger.action(LogTagConstant.reminders, 'Toggle reminder', {
         'id': reminder.id,
         'enabled': enabled,
       });
@@ -124,7 +124,7 @@ class RemindersController {
         await scheduler.cancel(reminder.id);
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.reminders,
         'Toggle reminder failed',
         error: error,
@@ -158,7 +158,7 @@ class RemindersController {
         notificationSchedulerProvider,
       );
 
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.reminders,
         'Rescheduling reminders',
         reminders.length,
@@ -176,7 +176,7 @@ class RemindersController {
         );
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.reminders,
         'Rescheduling reminders failed',
         error: error,
@@ -191,7 +191,7 @@ class RemindersController {
     required String body,
     Duration delay = const Duration(seconds: 10),
   }) async {
-    SdLogger.action(LogTagConstant.reminders, 'Send test notification', {
+    SDLogger.action(LogTagConstant.reminders, 'Send test notification', {
       'delaySeconds': delay.inSeconds,
     });
     try {
@@ -199,7 +199,7 @@ class RemindersController {
           .read(notificationSchedulerProvider)
           .scheduleTest(title: title, body: body, delay: delay);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.reminders,
         'Send test notification failed',
         error: error,
@@ -210,7 +210,7 @@ class RemindersController {
   }
 
   Future<void> delete(String reminderId) async {
-    SdLogger.action(LogTagConstant.reminders, 'Delete reminder', reminderId);
+    SDLogger.action(LogTagConstant.reminders, 'Delete reminder', reminderId);
     AppAnalytics.logReminderDeleted();
     try {
       await _ref
@@ -218,7 +218,7 @@ class RemindersController {
           .deleteById(reminderId);
       await _ref.read(notificationSchedulerProvider).cancel(reminderId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.reminders,
         'Delete reminder failed',
         error: error,

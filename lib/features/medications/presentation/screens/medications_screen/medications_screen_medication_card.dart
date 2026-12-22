@@ -23,7 +23,7 @@ class _MedicationCard extends ConsumerWidget {
       medicationEffectivenessRowProvider(medication.name),
     );
 
-    return SdCardV2(
+    return SDCard(
       child: ListTile(
         onTap: () => context.pushNamed(
           AppRoutes.medication.name,
@@ -31,9 +31,9 @@ class _MedicationCard extends ConsumerWidget {
             AppRoutes.medicationIdParam: medication.id,
           },
         ),
-        leading: SdIconV2(
-          icon: AppIconConstant.medication,
-          size: AppIconSize.medium,
+        leading: const SDIcon(
+          AppIconConstant.medication,
+          size: SDIconSize.large,
         ),
         title: Text(medication.name, style: AppTextStyle.titleMedium),
         subtitle: Column(
@@ -49,15 +49,14 @@ class _MedicationCard extends ConsumerWidget {
               Text(
                 row.reliefLabel(l10n),
                 style: AppTextStyle.bodySmall.copyWith(
-                  color: context.colorScheme.secondary,
+                  color: context.palette.secondary,
                 ),
               ),
           ],
         ),
-        trailing: SdIconV2(
-          icon: AppIconConstant.disclosure,
-          size: AppIconSize.small,
-          color: context.colorScheme.onSurfaceVariant,
+        trailing: SDIcon(
+          AppIconConstant.disclosure,
+          color: context.palette.muted,
         ),
       ),
     );

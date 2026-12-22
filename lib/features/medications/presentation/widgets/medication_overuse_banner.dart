@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../insights/domain/entities/medication_overuse_result.dart';
 import '../../../insights/providers.dart';
 
@@ -25,52 +25,44 @@ class MedicationOveruseBanner extends ConsumerWidget {
     final l10n = context.l10n;
     final bool atRisk = result.risk == MedicationOveruseRisk.atRisk;
     // Amber at both grades, never the error red. This is a course someone can still change, and an alarm over a month they cannot undo reads as blame.
-    final Color color = context.colorScheme.tertiary;
+    final Color color = context.palette.warning;
 
-    return SdCardV2(
-      child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            SdIconV2(
-              icon: AppIconConstant.info,
-              size: AppIconSize.medium,
-              color: color,
-            ),
-            SizedBox(width: SdSpacingConstant.w12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.w16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          SDIcon(AppIconConstant.info, size: SDIconSize.large, color: color),
+          SizedBox(width: SDSpacingConstant.w12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  l10n.medicationOveruseTitle(result.currentMonthDays),
+                  style: AppTextStyle.titleSmall.copyWith(color: color),
+                ),
+                SizedBox(height: SDSpacingConstant.h4),
+                Text(
+                  atRisk
+                      ? l10n.medicationOveruseAtRisk(result.thresholdDays)
+                      : l10n.medicationOveruseApproaching(result.thresholdDays),
+                  style: AppTextStyle.bodySmall.secondary,
+                ),
+                // Only once the run is long enough to be the pattern ICHD-3 describes. One heavy month is a bad month.
+                if (result.isSustained) ...<Widget>[
+                  SizedBox(height: SDSpacingConstant.h4),
                   Text(
-                    l10n.medicationOveruseTitle(result.currentMonthDays),
-                    style: AppTextStyle.titleSmall.copyWith(color: color),
-                  ),
-                  SizedBox(height: SdSpacingConstant.h4),
-                  Text(
-                    atRisk
-                        ? l10n.medicationOveruseAtRisk(result.thresholdDays)
-                        : l10n.medicationOveruseApproaching(
-                            result.thresholdDays,
-                          ),
-                    style: AppTextStyle.bodySmall.secondary,
-                  ),
-                  // Only once the run is long enough to be the pattern ICHD-3 describes. One heavy month is a bad month.
-                  if (result.isSustained) ...<Widget>[
-                    SizedBox(height: SdSpacingConstant.h4),
-                    Text(
-                      l10n.medicationOveruseSustained(
-                        result.consecutiveMonthsAtRisk,
-                      ),
-                      style: AppTextStyle.bodySmall.copyWith(color: color),
+                    l10n.medicationOveruseSustained(
+                      result.consecutiveMonthsAtRisk,
                     ),
-                  ],
+                    style: AppTextStyle.bodySmall.copyWith(color: color),
+                  ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
