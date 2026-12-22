@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:system_design_core/common.dart';
 
 import '../../../../core/constants/log_tag_constant.dart';
@@ -59,7 +59,7 @@ class _HeadGestureSurfaceState extends State<HeadGestureSurface> {
     _zoom = widget.pose.zoom;
     _scale = 1;
     _scalePointers = details.pointerCount;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Head gesture started',
       <String, Object?>{'pointers': details.pointerCount},
@@ -101,36 +101,38 @@ class _HeadGestureSurfaceState extends State<HeadGestureSurface> {
   }
 
   @override
-  Widget build(BuildContext context) => Listener(
-    onPointerDown: _pointerDown,
-    onPointerMove: (PointerMoveEvent event) {
-      if (_down != null &&
-          (event.localPosition - _down!).distance > kTouchSlop) {
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: _pointerDown,
+      onPointerMove: (PointerMoveEvent event) {
+        if (_down != null &&
+            (event.localPosition - _down!).distance > kTouchSlop) {
+          _moved = true;
+        }
+      },
+      onPointerUp: (PointerUpEvent event) => _pointers.remove(event.pointer),
+      onPointerCancel: (PointerCancelEvent event) {
+        _pointers.remove(event.pointer);
         _moved = true;
-      }
-    },
-    onPointerUp: (PointerUpEvent event) => _pointers.remove(event.pointer),
-    onPointerCancel: (PointerCancelEvent event) {
-      _pointers.remove(event.pointer);
-      _moved = true;
-    },
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapUp: widget.onTap == null ? null : _tap,
-      onScaleStart: widget.onChanged == null ? null : _start,
-      onScaleUpdate: widget.onChanged == null ? null : _update,
-      onScaleEnd: widget.onChanged == null
-          ? null
-          : (ScaleEndDetails details) => SdLogger.info(
-              LogTagConstant.attackLog,
-              'Head gesture finished',
-              <String, Object?>{
-                'yaw': _gesturePose.yaw,
-                'pitch': _gesturePose.pitch,
-                'zoom': _gesturePose.zoom,
-              },
-            ),
-      child: widget.child,
-    ),
-  );
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: widget.onTap == null ? null : _tap,
+        onScaleStart: widget.onChanged == null ? null : _start,
+        onScaleUpdate: widget.onChanged == null ? null : _update,
+        onScaleEnd: widget.onChanged == null
+            ? null
+            : (ScaleEndDetails details) => SDLogger.info(
+                LogTagConstant.attackLog,
+                'Head gesture finished',
+                <String, Object?>{
+                  'yaw': _gesturePose.yaw,
+                  'pitch': _gesturePose.pitch,
+                  'zoom': _gesturePose.zoom,
+                },
+              ),
+        child: widget.child,
+      ),
+    );
+  }
 }
