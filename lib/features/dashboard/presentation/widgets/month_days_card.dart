@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../insights/domain/entities/migraine_days_summary.dart';
 import '../../../insights/providers.dart';
 
@@ -23,34 +23,37 @@ class MonthDaysCard extends ConsumerWidget {
 
     final int? change = summary.changeFromPreviousMonth;
 
-    return SdCardV2(
-      surface: SdCardSurfaceV2.elevated,
-      child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            // The week card's caption shares its row with a chevron taller than the text. A zero-width strut of the chevron's height keeps both captions, and the counts under them, on one line — height only, so the caption keeps the full width and never wraps.
-            Row(
-              children: <Widget>[
-                Expanded(
+    return SDCard(
+      color: context.palette.segment,
+      padding: EdgeInsets.all(SDSpacingConstant.w16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          // The week card's caption shares its row with a chevron taller than the text. A zero-width strut of the chevron's height keeps both captions, and the counts under them, on one line — height only, so the caption keeps the full width and never wraps.
+          Row(
+            children: <Widget>[
+              Expanded(
+                // One line, or the counts of the two cards stop lining up.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     context.l10n.dashboardThisMonth,
                     style: AppTextStyle.labelSmall.secondary,
                   ),
                 ),
-                SizedBox(height: AppIconSize.small),
-              ],
-            ),
-            SizedBox(height: SdSpacingConstant.h8),
-            _DaysRow(days: current.days),
-            // Nothing to compare against on a first month, and a trend line that has to invent a baseline is worse than no line.
-            if (change != null) ...<Widget>[
-              SizedBox(height: SdSpacingConstant.h8),
-              _MonthTrendRow(change: change),
+              ),
+              SizedBox(height: SDIconSize.medium.dimension),
             ],
+          ),
+          SizedBox(height: SDSpacingConstant.h8),
+          _DaysRow(days: current.days),
+          // Nothing to compare against on a first month, and a trend line that has to invent a baseline is worse than no line.
+          if (change != null) ...<Widget>[
+            SizedBox(height: SDSpacingConstant.h8),
+            _MonthTrendRow(change: change),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -107,8 +110,8 @@ class _MonthTrendRow extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            SdIconV2(icon: icon, size: AppIconSize.xSmall, color: color),
-            SizedBox(width: SdSpacingConstant.w6),
+            SDIcon(icon, size: SDIconSize.small, color: color),
+            SizedBox(width: SDSpacingConstant.w6),
             Flexible(
               child: Text(
                 label,
@@ -117,7 +120,7 @@ class _MonthTrendRow extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h4),
+        SizedBox(height: SDSpacingConstant.h4),
         Text(
           l10n.dashboardMonthPartial,
           style: AppTextStyle.labelSmall.secondary,

@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+import 'package:system_design_charts/system_design_charts.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_icon_constant.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/widgets/charts/severity_breakdown_chart.dart';
 import '../../../../core/widgets/dashboard_chevron.dart';
 import '../../../attacks/providers.dart';
@@ -26,7 +28,7 @@ class DashboardSeverityCard extends ConsumerWidget {
         .compute(attacks);
     final bool hasAttacks = attacks.isNotEmpty;
     // The real mix, or the scale it will be drawn on.
-    final List<SdDonutSliceV2> slices = hasAttacks
+    final List<SDDonutSlice> slices = hasAttacks
         ? SeverityBreakdownSlices.of(counts, l10n)
         : SeverityBreakdownSlices.placeholder(l10n);
 
@@ -35,59 +37,58 @@ class DashboardSeverityCard extends ConsumerWidget {
       context.goNamed(AppRoutes.history.name);
     }
 
-    return SdCardV2(
-      surface: SdCardSurfaceV2.elevated,
+    return SDCard(
       // Nothing to open while there is nothing to chart: the History chart is as empty as this card, so tapping through would be a dead end.
       onTap: hasAttacks ? openChart : null,
-      child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w16),
-        child: Row(
-          children: [
-            // The ring is hidden from VoiceOver: the legend beside it already names every band and its count.
-            ExcludeSemantics(
-              child: SizedBox(
-                width: SdSpacingConstant.r88,
-                height: SdSpacingConstant.r88,
-                child: SdDonutChartV2(
-                  slices: slices,
-                  centerRadius: SdSpacingConstant.r26,
-                  thickness: SdSpacingConstant.r16,
+      color: context.palette.segment,
+      padding: EdgeInsets.all(SDSpacingConstant.w16),
+      child: Row(
+        children: [
+          // The ring is hidden from VoiceOver: the legend beside it already names every band and its count.
+          ExcludeSemantics(
+            child: SizedBox(
+              width: SDSpacingConstant.r88,
+              height: SDSpacingConstant.r88,
+              child: FittedBox(
+                child: SizedBox.square(
+                  dimension: SDChartStyle.plotHeight,
+                  child: SDDonutChart(slices: slices),
                 ),
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          l10n.historyChartSeverityTitle,
-                          style: AppTextStyle.titleSmall,
-                        ),
+          ),
+          SizedBox(width: SDSpacingConstant.w16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        l10n.historyChartSeverityTitle,
+                        style: AppTextStyle.titleSmall,
                       ),
-                      // Absent while empty, where the card opens nothing — the mark promises a screen, so it may not appear above a tap that goes nowhere.
-                      if (hasAttacks) const DashboardChevron(),
-                    ],
-                  ),
-                  SizedBox(height: SdSpacingConstant.h8),
-                  // The legend carries the band names either way.
-                  SdDonutLegendV2(slices: slices),
-                  if (!hasAttacks) ...<Widget>[
-                    SizedBox(height: SdSpacingConstant.h8),
-                    SdEmptyStateV2(
-                      icon: AppIconConstant.analysis,
-                      message: l10n.dashboardSeverityEmpty,
-                      size: SdEmptyStateSizeV2.compact,
                     ),
+                    // Absent while empty, where the card opens nothing — the mark promises a screen, so it may not appear above a tap that goes nowhere.
+                    if (hasAttacks) const DashboardChevron(),
                   ],
+                ),
+                SizedBox(height: SDSpacingConstant.h8),
+                // The legend carries the band names either way.
+                SDDonutLegend(slices: slices),
+                if (!hasAttacks) ...<Widget>[
+                  SizedBox(height: SDSpacingConstant.h8),
+                  SDEmptyState(
+                    icon: AppIconConstant.analysis,
+                    title: l10n.dashboardSeverityEmpty,
+                    kind: SDEmptyKind.section,
+                  ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
