@@ -20,7 +20,9 @@ void main() {
   /// Past `SplashConstant.minimumVisible` and the startup work behind it.
   /// Bounded pumps, never `pumpAndSettle`: the dots animate forever.
   Future<void> pumpPastSplash(WidgetTester tester) async {
-    await tester.pump(SplashConstant.minimumVisible + const Duration(seconds: 1));
+    await tester.pump(
+      SplashConstant.minimumVisible + const Duration(seconds: 1),
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
   }
@@ -42,7 +44,9 @@ void main() {
     // Taken from under the router rather than from a provider container: the
     // `InheritedGoRouter` lives inside `MaterialApp.router`, and the dots are
     // what is on screen at this moment.
-    final GoRouter router = GoRouter.of(tester.element(find.byType(SplashDots)));
+    final GoRouter router = GoRouter.of(
+      tester.element(find.byType(SplashDots)),
+    );
 
     // What a launch tap does, at the one moment it used to be undone: the
     // splash is still on screen and its work has not returned yet.
