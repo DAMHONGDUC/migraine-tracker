@@ -52,7 +52,7 @@ class FirestoreAppConfigRepository implements AppConfigRepository {
 
           // Counts, never the addresses: this line says how many people are
           // privileged, and a console log is not where their names belong.
-          SdLogger.info(
+          SDLogger.info(
             LogTagConstant.appConfig,
             'App config read',
             <String, Object?>{
@@ -84,7 +84,7 @@ class FirestoreAppConfigRepository implements AppConfigRepository {
                   StackTrace stackTrace,
                   EventSink<AppConfig> sink,
                 ) {
-                  SdLogger.error(
+                  SDLogger.error(
                     LogTagConstant.appConfig,
                     'App config read failed',
                     error: error,

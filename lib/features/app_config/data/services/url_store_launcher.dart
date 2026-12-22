@@ -13,7 +13,7 @@ class UrlStoreLauncher implements StoreLauncher {
     final Uri? uri = Uri.tryParse(url);
 
     if (uri == null) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.appUpdate,
         'Store link not opened, unparseable url',
         url,
@@ -25,7 +25,7 @@ class UrlStoreLauncher implements StoreLauncher {
       return await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (error, stackTrace) {
       // The force-update screen's only button — a silent false leaves the user stuck on it with nothing said anywhere.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.appUpdate,
         'Store launch failed: $url',
         error: error,
