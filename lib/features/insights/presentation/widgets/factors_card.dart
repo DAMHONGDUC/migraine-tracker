@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/map_factor_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../core/widgets/analysis_info_sheet.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/entities/factor_association.dart';
 import '../../providers.dart';
@@ -38,7 +39,7 @@ class FactorsCard extends ConsumerWidget {
       child: switch (ref.watch(factorMapProvider)) {
         AsyncData<FactorMap>(value: final FactorMap map) => _Map(map: map),
         // The card is a stack of rows and always the same stack, so the wait is drawn in that shape rather than spun for.
-        _ => const SdListSkeletonV2(),
+        _ => const AppListSkeleton(),
       },
     );
   }

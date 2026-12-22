@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/theme/app_text_style.dart';
 
@@ -16,7 +16,7 @@ class InsightValueRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(child: Text(label, style: AppTextStyle.bodyMedium.secondary)),
-        SizedBox(width: SdSpacingConstant.w12),
+        SizedBox(width: SDSpacingConstant.w12),
         Text(value, style: AppTextStyle.bodyMedium.w600),
       ],
     );

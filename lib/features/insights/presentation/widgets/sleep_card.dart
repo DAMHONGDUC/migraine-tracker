@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/duration_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../core/widgets/analysis_info_sheet.dart';
 import '../../../../core/widgets/health_connection_tile.dart';
@@ -36,7 +37,7 @@ class SleepCard extends ConsumerWidget {
       children: <Widget>[
         // No title on either — the tab above them is it.
         const InsightCard(child: _NightsSection()),
-        SizedBox(height: SdContentPaddingV2.sectionGap),
+        SizedBox(height: AppPadding.sectionGap),
         const _Analysis(),
       ],
     );
