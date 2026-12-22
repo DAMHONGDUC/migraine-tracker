@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/features/attacks/data/repositories/drift_attack_repository.dart';
 import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
@@ -29,9 +29,7 @@ void main() {
     await repo.insert(
       Attack(
         id: 'old',
-        startedAt: DateTime.now().toUtc().subtract(
-          const Duration(days: 120),
-        ),
+        startedAt: DateTime.now().toUtc().subtract(const Duration(days: 120)),
         intensity: 7,
         regions: const <HeadRegion>[HeadRegion.templeR],
       ),
@@ -74,7 +72,9 @@ void main() {
 
   // The seed is the only data most screens are ever developed against, so
   // "seed then look at History" is the path that actually has to work.
-  testWidgets('the older rows the dev seed writes are readable', (tester) async {
+  testWidgets('the older rows the dev seed writes are readable', (
+    tester,
+  ) async {
     await pumpApp(tester);
     final ProviderContainer container = ProviderScope.containerOf(
       tester.element(find.byType(DashboardScreen)),
@@ -87,7 +87,10 @@ void main() {
 
     // The older rows are last in a newest-first lazy list: drag to the end.
     for (int i = 0; i < 20; i++) {
-      await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -200));
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, -200),
+      );
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pump();

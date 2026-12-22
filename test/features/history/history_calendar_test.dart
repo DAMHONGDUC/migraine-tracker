@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
+import 'package:migraine_tracker/core/widgets/app_filter_strip.dart';
 import 'package:migraine_tracker/features/attacks/data/repositories/drift_attack_repository.dart';
 import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
@@ -27,19 +27,18 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftAttackRepository(
-      app.db,
-    ).insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
+    await DriftAttackRepository(app.db)
+        .insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
 
     await openHistory(tester);
     // List mode: the filter strip is up top — one chip per axis.
-    expect(find.byIcon(Symbols.filter_list_rounded), findsWidgets);
+    expect(find.byType(AppFilterStrip), findsWidgets);
 
     await switchToCalendar(tester);
 
     expect(find.byType(TableCalendar<Attack>), findsOneWidget);
     // Calendar navigates by month itself — no period filter.
-    expect(find.byIcon(Symbols.filter_list_rounded), findsNothing);
+    expect(find.byType(AppFilterStrip), findsNothing);
 
     await finishTest(tester);
   });
@@ -69,9 +68,8 @@ void main() {
   testWidgets('a day with no attacks shows the empty message', (tester) async {
     final app = await pumpApp(tester);
     // Only an attack far in the past, so today is clear.
-    await DriftAttackRepository(
-      app.db,
-    ).insert(at('old', DateTime.now().subtract(const Duration(days: 40))));
+    await DriftAttackRepository(app.db)
+        .insert(at('old', DateTime.now().subtract(const Duration(days: 40))));
 
     await openHistory(tester);
     await switchToCalendar(tester);
@@ -85,9 +83,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftAttackRepository(
-      app.db,
-    ).insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
+    await DriftAttackRepository(app.db)
+        .insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
 
     await openHistory(tester);
     expect(find.byType(AttackTile), findsOneWidget);
@@ -98,7 +95,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.byType(AttackTile), findsOneWidget);
-    expect(find.byIcon(Symbols.filter_list_rounded), findsWidgets);
+    expect(find.byType(AppFilterStrip), findsWidgets);
 
     await finishTest(tester);
   });
