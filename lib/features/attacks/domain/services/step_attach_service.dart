@@ -30,7 +30,7 @@ class StepAttachService {
       );
 
       if (days.isEmpty) {
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.attackLog,
           'No step data for this attack',
           attack.id,
@@ -41,18 +41,18 @@ class StepAttachService {
       // One window, one day — but sum rather than take `.first`, so a window that ever spans a midnight cannot silently drop half of itself.
       final int steps = days.fold(0, (int sum, StepDay day) => sum + day.count);
       await _attacks.attachSteps(attack.id, steps);
-      SdLogger.info(LogTagConstant.attackLog, 'Steps attached to attack', {
+      SDLogger.info(LogTagConstant.attackLog, 'Steps attached to attack', {
         'attack': attack.id,
         'steps': steps,
       });
     } on Exception catch (error, stackTrace) {
       // Swallow: the attack is saved, and this number is never coming back (see the class doc), so there is nothing to retry and nothing to fail.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.attackLog,
         'Step attach failed; the attack keeps no step count',
         error,
       );
-      SdLogger.debug(LogTagConstant.attackLog, 'Step attach stack', stackTrace);
+      SDLogger.debug(LogTagConstant.attackLog, 'Step attach stack', stackTrace);
     }
   }
 }

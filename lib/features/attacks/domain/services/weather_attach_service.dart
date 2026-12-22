@@ -27,7 +27,7 @@ class WeatherAttachService {
     try {
       final snapshot = await _weather.snapshotAt(startedAt);
       if (snapshot == null) {
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.weatherAttach,
           'No weather snapshot yet; will backfill',
           attackId,
@@ -35,7 +35,7 @@ class WeatherAttachService {
         return;
       }
       await _attacks.attachWeather(attackId, snapshot);
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.weatherAttach,
         'Weather attached to attack',
         attackId,
@@ -43,12 +43,12 @@ class WeatherAttachService {
       await backfillMissing();
     } on Exception catch (error, stackTrace) {
       // Swallow: the attack is already saved; weather comes later.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.weatherAttach,
         'Weather attach failed (will retry later)',
         error,
       );
-      SdLogger.debug(
+      SDLogger.debug(
         LogTagConstant.weatherAttach,
         'Weather attach stack',
         stackTrace,

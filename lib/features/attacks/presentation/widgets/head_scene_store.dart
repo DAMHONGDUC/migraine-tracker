@@ -29,7 +29,7 @@ final class HeadSceneStore {
   static Future<Node?> load() => _pending ??= _load();
 
   static Future<Node?> _load() async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Load head model',
       <String, Object?>{'asset': asset},
@@ -40,17 +40,17 @@ final class HeadSceneStore {
 
       HeadModelContract.validate(node);
       _template = node;
-      SdLogger.info(LogTagConstant.attackLog, 'Head model loaded');
+      SDLogger.info(LogTagConstant.attackLog, 'Head model loaded');
 
       return node;
     } catch (error, stackTrace) {
       _unavailable = true;
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.attackLog,
         'Head model unavailable, falling back to the flat diagram',
         error,
       );
-      SdLogger.debug(LogTagConstant.attackLog, 'Head model stack', stackTrace);
+      SDLogger.debug(LogTagConstant.attackLog, 'Head model stack', stackTrace);
 
       return null;
     }
