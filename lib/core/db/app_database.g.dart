@@ -5532,50 +5532,48 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$AttacksTableCreateCompanionBuilder =
-    AttacksCompanion Function({
-      required String id,
-      required DateTime startedAt,
-      required int intensity,
-      Value<List<HeadRegion>> regions,
-      Value<String?> medicationName,
-      Value<List<String>> symptoms,
-      Value<List<String>> triggers,
-      Value<String?> notes,
-      Value<ExertionLevel?> exertionLevel,
-      Value<MedicationEffect?> medicationEffect,
-      Value<List<AuraType>?> aura,
-      Value<DateTime?> medicationTakenAt,
-      Value<DateTime?> reliefAt,
-      Value<DateTime?> endedAt,
-      Value<int?> steps,
-      Value<DateTime?> updatedAt,
-      Value<int> revision,
-      Value<int?> syncedRevision,
-      Value<int> rowid,
-    });
-typedef $$AttacksTableUpdateCompanionBuilder =
-    AttacksCompanion Function({
-      Value<String> id,
-      Value<DateTime> startedAt,
-      Value<int> intensity,
-      Value<List<HeadRegion>> regions,
-      Value<String?> medicationName,
-      Value<List<String>> symptoms,
-      Value<List<String>> triggers,
-      Value<String?> notes,
-      Value<ExertionLevel?> exertionLevel,
-      Value<MedicationEffect?> medicationEffect,
-      Value<List<AuraType>?> aura,
-      Value<DateTime?> medicationTakenAt,
-      Value<DateTime?> reliefAt,
-      Value<DateTime?> endedAt,
-      Value<int?> steps,
-      Value<DateTime?> updatedAt,
-      Value<int> revision,
-      Value<int?> syncedRevision,
-      Value<int> rowid,
-    });
+typedef $$AttacksTableCreateCompanionBuilder = AttacksCompanion Function({
+  required String id,
+  required DateTime startedAt,
+  required int intensity,
+  Value<List<HeadRegion>> regions,
+  Value<String?> medicationName,
+  Value<List<String>> symptoms,
+  Value<List<String>> triggers,
+  Value<String?> notes,
+  Value<ExertionLevel?> exertionLevel,
+  Value<MedicationEffect?> medicationEffect,
+  Value<List<AuraType>?> aura,
+  Value<DateTime?> medicationTakenAt,
+  Value<DateTime?> reliefAt,
+  Value<DateTime?> endedAt,
+  Value<int?> steps,
+  Value<DateTime?> updatedAt,
+  Value<int> revision,
+  Value<int?> syncedRevision,
+  Value<int> rowid,
+});
+typedef $$AttacksTableUpdateCompanionBuilder = AttacksCompanion Function({
+  Value<String> id,
+  Value<DateTime> startedAt,
+  Value<int> intensity,
+  Value<List<HeadRegion>> regions,
+  Value<String?> medicationName,
+  Value<List<String>> symptoms,
+  Value<List<String>> triggers,
+  Value<String?> notes,
+  Value<ExertionLevel?> exertionLevel,
+  Value<MedicationEffect?> medicationEffect,
+  Value<List<AuraType>?> aura,
+  Value<DateTime?> medicationTakenAt,
+  Value<DateTime?> reliefAt,
+  Value<DateTime?> endedAt,
+  Value<int?> steps,
+  Value<DateTime?> updatedAt,
+  Value<int> revision,
+  Value<int?> syncedRevision,
+  Value<int> rowid,
+});
 
 final class $$AttacksTableReferences
     extends BaseReferences<_$AppDatabase, $AttacksTable, AttackRow> {
@@ -6422,19 +6420,15 @@ class $$WeatherSnapshotsTableTableManager
                     >
                   >(state) {
                     if (attackId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.attackId,
-                                referencedTable:
-                                    $$WeatherSnapshotsTableReferences
-                                        ._attackIdTable(db),
-                                referencedColumn:
-                                    $$WeatherSnapshotsTableReferences
-                                        ._attackIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.attackId,
+                        referencedTable: $$WeatherSnapshotsTableReferences
+                            ._attackIdTable(db),
+                        referencedColumn: $$WeatherSnapshotsTableReferences
+                            ._attackIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -7153,19 +7147,15 @@ class $$MedicationRemindersTableTableManager
                     >
                   >(state) {
                     if (medicationId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.medicationId,
-                                referencedTable:
-                                    $$MedicationRemindersTableReferences
-                                        ._medicationIdTable(db),
-                                referencedColumn:
-                                    $$MedicationRemindersTableReferences
-                                        ._medicationIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.medicationId,
+                        referencedTable: $$MedicationRemindersTableReferences
+                            ._medicationIdTable(db),
+                        referencedColumn: $$MedicationRemindersTableReferences
+                            ._medicationIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -8127,30 +8117,28 @@ typedef $$DailyWeatherTableProcessedTableManager =
       DailyWeatherRow,
       PrefetchHooks Function()
     >;
-typedef $$DailyLogsTableCreateCompanionBuilder =
-    DailyLogsCompanion Function({
-      required String id,
-      Value<int?> sleepQuality,
-      Value<int?> stressLevel,
-      Value<List<DailyFactor>> factors,
-      Value<int?> steps,
-      Value<DateTime?> updatedAt,
-      Value<int> revision,
-      Value<int?> syncedRevision,
-      Value<int> rowid,
-    });
-typedef $$DailyLogsTableUpdateCompanionBuilder =
-    DailyLogsCompanion Function({
-      Value<String> id,
-      Value<int?> sleepQuality,
-      Value<int?> stressLevel,
-      Value<List<DailyFactor>> factors,
-      Value<int?> steps,
-      Value<DateTime?> updatedAt,
-      Value<int> revision,
-      Value<int?> syncedRevision,
-      Value<int> rowid,
-    });
+typedef $$DailyLogsTableCreateCompanionBuilder = DailyLogsCompanion Function({
+  required String id,
+  Value<int?> sleepQuality,
+  Value<int?> stressLevel,
+  Value<List<DailyFactor>> factors,
+  Value<int?> steps,
+  Value<DateTime?> updatedAt,
+  Value<int> revision,
+  Value<int?> syncedRevision,
+  Value<int> rowid,
+});
+typedef $$DailyLogsTableUpdateCompanionBuilder = DailyLogsCompanion Function({
+  Value<String> id,
+  Value<int?> sleepQuality,
+  Value<int?> stressLevel,
+  Value<List<DailyFactor>> factors,
+  Value<int?> steps,
+  Value<DateTime?> updatedAt,
+  Value<int> revision,
+  Value<int?> syncedRevision,
+  Value<int> rowid,
+});
 
 class $$DailyLogsTableFilterComposer
     extends Composer<_$AppDatabase, $DailyLogsTable> {
