@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/bare_ease_app.dart';
 import 'package:migraine_tracker/core/constants/prefs_key_constant.dart';
 import 'package:migraine_tracker/core/constants/splash_constant.dart';
@@ -15,6 +15,8 @@ import 'package:migraine_tracker/core/permissions/app_permission_gateway.dart';
 import 'package:migraine_tracker/core/router/app_router.dart';
 import 'package:migraine_tracker/core/storage/secure_store.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
+import 'package:migraine_tracker/core/widgets/app_header.dart';
+import 'package:migraine_tracker/core/widgets/app_sheet.dart';
 import 'package:migraine_tracker/features/alerts/providers.dart';
 import 'package:migraine_tracker/features/app_config/domain/entities/app_config.dart';
 import 'package:migraine_tracker/features/app_config/domain/entities/app_update_config.dart';
@@ -59,7 +61,7 @@ import 'package:migraine_tracker/features/weather/domain/entities/weather_report
 import 'package:migraine_tracker/features/weather/domain/entities/weather_snapshot.dart';
 import 'package:migraine_tracker/features/weather/domain/repositories/weather_repository.dart';
 import 'package:migraine_tracker/features/weather/providers.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import 'alert_fakes.dart';
 import 'attack_fakes.dart';
@@ -690,9 +692,6 @@ Future<PumpedApp> pumpApp(
   /// On, as shipped: the Apple button runs the real flow (App Store 4.8). False covers the kill-switch state, where tapping it says so instead.
   bool appleSignIn = true,
 
-  /// What `SdGlassV2.isSupported` reports. Defaults to true (the shipped iOS path); pass false to cover the Android/Skia fallback chrome.
-  bool glassSupported = true,
-
   /// What every OS permission answers from the first frame.
   AppPermissionStatus permissionStatus = AppPermissionStatus.granted,
 
@@ -732,7 +731,7 @@ Future<PumpedApp> pumpApp(
   /// The logical window the app is pumped into. Defaults to the 393×852
   /// design size, so a test that says nothing measures the screen the app was
   /// drawn for. Pass a tablet size to exercise the width caps
-  /// (`SdBreakpointV2`) and the scale ceiling (`SdScreenScale`), which are
+  /// (`SDBreakpoint`) and the scale ceiling (`SDScreenScale`), which are
   /// no-ops at the default.
   Size surfaceSize = const Size(393, 852),
 }) async {
@@ -741,10 +740,6 @@ Future<PumpedApp> pumpApp(
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-
-  // - the test engine is Skia, so SdGlassV2.isSupported would always be false and tests would assert the fallback layout.
-  SdGlassV2.debugSupported = glassSupported;
-  addTearDown(() => SdGlassV2.debugSupported = null);
 
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
@@ -818,7 +813,7 @@ Future<PumpedApp> pumpApp(
         // the splash dots for a frame and every tree here pumping against a
         // half-built app.
         freshInstallProvider.overrideWith(
-          (ref) => SdFreshInstallOutcome.normalLaunch,
+          (ref) => SDFreshInstallOutcome.normalLaunch,
         ),
         weatherRepositoryProvider.overrideWithValue(weather),
         notificationSchedulerProvider.overrideWithValue(scheduler),
@@ -894,9 +889,9 @@ Future<void> finishTest(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
-/// The [TextField] inside the [SdTextFieldV2] labelled [label].
+/// The [TextField] inside the [SDTextField] labelled [label].
 Finder findLabelledField(String label) => find.descendant(
-  of: find.ancestor(of: find.text(label), matching: find.byType(SdTextFieldV2)),
+  of: find.ancestor(of: find.text(label), matching: find.byType(SDTextField)),
   matching: find.byType(TextField),
 );
 
@@ -933,7 +928,7 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     await tester.pump();
   }
 
-  // - only when there's something to scroll: a bottom-sheet target has no Scrollable ancestor - `find.byType(SdAppBarV2)` still matches bars sitting.
+  // - only when there's something to scroll: a bottom-sheet target has no Scrollable ancestor - `find.byType(AppHeader)` still matches bars sitting.
   final Finder scrollable = find.ancestor(
     of: finder,
     matching: find.byType(Scrollable),
@@ -943,7 +938,7 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   if (covered > 0 && scrollable.evaluate().isNotEmpty) {
     await tester.drag(
       scrollable.first,
-      Offset(0, covered + SdSpacingConstant.h8),
+      Offset(0, covered + SDSpacingConstant.h8),
     );
     await tester.pump();
   }
@@ -953,10 +948,7 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     if (finder.hitTestable().evaluate().isNotEmpty) break;
     if (scrollable.evaluate().isEmpty) break;
 
-    await tester.drag(
-      scrollable.first,
-      Offset(0, -SdContentPaddingV2.floatingBarHeight),
-    );
+    await tester.drag(scrollable.first, Offset(0, -SDDimension.navHeight));
     await tester.pump();
   }
 
@@ -965,11 +957,11 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-/// Bottom edge of the frosted app bar covering [finder]'s screen, or 0 where that screen has none (a sheet, the log flow).
+/// Bottom edge of the app bar over [finder]'s screen, or 0 where that screen has none (a sheet, the log flow).
 double _appBarBottom(WidgetTester tester, Finder finder) {
-  if (find.byType(SdAppBarV2).evaluate().isEmpty) return 0;
+  final Finder bar = find.byType(AppHeader);
 
-  return SdContentPaddingV2.appBarInset(tester.element(finder));
+  return bar.evaluate().isEmpty ? 0 : tester.getRect(bar.last).bottom;
 }
 
 /// Tab switches from the shell's bottom nav. Every widget test that leaves the dashboard goes through these rather than re-tapping the icons.
@@ -1055,10 +1047,7 @@ Future<void> openAddReminder(WidgetTester tester) async {
 Future<void> confirmReminderTime(WidgetTester tester) async {
   // The commit is the button pinned along the sheet's bottom edge, not an icon in its header.
   await tester.tap(
-    find.descendant(
-      of: find.byType(SdSheetContentV2),
-      matching: find.byType(SdButtonV2),
-    ),
+    find.descendant(of: find.byType(AppSheet), matching: find.byType(SDButton)),
   );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
@@ -1074,7 +1063,7 @@ Future<void> addReminders(WidgetTester tester, int count) async {
 
 /// The delete button ON a reminder row — the detail screen's app bar carries the same icon for deleting the medication itself, so a bare byIcon matches two.
 Finder reminderDelete() => find.descendant(
-  of: find.byType(SdCardV2),
+  of: find.byType(SDCard),
   matching: find.byIcon(AppIconConstant.delete),
 );
 
@@ -1122,14 +1111,16 @@ Future<void> dragInsightsTo(WidgetTester tester, Finder target) async {
   }
 }
 
+/// The segmented control on screen, whatever its segments stand for.
+final Finder segmentedControl = find.byWidgetPredicate(
+  (Widget widget) => widget is SDSegmented,
+);
+
 /// Insights, standing on its Sleep tab.
 Future<void> openSleepInsight(WidgetTester tester) async {
   await openInsights(tester);
   await tester.tap(
-    find.descendant(
-      of: find.byType(SdSegmentedTabsV2),
-      matching: find.text('Sleep'),
-    ),
+    find.descendant(of: segmentedControl, matching: find.text('Sleep')),
   );
   await pumpCountUp(tester);
 }
@@ -1138,10 +1129,7 @@ Future<void> openSleepInsight(WidgetTester tester) async {
 Future<void> openFactorsInsight(WidgetTester tester) async {
   await openInsights(tester);
   await tester.tap(
-    find.descendant(
-      of: find.byType(SdSegmentedTabsV2),
-      matching: find.text('Factors'),
-    ),
+    find.descendant(of: segmentedControl, matching: find.text('Factors')),
   );
   await pumpCountUp(tester);
 }
@@ -1150,10 +1138,7 @@ Future<void> openFactorsInsight(WidgetTester tester) async {
 Future<void> openActivityInsight(WidgetTester tester) async {
   await openInsights(tester);
   await tester.tap(
-    find.descendant(
-      of: find.byType(SdSegmentedTabsV2),
-      matching: find.text('Activity'),
-    ),
+    find.descendant(of: segmentedControl, matching: find.text('Activity')),
   );
   await pumpCountUp(tester);
 }
