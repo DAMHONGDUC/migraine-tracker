@@ -28,7 +28,7 @@ class DailyStepReader {
       );
 
       if (days.isEmpty) {
-        SdLogger.info(LogTagConstant.dailyLog, 'No step data for this day', {
+        SDLogger.info(LogTagConstant.dailyLog, 'No step data for this day', {
           'day': midnight.toIso8601String(),
         });
         return null;
@@ -37,12 +37,12 @@ class DailyStepReader {
       return days.fold<int>(0, (int sum, StepDay each) => sum + each.count);
     } catch (error, stackTrace) {
       // The check-in is the user's three answers; a step count is a bonus, so a failure here must not cost the save.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.dailyLog,
         'Reading the day\'s steps failed; the check-in keeps none',
         error,
       );
-      SdLogger.debug(
+      SDLogger.debug(
         LogTagConstant.dailyLog,
         'Daily step read stack',
         stackTrace,
