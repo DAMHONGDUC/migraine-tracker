@@ -6,7 +6,7 @@ final class PrefsKeyConstant {
   /// **There on purpose, and it is two answers in one.** iOS deletes that
   /// store with the app, so a value that differs from this build means the
   /// environment changed and an absent one means this install has not run
-  /// before. See `SdFreshInstall`, which owns both readings.
+  /// before. See `SDFreshInstall`, which owns both readings.
   static const String lastEnv = 'last_env';
 
   /// Onboarding has been completed — the router's redirect reads this.
