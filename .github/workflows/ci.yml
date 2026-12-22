@@ -14,15 +14,20 @@ jobs:
     # reads as a stuck queue, not a broken test.
     timeout-minutes: 30
     steps:
-      # The design system (packages/flutter-system-design-kit) and the scripts
+      # The design system (packages/mobile-system-design-kit) and the scripts
       # (packages/script-tools) are submodules; without this both are empty.
       - uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      # From `.fvmrc`, so the number lives in one place.
+      - name: Read the pinned Flutter version
+        id: sdk
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.2
+          flutter-version: ${{ steps.sdk.outputs.version }}
           channel: stable
           cache: true
 
@@ -44,7 +49,7 @@ jobs:
       # CI-side fix for that one: push the submodule before the parent.
       - name: Verify the submodule checked out
         run: |
-          for f in packages/flutter-system-design-kit/pubspec.yaml packages/script-tools/flutter/lib/common.sh; do
+          for f in packages/mobile-system-design-kit/flutter/packages/system_design/pubspec.yaml packages/script-tools/flutter/lib/common.sh; do
             if [ ! -f "$f" ]; then
               echo "::error::$f is missing. The gitlink this commit records is"
               echo "::error::probably not pushed — push the submodule first, then the parent."

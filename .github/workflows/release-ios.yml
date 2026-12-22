@@ -47,7 +47,7 @@ jobs:
     env:
       LANG: en_US.UTF-8
     steps:
-      # The design system (packages/flutter-system-design-kit) and the scripts
+      # The design system (packages/mobile-system-design-kit) and the scripts
       # (packages/script-tools) are submodules; without this both are empty.
       - uses: actions/checkout@v4
         with:
@@ -55,7 +55,7 @@ jobs:
 
       # Same as ci.yml: take the tip of the branch `.gitmodules` names rather
       # than the commit the gitlink pins, so CI builds the design system a
-      # developer's Mac has after `make set-up`.
+      # developer's Mac has after `make setup`.
       #
       # For a RELEASE that would otherwise put a design system commit into a
       # shipped IPA that this repo never records. The bump commit therefore
@@ -73,7 +73,7 @@ jobs:
 
       - name: Verify the submodule checked out
         run: |
-          for f in packages/flutter-system-design-kit/pubspec.yaml packages/script-tools/flutter/lib/common.sh; do
+          for f in packages/mobile-system-design-kit/flutter/packages/system_design/pubspec.yaml packages/script-tools/flutter/lib/common.sh; do
             if [ ! -f "$f" ]; then
               echo "::error::$f is missing. The gitlink this commit records is"
               echo "::error::probably not pushed — push the submodule first, then the parent."
@@ -85,9 +85,14 @@ jobs:
         with:
           xcode-version: latest-stable
 
+      # From `.fvmrc`, so the number lives in one place.
+      - name: Read the pinned Flutter version
+        id: sdk
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.2
+          flutter-version: ${{ steps.sdk.outputs.version }}
           channel: stable
           cache: true
 
@@ -98,7 +103,7 @@ jobs:
           dart pub global activate melos 6.3.3
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 
-      # env/*.json is gitignored — live Firebase and RevenueCat keys. The whole
+      # env_assets/ is gitignored — live Firebase and RevenueCat keys. The whole
       # file is one secret, so adding a key later needs no workflow change.
       #
       # Written with a `case`, not a `${{ x && y || z }}` expression: that
@@ -119,11 +124,11 @@ jobs:
             echo "::error::The repository secret for $FLAVOR is empty. Set ENV_PROD_JSON / ENV_DEV_JSON."
             exit 1
           fi
-          mkdir -p env
-          printf '%s' "$CONTENT" > "env/$FLAVOR.json"
+          mkdir -p "env_assets/$FLAVOR"
+          printf '%s' "$CONTENT" > "env_assets/$FLAVOR/env.json"
 
       # ios/Runner/GoogleService-Info.plist is gitignored too, and unlike
-      # env/*.json it is a BUILD INPUT of the Runner target — the pbxproj lists
+      # env.json it is a BUILD INPUT of the Runner target — the pbxproj lists
       # it in Resources. Without this step the archive dies with "Build input
       # file cannot be found", 300 seconds in, on a message that names a path
       # and no reason.
@@ -163,7 +168,7 @@ jobs:
 
       # ios/Runner/Info.plist is COMMITTED, and it carries the Google sign-in
       # URL scheme — the reversed client id of ONE Firebase project, whichever
-      # `prepare-env.sh dev|prod` was last run on the machine that made
+      # `prepare_env.sh dev|prod` was last run on the machine that made
       # the commit. So the branch is right for one flavor and wrong for the
       # other, and the wrong one builds, installs, opens the Google sheet and
       # never gets its callback.
