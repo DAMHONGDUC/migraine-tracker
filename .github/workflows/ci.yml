@@ -33,7 +33,7 @@ jobs:
 
       # actions/checkout leaves each submodule at the commit the parent's
       # gitlink records. This moves them onto the branch `.gitmodules` names
-      # (`main`) and takes its tip, which is what `make set-up` does on a
+      # (`main`) and takes its tip, which is what `make setup` does on a
       # developer's Mac — so CI and a laptop build the same design system
       # instead of diverging silently until someone notices.
       #
@@ -61,7 +61,7 @@ jobs:
       - name: Install sqlite3
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
 
-      # Same steps a developer gets from `make set-up`, minus the iOS and
+      # Same steps a developer gets from `make setup`, minus the iOS and
       # env parts CI has no use for. Melos is pinned to the version in
       # pubspec.yaml so the local and global installs cannot disagree.
       #

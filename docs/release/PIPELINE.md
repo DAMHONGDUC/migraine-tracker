@@ -16,7 +16,7 @@ then they disagree.
 ```mermaid
 flowchart TD
     trigger["You press Run workflow<br/><small>branch main, flavor prod</small>"]
-    prep["Runner builds the environment<br/><small>Flutter 3.47.2 stable, melos 6.3.3 bootstrap, Ruby 3.3</small>"]
+    prep["Runner builds the environment<br/><small>Flutter 3.50.2 stable, melos 6.3.3 bootstrap, Ruby 3.3</small>"]
     check["Check the config matches the flavor<br/><small>bundle id app.dd.migraine.tracker</small>"]
     num["Settle the build number<br/><small>pubspec 30, TestFlight 34 → 35</small>"]
     certs["Install the signing identity<br/><small>match appstore, then installs</small>"]
