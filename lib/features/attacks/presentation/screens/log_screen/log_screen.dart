@@ -56,18 +56,37 @@ class LogScreen extends ConsumerWidget {
     final bottomInset = question != null
         ? AppPadding.stepBar(context)
         : AppPadding.bottom(context);
-    // Medication step scrolls its grid behind the step bar (like the tab flows); the grid applies [bottomInset] as its own scroll padding.
-    final isMedication = state.step == LogStep.medication;
+    // In line with the content above, and clear of the step bar under it.
+    final EdgeInsets footerPadding = EdgeInsets.fromLTRB(
+      SDDimension.gutter,
+      SDSpacingConstant.h8,
+      SDDimension.gutter,
+      0,
+    );
     final regions = state.step == LogStep.location
         ? (state.draft as List<HeadRegion>?) ?? const <HeadRegion>[]
         : const <HeadRegion>[];
+
+    // Next holds its slot on every step, shown or not: a wider title box would size the question larger there.
+    // Once saved it holds the other end too, so the title is centred.
+    final Widget nextSlot = Visibility(
+      visible: showNext,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: SDButton(
+        label: l10n.logNext,
+        size: SDButtonSize.small,
+        onPressed: canAdvance ? () => controller.confirmStep() : null,
+      ),
+    );
 
     return SDScaffold(
       // The question IS the title: a headline in the body under a bar saying "Log" spent the top of every step twice.
       header: AppSlotHeader(
         // The first step's button cancels the whole flow; once saved, Done is the way out.
         leading: state.step == LogStep.saved
-            ? null
+            ? nextSlot
             : SDRoundButton(
                 icon: SDGlyph.back,
                 label: MaterialLocalizations.of(context).backButtonTooltip,
@@ -87,23 +106,12 @@ class LogScreen extends ConsumerWidget {
             l10n.logExertionTitle,
           ],
         ),
-        // Next holds its slot on every step, shown or not: a wider title box would size the question larger there.
-        trailing: Visibility(
-          visible: showNext,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: SDButton(
-            label: l10n.logNext,
-            size: SDButtonSize.small,
-            onPressed: canAdvance ? () => controller.confirmStep() : null,
-          ),
-        ),
+        trailing: nextSlot,
       ),
       bottom: question != null ? LogStepBar(step: state.step) : null,
       extendBody: true,
       body: Padding(
-        padding: EdgeInsets.only(bottom: isMedication ? 0 : bottomInset),
+        padding: EdgeInsets.only(bottom: bottomInset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -138,7 +146,6 @@ class LogScreen extends ConsumerWidget {
                       hasSelection: state.hasDraft,
                       selectedName: state.draft as String?,
                       onSelected: controller.updateDraft,
-                      scrollBottomInset: bottomInset,
                     ),
                     LogStep.exertion => ExertionStep(
                       selected: state.draft as ExertionLevel?,
@@ -156,7 +163,7 @@ class LogScreen extends ConsumerWidget {
             // One slot under the content, one button per step — the first step asks WHEN, every step after it offers the way out.
             if (state.step == LogStep.intensity)
               Padding(
-                padding: EdgeInsets.only(top: SDSpacingConstant.h8),
+                padding: footerPadding,
                 child: SDButton(
                   label: state.startedAt == null
                       ? l10n.logStartEarlier
@@ -183,8 +190,9 @@ class LogScreen extends ConsumerWidget {
             // on one line, each centred in its half, so neither outranks Next.
             else if (state.step == LogStep.location)
               Padding(
-                padding: EdgeInsets.only(top: SDSpacingConstant.h8),
+                padding: footerPadding,
                 child: Row(
+                  spacing: SDDimension.actionGap,
                   children: [
                     Expanded(
                       child: LocationClearButton(
@@ -204,7 +212,7 @@ class LogScreen extends ConsumerWidget {
               )
             else if (question != null)
               Padding(
-                padding: EdgeInsets.only(top: SDSpacingConstant.h8),
+                padding: footerPadding,
                 child: SDButton(
                   label: l10n.logSaveNow,
                   variant: SDButtonVariant.secondary,

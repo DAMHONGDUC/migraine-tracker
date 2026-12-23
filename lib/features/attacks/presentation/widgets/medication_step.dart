@@ -13,7 +13,6 @@ class MedicationStep extends ConsumerStatefulWidget {
     required this.hasSelection,
     required this.selectedName,
     required this.onSelected,
-    required this.scrollBottomInset,
     super.key,
   });
 
@@ -23,9 +22,6 @@ class MedicationStep extends ConsumerStatefulWidget {
 
   /// Called with the medication name, or null for "no medication".
   final ValueChanged<String?> onSelected;
-
-  /// Bottom scroll padding so the grid's last row clears the floating step bar it now scrolls behind (the log screen no longer reserves this space).
-  final double scrollBottomInset;
 
   @override
   ConsumerState<MedicationStep> createState() => _MedicationStepState();
@@ -79,7 +75,7 @@ class _MedicationStepState extends ConsumerState<MedicationStep> {
               AppPadding.horizontal,
               SDSpacingConstant.h8,
               AppPadding.horizontal,
-              widget.scrollBottomInset + SDSpacingConstant.h16,
+              SDSpacingConstant.h16,
             ),
             // Calm over bounce: a short list must not rubber-band mid-attack.
             physics: const ClampingScrollPhysics(),
