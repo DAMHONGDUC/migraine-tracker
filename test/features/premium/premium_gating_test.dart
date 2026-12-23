@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
 import 'package:migraine_tracker/core/widgets/alert_summary_tag.dart';
 import 'package:migraine_tracker/core/widgets/premium_gate.dart';
@@ -16,7 +16,7 @@ import 'package:migraine_tracker/features/insights/presentation/widgets/pressure
 import 'package:migraine_tracker/features/insights/presentation/widgets/trigger_verdict_body.dart';
 import 'package:migraine_tracker/features/weather/domain/entities/pressure_forecast.dart';
 import 'package:migraine_tracker/features/weather/domain/entities/weather_snapshot.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -150,7 +150,7 @@ void main() {
 
       expect(find.text('Moderate · 15'), findsOneWidget);
       // One row, the user's own: every seeded attack is `left`.
-      expect(find.byType(SdProgressRowV2), findsOneWidget);
+      expect(find.byType(SDProgressRow), findsOneWidget);
 
       await finishTest(tester);
     });

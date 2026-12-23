@@ -70,9 +70,10 @@ void main() {
       calmWithAttack: 2,
     );
 
-    final PressureBaseline baseline =
-        (engine.analyze(h.attacks, days: h.days) as CorrelationInsight)
-            .baseline!;
+    final PressureBaseline baseline = (engine.analyze(
+      h.attacks,
+      days: h.days,
+    ) as CorrelationInsight).baseline!;
 
     expect(baseline.dropDays, 10);
     expect(baseline.dropDaysWithAttack, 6);
@@ -113,8 +114,10 @@ void main() {
 
       // 2 of 2 is 100%, which reads as a finding off two days' weather.
       expect(
-        (engine.analyze(h.attacks, days: h.days) as CorrelationInsight)
-            .baseline,
+        (engine.analyze(
+          h.attacks,
+          days: h.days,
+        ) as CorrelationInsight).baseline,
         isNull,
       );
     });
@@ -128,8 +131,10 @@ void main() {
       );
 
       expect(
-        (engine.analyze(h.attacks, days: h.days) as CorrelationInsight)
-            .baseline,
+        (engine.analyze(
+          h.attacks,
+          days: h.days,
+        ) as CorrelationInsight).baseline,
         isNull,
       );
     });
@@ -142,9 +147,10 @@ void main() {
         calmDays: 10,
         calmWithAttack: 0,
       );
-      final PressureBaseline baseline =
-          (engine.analyze(h.attacks, days: h.days) as CorrelationInsight)
-              .baseline!;
+      final PressureBaseline baseline = (engine.analyze(
+        h.attacks,
+        days: h.days,
+      ) as CorrelationInsight).baseline!;
 
       expect(baseline.timesMoreLikely, isNull);
       expect(baseline.dropDayAttackPercent, 50);

@@ -54,9 +54,8 @@ void main() {
     /// Where a point on the user's LEFT (-X, as `tool/head_model.py` builds it)
     /// lands on screen once the head is turned by [yaw].
     double screenXOfUserLeft(double yaw) {
-      final vm.Vector3 point = vm.Matrix4.rotationY(
-        yaw * vm.degrees2Radians,
-      ).transformed3(vm.Vector3(-0.35, 0, 0));
+      final vm.Vector3 point = vm.Matrix4.rotationY(yaw * vm.degrees2Radians)
+          .transformed3(vm.Vector3(-0.35, 0, 0));
 
       return camera().worldToScreen(point, view)!.dx;
     }

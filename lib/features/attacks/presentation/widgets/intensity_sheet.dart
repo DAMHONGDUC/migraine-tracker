@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_sheet.dart';
 
 /// Corrects a logged attack's intensity.
 class IntensitySheet extends StatefulWidget {
@@ -21,18 +22,18 @@ class _IntensitySheetState extends State<IntensitySheet> {
   Widget build(BuildContext context) {
     final int rounded = _value.round();
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: context.l10n.logIntensityTitle,
-      closeTooltip: context.l10n.commonClose,
       confirmLabel: context.l10n.commonUpdate,
       onConfirm: () => Navigator.of(context).pop(rounded),
-      child: SdValueSliderV2(
-        label: '$rounded',
+      child: SDSlider(
+        label: context.l10n.attackDetailIntensity,
+        readout: '$rounded',
         value: _value,
         min: 1,
         max: 10,
         divisions: 9,
-        accent: AppColors.intensity(rounded),
+        tone: AppColors.intensity(rounded),
         onChanged: (double v) => setState(() => _value = v),
       ),
     );
@@ -41,9 +42,6 @@ class _IntensitySheetState extends State<IntensitySheet> {
 
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension IntensitySheetExt on IntensitySheet {
-  Future<int?> show(BuildContext context) => showSdBottomSheetV2<int>(
-    context,
-    isScrollControlled: true,
-    builder: (_) => this,
-  );
+  Future<int?> show(BuildContext context) =>
+      showSDSheet<int>(context, sheet: this);
 }

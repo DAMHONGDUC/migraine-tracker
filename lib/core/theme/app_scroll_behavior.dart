@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App-wide scroll behaviour: keep the iOS bounce feel, but only when the content actually overflows.
 class AppScrollBehavior extends MaterialScrollBehavior {

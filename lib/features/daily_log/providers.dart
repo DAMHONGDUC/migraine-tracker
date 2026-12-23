@@ -34,7 +34,7 @@ final unansweredDaysProvider = FutureProvider<List<DateTime>>((ref) async {
   final DateTime today = DateTime.now();
   final DailyLogRepository repository = ref.watch(dailyLogRepositoryProvider);
   final List<DailyLog> rows = await repository.range(
-    today.subtract(Duration(days: DailyLogBackfillConstant.days - 1)),
+    today.subtract(const Duration(days: DailyLogBackfillConstant.days - 1)),
     today,
   );
   final Set<String> answered = <String>{

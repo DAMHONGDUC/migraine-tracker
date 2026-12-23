@@ -31,7 +31,7 @@ class SplashController {
     try {
       await AppBootstrap.ensureAnonymousSession();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.bootstrap,
         'Splash startup work failed',
         error: error,

@@ -21,7 +21,7 @@ import 'app_env.dart';
 /// documents — a dev account pointed at the real project, or the reverse. A
 /// delete and reinstall is the same problem from the other side: iOS keeps the
 /// Keychain, so the session comes back on what the user thinks is a clean
-/// install. [SdFreshInstall] decides which of those a launch is and runs the
+/// install. [SDFreshInstall] decides which of those a launch is and runs the
 /// wipe; what is left here is the only part that is this app's — which SDKs
 /// have something to drop.
 ///
@@ -43,7 +43,7 @@ import 'app_env.dart';
 /// catches that is debug-only — so a release built wrong would read as an
 /// environment change and delete health data that has no copy. Losing a
 /// session to that mistake is recoverable; losing the record is not.
-final class AppFreshInstall implements SdFreshInstallHost {
+final class AppFreshInstall implements SDFreshInstallHost {
   const AppFreshInstall(this._ref);
 
   /// Read lazily, and only by [signOut]: building the auth repository reaches
@@ -58,7 +58,7 @@ final class AppFreshInstall implements SdFreshInstallHost {
   /// running. `FreshInstallGate` is what holds those back — it sits above
   /// `_BaroEaseAppView`, whose first frame fires a sync, a weather write and a
   /// force-update read.
-  static Future<SdFreshInstallOutcome> run(Ref ref) async => SdFreshInstall.run(
+  static Future<SDFreshInstallOutcome> run(Ref ref) async => SDFreshInstall.run(
     logTag: LogTagConstant.freshInstall,
     buildStamp: AppEnv.flavor,
     installScoped: PrefsInstallStore(await SharedPreferences.getInstance()),

@@ -29,7 +29,7 @@ class _StepsSection extends ConsumerWidget {
             selected: range,
             onSelected: ref.read(stepRangeProvider.notifier).set,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           // Today by hour, everything wider by day — a single daily total is one bar, which is not a chart.
           if (range == HealthRange.day)
             const _StepHourChart()
@@ -37,12 +37,12 @@ class _StepsSection extends ConsumerWidget {
             _StepDayChart(range: range),
         ] else
           // No connect button beside it any more: the switch above IS the button, and two ways to grant one permission is one too many.
-          SdEmptyStateV2(
+          SDEmptyState(
             icon: AppIconConstant.steps,
-            message: l10n.insightsStepsNotConnected,
-            size: SdEmptyStateSizeV2.compact,
+            title: l10n.insightsStepsNotConnected,
+            kind: SDEmptyKind.section,
           ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Text(
           l10n.settingsHealthCaptionSteps,
           style: AppTextStyle.bodySmall.secondary,
@@ -135,9 +135,9 @@ class _StepTotal extends StatelessWidget {
           isAverage ? l10n.stepsSummaryAverage : l10n.stepsSummaryLatest,
           style: AppTextStyle.bodyMedium.secondary,
         ),
-        SizedBox(height: SdSpacingConstant.h4),
-        Text(total.label(l10n), style: AppTextStyle.headlineMedium.w600),
-        SizedBox(height: SdSpacingConstant.h16),
+        SizedBox(height: SDSpacingConstant.h4),
+        Text(total.label(l10n), style: AppTextStyle.titleLarge.w600),
+        SizedBox(height: SDSpacingConstant.h16),
         chart,
       ],
     );

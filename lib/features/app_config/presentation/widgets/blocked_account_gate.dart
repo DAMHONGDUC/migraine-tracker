@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../providers.dart';
 import '../controllers/blocked_account_controller.dart';
@@ -34,7 +35,7 @@ class BlockedAccountGate extends ConsumerWidget {
 /// The blocking screen itself.
 ///
 /// **Its messages are drawn on it, never in a snackbar.** The gate renders
-/// instead of the app, navigator included, and `SdSnackBarUtilsV2` draws into
+/// instead of the app, navigator included, and `SDNotice` draws into
 /// that navigator's overlay — so a snackbar raised here went nowhere, and a
 /// failed sign-out or email said nothing at all.
 class BlockedAccountView extends ConsumerStatefulWidget {
@@ -93,57 +94,56 @@ class _BlockedAccountViewState extends ConsumerState<BlockedAccountView> {
     final String? message = _message;
 
     return Material(
-      color: context.colorScheme.surface,
+      color: context.palette.surface,
       child: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: SdContentPaddingV2.horizontal,
-            vertical: SdSpacingConstant.h24,
+            horizontal: AppPadding.horizontal,
+            vertical: SDSpacingConstant.h24,
           ),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                SdIconV2(
-                  icon: AppIconConstant.locked,
-                  size: AppIconSize.xLarge,
-                  color: context.colorScheme.primary,
+                SDIcon(
+                  AppIconConstant.locked,
+                  size: SDIconSize.hero,
+                  color: context.palette.primary,
                 ),
-                SizedBox(height: SdSpacingConstant.h16),
+                SizedBox(height: SDSpacingConstant.h16),
                 Text(
                   l10n.blockedAccountTitle,
                   textAlign: TextAlign.center,
                   style: AppTextStyle.titleLarge.w600,
                 ),
-                SizedBox(height: SdSpacingConstant.h8),
+                SizedBox(height: SDSpacingConstant.h8),
                 Text(
                   l10n.blockedAccountBody,
                   textAlign: TextAlign.center,
                   style: AppTextStyle.bodyMedium.secondary,
                 ),
-                SizedBox(height: SdSpacingConstant.h24),
+                SizedBox(height: SDSpacingConstant.h24),
                 // The way out. Signing out drops the address the row is keyed on, so the app comes back as a fresh session — after this device's records are saved to the account and cleared.
-                SdButtonV2(
-                  variant: SdButtonVariantV2.primary,
+                SDButton(
                   label: l10n.blockedAccountSignOut,
-                  loading: _signingOut,
+                  busy: _signingOut,
                   onPressed: _signOut,
                 ),
-                SizedBox(height: SdSpacingConstant.h8),
+                SizedBox(height: SDSpacingConstant.h8),
                 // The owner blocked the address, so the owner is the only one who can unblock it.
-                SdButtonV2(
-                  variant: SdButtonVariantV2.secondary,
+                SDButton(
                   label: l10n.blockedAccountContact,
+                  variant: SDButtonVariant.secondary,
                   onPressed: _signingOut ? null : _emailSupport,
                 ),
                 if (message != null) ...<Widget>[
-                  SizedBox(height: SdSpacingConstant.h16),
+                  SizedBox(height: SDSpacingConstant.h16),
                   Text(
                     message,
                     textAlign: TextAlign.center,
                     style: AppTextStyle.labelSmall.copyWith(
-                      color: context.colorScheme.error,
+                      color: context.palette.danger,
                     ),
                   ),
                 ],

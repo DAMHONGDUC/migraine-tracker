@@ -63,9 +63,8 @@ void main() {
       _CountingWeather(snapshot: snapshot()),
     ).recordToday(now: today);
 
-    final DailyPressure stored = (await readings.since(
-      DateTime(2026, 8, 1),
-    )).single;
+    final DailyPressure stored = (await readings.since(DateTime(2026, 8, 1)))
+        .single;
 
     expect(stored.day, DateTime(2026, 8, 9));
     expect(stored.pressureDelta24hHpa, -7);

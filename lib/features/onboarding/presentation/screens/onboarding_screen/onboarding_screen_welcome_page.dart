@@ -12,23 +12,23 @@ class _WelcomePage extends StatelessWidget {
       title: l10n.onboardingWelcomeTitle,
       body: l10n.onboardingWelcomeBody,
       footer: Container(
-        padding: EdgeInsets.all(SdSpacingConstant.w16),
+        padding: EdgeInsets.all(SDSpacingConstant.w16),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+          borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
           border: Border.all(
-            color: context.colorScheme.outlineVariant.withValues(alpha: 0.4),
+            color: context.palette.line.withValues(alpha: 0.4),
           ),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SdIconV2(
-              icon: AppIconConstant.info,
-              size: AppIconSize.medium,
-              color: context.colorScheme.onSurfaceVariant,
+            SDIcon(
+              AppIconConstant.info,
+              size: SDIconSize.large,
+              color: context.palette.muted,
             ),
-            SizedBox(width: SdSpacingConstant.w12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Text(
                 l10n.onboardingDisclaimer,

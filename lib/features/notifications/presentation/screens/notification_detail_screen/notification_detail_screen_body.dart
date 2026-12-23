@@ -1,6 +1,6 @@
 part of 'notification_detail_screen.dart';
 
-/// The reading, then the action. `SdActionViewV2` so the button holds the bottom edge and the content above it can grow.
+/// The reading, then the action. `AppActionView` so the button holds the bottom edge and the content above it can grow.
 class _Body extends ConsumerWidget {
   const _Body({required this.notification});
 
@@ -13,33 +13,31 @@ class _Body extends ConsumerWidget {
     final Medication? medication = _medication(ref);
     final DateTime at = notification.occurredAt.toLocal();
 
-    return SdActionViewV2(
+    return AppActionView(
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SdIconBadgeV2(
-            icon: isAlert
-                ? AppIconConstant.trendDown
-                : AppIconConstant.reminder,
+          SDRoundIcon(
+            isAlert ? AppIconConstant.trendDown : AppIconConstant.reminder,
             color: isAlert
-                ? context.colorScheme.secondary
-                : context.colorScheme.primary,
-            size: AppIconSize.xxLarge,
+                ? context.palette.secondary
+                : context.palette.primary,
+            size: SDIconSize.hero,
           ),
-          SizedBox(height: SdContentPaddingV2.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           Text(
             _headline(l10n, medication),
             style: AppTextStyle.titleLarge,
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             DateFormat.yMMMMd(l10n.localeName).add_Hm().format(at),
             style: AppTextStyle.bodyMedium.secondary,
             textAlign: TextAlign.center,
           ),
           if (_body(l10n) case final String body) ...<Widget>[
-            SizedBox(height: SdContentPaddingV2.sectionGap),
+            SizedBox(height: AppPadding.sectionGap),
             Text(
               body,
               style: AppTextStyle.bodyLarge,
@@ -93,15 +91,15 @@ class _Body extends ConsumerWidget {
     final AppLocalizations l10n = context.l10n;
 
     if (isAlert) {
-      return SdButtonV2(
-        variant: SdButtonVariantV2.secondary,
+      return SDButton(
+        label: l10n.notificationPressureAction,
+        variant: SDButtonVariant.secondary,
         icon: AppIconConstant.lineChart,
         onPressed: () => NavigationUtils.toPressure(context, ref),
-        label: l10n.notificationPressureAction,
       );
     }
-    return SdButtonV2(
-      variant: SdButtonVariantV2.primary,
+    return SDButton(
+      label: l10n.notificationMedicationAction,
       icon: AppIconConstant.medication,
       onPressed: medication == null
           ? null
@@ -111,7 +109,6 @@ class _Body extends ConsumerWidget {
                 AppRoutes.medicationIdParam: medication.id,
               },
             ),
-      label: l10n.notificationMedicationAction,
     );
   }
 }

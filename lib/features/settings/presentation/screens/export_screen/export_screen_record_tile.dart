@@ -18,18 +18,14 @@ class _RecordTile extends StatelessWidget {
         ' · ${FileSizeUtils.format(l10n, record.sizeBytes)}';
 
     return ListTile(
-      leading: SdIconV2(
-        icon: record.kind.icon,
-        size: AppIconSize.medium,
-        color: context.colorScheme.primary,
+      leading: SDIcon(
+        record.kind.icon,
+        size: SDIconSize.large,
+        color: context.palette.primary,
       ),
       title: Text(record.kind.label(l10n), style: AppTextStyle.bodyLarge),
       subtitle: Text(subtitle, style: AppTextStyle.bodyMedium.secondary),
-      trailing: SdIconV2(
-        icon: AppIconConstant.more,
-        size: AppIconSize.small,
-        color: context.colorScheme.onSurfaceVariant,
-      ),
+      trailing: SDIcon(AppIconConstant.more, color: context.palette.muted),
       onTap: onTap,
     );
   }

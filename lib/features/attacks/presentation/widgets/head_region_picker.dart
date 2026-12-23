@@ -1,15 +1,16 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import '../../../../core/constants/log_tag_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/head_region_label.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../domain/enums/head_region.dart';
@@ -85,7 +86,7 @@ class HeadRegionPicker extends ConsumerStatefulWidget {
   /// head from this row, and the tabs' own pill is 2pt shorter and centred in
   /// it — measuring off the pill reads that 1pt as the ring going uneven.
   static double get topRowHeight =>
-      math.max(SdSegmentedTabsV2.height, _HeadZoomControls.height);
+      math.max(SDDimension.segmentedHeight, _HeadZoomControls.height);
 
   @override
   ConsumerState<HeadRegionPicker> createState() => _HeadRegionPickerState();
@@ -140,7 +141,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
   /// tabs and the tiles keep, because those two want the width and the head
   /// does not — but only just: this number is also what caps the head's
   /// size, since the head is sized from the width inside it.
-  static double get _headInset => SdSpacingConstant.w24;
+  static double get _headInset => SDSpacingConstant.w24;
 
   /// Toggles one area, keeping the result in [HeadRegion] order so two
   /// attacks naming the same areas are the same list — the sync codec
@@ -149,7 +150,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
   void _toggle(HeadRegion region) {
     final Set<HeadRegion> next = widget.selected.toSet();
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Toggle head region',
       <String, Object?>{'selectedCount': next.length},
@@ -161,7 +162,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
       for (final HeadRegion candidate in HeadRegion.values)
         if (next.contains(candidate)) candidate,
     ]);
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.attackLog,
       'Head selection updated',
       <String, Object?>{'selectedCount': next.length},
@@ -179,7 +180,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
   /// Turns to face [view] the short way round, so the head never spins most of
   /// a circle to travel a few degrees.
   void _snapTo(HeadView view) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Snap head view',
       <String, Object?>{'view': view.name},
@@ -188,7 +189,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
     _pitch = 0;
     if (MediaQuery.disableAnimationsOf(context) || !_available) {
       setState(() => _yaw = HeadPose.yawFor(view));
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.attackLog,
         'Head view snapped',
         <String, Object?>{'yaw': _yaw},
@@ -201,7 +202,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
     ).animate(CurvedAnimation(parent: _turn, curve: Curves.easeInOutCubic));
 
     _turn.forward(from: 0);
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.attackLog,
       'Head turn scheduled',
       <String, Object?>{'yaw': HeadPose.yawFor(view)},
@@ -235,13 +236,13 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
       zoom: zoom,
     ));
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Set head zoom',
       <String, Object?>{'zoom': pose.zoom},
     );
     _poseTo(pose);
-    SdLogger.info(LogTagConstant.attackLog, 'Head zoom set', <String, Object?>{
+    SDLogger.info(LogTagConstant.attackLog, 'Head zoom set', <String, Object?>{
       'zoom': _zoom,
     });
   }
@@ -256,7 +257,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
   /// pin the head to a size chosen for some other screen, and the size this
   /// one can hold is the thing Reset is for.
   void _resetView() {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Reset head view',
       <String, Object?>{'view': _view.name},
@@ -267,7 +268,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
       _yaw = HeadPose.yawFor(_view);
       _pitch = 0;
     });
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.attackLog,
       'Head view reset',
       <String, Object?>{'yaw': _yaw, 'zoom': _zoom},
@@ -287,12 +288,12 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
   int _countOn(HeadView view) =>
       widget.selected.where((HeadRegion r) => r.showsOn(view)).length;
 
-  /// Null rather than 0: a bare tab reads as "nothing here yet", where a
-  /// zero reads as a number the user has to check.
-  int? _badgeFor(HeadView view) {
+  /// The side's name with how many areas are picked on it. No zero: it reads
+  /// as a number the user has to check.
+  String _tabLabel(String name, HeadView view) {
     final int count = _countOn(view);
 
-    return count == 0 ? null : count;
+    return count == 0 ? name : '$name $count';
   }
 
   @override
@@ -353,7 +354,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
               height: HeadRegionPicker.topRowHeight,
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: SdContentPaddingV2.horizontal,
+                  horizontal: AppPadding.horizontal,
                 ),
                 child: Row(
                   children: <Widget>[
@@ -361,27 +362,29 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
                     // not need half a phone, and the segment labels ellipsize
                     // where a locale spells them longer.
                     Expanded(
-                      child: SdSegmentedTabsV2(
-                        segments: <SdSegmentV2>[
-                          SdSegmentV2(
-                            label: l10n.logLocationViewFront,
-                            count: _badgeFor(HeadView.front),
+                      child: SDSegmented<HeadView>(
+                        segments: <SDSegment<HeadView>>[
+                          SDSegment<HeadView>(
+                            HeadView.front,
+                            _tabLabel(
+                              l10n.logLocationViewFront,
+                              HeadView.front,
+                            ),
                           ),
-                          SdSegmentV2(
-                            label: l10n.logLocationViewBack,
-                            count: _badgeFor(HeadView.back),
+                          SDSegment<HeadView>(
+                            HeadView.back,
+                            _tabLabel(l10n.logLocationViewBack, HeadView.back),
                           ),
                         ],
-                        selectedIndex: HeadView.values.indexOf(_view),
-                        onSelected: (int index) =>
-                            _snapTo(HeadView.values[index]),
+                        selected: _view,
+                        onChanged: _snapTo,
                       ),
                     ),
                     // Nothing to aim a camera at without a model, so the row
                     // is the tabs alone — and it keeps its height either way,
                     // so the head does not resize when the model arrives.
                     if (_available) ...<Widget>[
-                      SizedBox(width: SdSpacingConstant.w8),
+                      SizedBox(width: SDSpacingConstant.w8),
                       _HeadZoomControls(
                         zoom: zoom,
                         rotationSpeed: controls.rotationSpeed,
@@ -434,7 +437,7 @@ class _HeadRegionPickerState extends ConsumerState<HeadRegionPicker>
               height: grid,
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: SdContentPaddingV2.horizontal,
+                  horizontal: AppPadding.horizontal,
                 ),
                 child: HeadRegionGrid(
                   view: _view,

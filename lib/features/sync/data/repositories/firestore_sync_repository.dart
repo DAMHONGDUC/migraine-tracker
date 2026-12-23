@@ -44,9 +44,9 @@ class FirestoreSyncRepository implements RemoteSyncRepository {
         uid,
         collection,
       ).write(record.id, EncryptedRecordMapper.toDocument(record, uid));
-      SdLogger.debug(LogTagConstant.sync, 'Sync push ok', what);
+      SDLogger.debug(LogTagConstant.sync, 'Sync push ok', what);
     } on FirebaseException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Sync push failed',
         error: error,
@@ -83,7 +83,7 @@ class FirestoreSyncRepository implements RemoteSyncRepository {
           .nonNulls
           .toList();
 
-      SdLogger.info(LogTagConstant.sync, 'Sync pull ok', <String, Object?>{
+      SDLogger.info(LogTagConstant.sync, 'Sync pull ok', <String, Object?>{
         'collection': collection.name,
         'since': since?.toIso8601String(),
         'documents': snapshot.docs.length,
@@ -93,7 +93,7 @@ class FirestoreSyncRepository implements RemoteSyncRepository {
 
       return records;
     } on FirebaseException catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.sync,
         'Sync pull failed',
         error: error,

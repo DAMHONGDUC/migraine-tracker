@@ -150,22 +150,20 @@ void main() {
 
     expect(locked, hasLength(DevSeedService.lockedAttackCount));
     // And the readable list is still the owner's five.
-    expect(
-      all.length - locked.length,
-      DevSeedService.attackCount,
-    );
+    expect(all.length - locked.length, DevSeedService.attackCount);
     // Distinct days, so two older rows never share one.
     expect(
       locked
-          .map((Attack a) => DateTime(
-                a.startedAt.toLocal().year,
-                a.startedAt.toLocal().month,
-                a.startedAt.toLocal().day,
-              ))
+          .map(
+            (Attack a) => DateTime(
+              a.startedAt.toLocal().year,
+              a.startedAt.toLocal().month,
+              a.startedAt.toLocal().day,
+            ),
+          )
           .toSet(),
       hasLength(DevSeedService.lockedAttackCount),
     );
-
   });
 
   // An old attack must read back WITH its weather, not a gap.
@@ -176,22 +174,22 @@ void main() {
     final DateTime oldest = all
         .map((Attack a) => a.startedAt)
         .reduce((DateTime a, DateTime b) => a.isBefore(b) ? a : b);
-    final List<DailyPressure> days = await DriftDailyPressureRepository(
-      db,
-    ).since(DateTime(2000));
+    final List<DailyPressure> days = await DriftDailyPressureRepository(db)
+        .since(DateTime(2000));
     final DateTime earliest = days
         .map((DailyPressure d) => d.day)
         .reduce((DateTime a, DateTime b) => a.isBefore(b) ? a : b);
 
     expect(
-      earliest.isAfter(DateTime(
-        oldest.toLocal().year,
-        oldest.toLocal().month,
-        oldest.toLocal().day,
-      )),
+      earliest.isAfter(
+        DateTime(
+          oldest.toLocal().year,
+          oldest.toLocal().month,
+          oldest.toLocal().day,
+        ),
+      ),
       isFalse,
     );
-
   });
 
   test('medication names are drawn without replacement', () async {
@@ -321,37 +319,41 @@ void main() {
     expect(all.where((Attack a) => a.weather == null).length, lessThan(2));
   });
 
-  test('fills the tables the charts and the list read, not just attacks', () async {
-    await seeder.seed();
+  test(
+    'fills the tables the charts and the list read, not just attacks',
+    () async {
+      await seeder.seed();
 
-    // One reading per day across the window: the correlation's denominator, without which the pressure card can only talk about attacks.
-    final List<DailyPressure> days = await DriftDailyPressureRepository(
-      db,
-    ).since(DateTime(2000));
+      // One reading per day across the window: the correlation's denominator, without which the pressure card can only talk about attacks.
+      final List<DailyPressure> days = await DriftDailyPressureRepository(db)
+          .since(DateTime(2000));
 
-    expect(days, isNotEmpty);
-    expect(
-      days.map((DailyPressure d) => d.day).toSet().length,
-      days.length,
-      reason: 'one row per day, never two',
-    );
+      expect(days, isNotEmpty);
+      expect(
+        days.map((DailyPressure d) => d.day).toSet().length,
+        days.length,
+        reason: 'one row per day, never two',
+      );
 
-    final List<AppNotification> rows = await notifications();
+      final List<AppNotification> rows = await notifications();
 
-    expect(rows, isNotEmpty);
-    // Both tabs of the list have something, and the bell has a count.
-    expect(
-      rows.any(
-        (AppNotification n) => n.type == NotificationType.medicationReminder,
-      ),
-      isTrue,
-    );
-    expect(
-      rows.any((AppNotification n) => n.type == NotificationType.pressureAlert),
-      isTrue,
-    );
-    // No read/unread assertion: whether a row was read is a roll per row, and over this few rows the test would be checking the RNG.
-  });
+      expect(rows, isNotEmpty);
+      // Both tabs of the list have something, and the bell has a count.
+      expect(
+        rows.any(
+          (AppNotification n) => n.type == NotificationType.medicationReminder,
+        ),
+        isTrue,
+      );
+      expect(
+        rows.any(
+          (AppNotification n) => n.type == NotificationType.pressureAlert,
+        ),
+        isTrue,
+      );
+      // No read/unread assertion: whether a row was read is a roll per row, and over this few rows the test would be checking the RNG.
+    },
+  );
 
   test('a pressure alert row carries how far it fell', () async {
     await seeder.seed();

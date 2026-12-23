@@ -9,7 +9,7 @@ class _Chart extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelStyle = AppTextStyle.bodySmall.copyWith(
       color: AppColors.textSecondary,
-      fontSize: SdSpacingConstant.sp10,
+      fontSize: SDSpacingConstant.sp10,
     );
     final timeFormat = DateFormat.Hm(context.l10n.localeName);
     // Weekday labels distinguish days across the week-long timeline.
@@ -48,7 +48,7 @@ class _Chart extends StatelessWidget {
       ),
       child: ExcludeSemantics(
         child: SizedBox(
-          height: SdSpacingConstant.h160,
+          height: SDSpacingConstant.h160,
           child: LineChart(
             LineChartData(
               minY: minY,
@@ -56,8 +56,10 @@ class _Chart extends StatelessWidget {
               gridData: FlGridData(
                 drawVerticalLine: false,
                 horizontalInterval: gridInterval,
-                getDrawingHorizontalLine: (value) =>
-                    const FlLine(color: AppColors.chartGrid, strokeWidth: 1),
+                getDrawingHorizontalLine: (value) => const FlLine(
+                  color: AppColors.surfaceElevated,
+                  strokeWidth: 1,
+                ),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
@@ -67,25 +69,28 @@ class _Chart extends StatelessWidget {
                   sideTitles: SideTitles(
                     showTitles: true,
                     interval: gridInterval,
-                    reservedSize: SdSpacingConstant.w32,
-                    getTitlesWidget: (value, meta) =>
-                        Text(value.toInt().toString(), style: labelStyle),
+                    reservedSize: SDSpacingConstant.w32,
+                    getTitlesWidget: (value, meta) {
+                      return Text(value.toInt().toString(), style: labelStyle);
+                    },
                   ),
                 ),
                 bottomTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
                     interval: dayInterval,
-                    reservedSize: SdSpacingConstant.h24,
-                    getTitlesWidget: (value, meta) => Padding(
-                      padding: EdgeInsets.only(top: SdSpacingConstant.h6),
-                      child: Text(
-                        value == 0
-                            ? context.l10n.insightsForecastNow
-                            : dayFormat.format(timeAt(value).toLocal()),
-                        style: labelStyle,
-                      ),
-                    ),
+                    reservedSize: SDSpacingConstant.h24,
+                    getTitlesWidget: (value, meta) {
+                      return Padding(
+                        padding: EdgeInsets.only(top: SDSpacingConstant.h6),
+                        child: Text(
+                          value == 0
+                              ? context.l10n.insightsForecastNow
+                              : dayFormat.format(timeAt(value).toLocal()),
+                          style: labelStyle,
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

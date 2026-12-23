@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../domain/entities/error_view_config.dart';
 import '../../domain/enums/error_view_type.dart';
 import '../../providers.dart';
@@ -42,7 +43,7 @@ class RemoteErrorGate extends ConsumerWidget {
 
 /// The notice itself, in the owner's words.
 ///
-/// **Not `SdErrorViewV2`, and the reason is the shape rather than the look.**
+/// **Not `AppErrorView`, and the reason is the shape rather than the look.**
 /// That widget draws one body line plus a `detail` row meant for a raw failure
 /// outside production; this one draws two body lines the owner wrote for the
 /// user, and colours its glyph by severity. Bending `detail` into a second
@@ -58,69 +59,69 @@ class RemoteErrorView extends StatelessWidget {
     final bool isWarning = config.type == ErrorViewType.warning;
 
     return Material(
-      color: context.colorScheme.surface,
+      color: context.palette.surface,
       child: SafeArea(
         child: LayoutBuilder(
           // Centres while it fits and scrolls once it does not. The owner types
           // this copy with no length limit, into the one screen that has no
           // other way to say anything — so an overflow here is the whole
           // screen, not a clipped corner.
-          builder: (BuildContext context, BoxConstraints constraints) =>
-              SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: SdContentPaddingV2.horizontal,
-                  vertical: SdSpacingConstant.h24,
+          builder: (BuildContext context, BoxConstraints constraints) {
+            return SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppPadding.horizontal,
+                vertical: SDSpacingConstant.h24,
+              ),
+              child: ConstrainedBox(
+                // Minus the padding above, or the centre sits low by it.
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight - SDSpacingConstant.h24 * 2,
                 ),
-                child: ConstrainedBox(
-                  // Minus the padding above, or the centre sits low by it.
-                  constraints: BoxConstraints(
-                    minHeight:
-                        constraints.maxHeight - SdSpacingConstant.h24 * 2,
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        SdIconV2(
-                          icon: isWarning
-                              ? AppIconConstant.warning
-                              : AppIconConstant.error,
-                          size: AppIconSize.xLarge,
-                          color: isWarning
-                              ? AppColors.warning
-                              : context.colorScheme.error,
-                        ),
-                        SizedBox(height: SdSpacingConstant.h16),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      SDIcon(
+                        isWarning
+                            ? AppIconConstant.warning
+                            : AppIconConstant.error,
+                        size: SDIconSize.hero,
+                        color: isWarning
+                            ? AppColors.warning
+                            : context.palette.danger,
+                      ),
+                      SizedBox(height: SDSpacingConstant.h16),
+                      Text(
+                        config.title,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyle.titleLarge.w600,
+                      ),
+                      // Only the lines that carry text: the owner may have
+                      // one thing to say, or three, and an empty Text still
+                      // takes its gap.
+                      if (config.subtitle1.isNotEmpty) ...<Widget>[
+                        SizedBox(height: SDSpacingConstant.h8),
                         Text(
-                          config.title,
+                          config.subtitle1,
                           textAlign: TextAlign.center,
-                          style: AppTextStyle.titleLarge.w600,
+                          style: AppTextStyle.bodyMedium.secondary,
                         ),
-                        // Only the lines that carry text: the owner may have
-                        // one thing to say, or three, and an empty Text still
-                        // takes its gap.
-                        if (config.subtitle1.isNotEmpty) ...<Widget>[
-                          SizedBox(height: SdSpacingConstant.h8),
-                          Text(
-                            config.subtitle1,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyle.bodyMedium.secondary,
-                          ),
-                        ],
-                        if (config.subtitle2.isNotEmpty) ...<Widget>[
-                          SizedBox(height: SdSpacingConstant.h8),
-                          Text(
-                            config.subtitle2,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyle.bodyMedium.secondary,
-                          ),
-                        ],
                       ],
-                    ),
+                      if (config.subtitle2.isNotEmpty) ...<Widget>[
+                        SizedBox(height: SDSpacingConstant.h8),
+                        Text(
+                          config.subtitle2,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyle.bodyMedium.secondary,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
+            );
+          },
         ),
       ),
     );

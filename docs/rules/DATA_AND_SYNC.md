@@ -42,13 +42,13 @@ is also what keeps a legacy bare-id document editable.
   Run it after the rule is live and old builds are gone, or an old build
   recreates a bare id behind it.
 
-**Every id is made by `SdId` (`package:system_design_core/common.dart`)** — owner's
+**Every id is made by `SDId` (`package:system_design_core/common.dart`)** — owner's
 rule, 2026-09-24:
 
 | Id | Call | Example |
 |---|---|---|
-| a new record | `SdId.unique()` | `3f2b9c1e-…` |
-| the document a user's record lives in | `SdId.owned(uid, recordId)` | `aB3x…_2026-09-24` |
+| a new record | `SDId.unique()` | `3f2b9c1e-…` |
+| the document a user's record lives in | `SDId.owned(uid, recordId)` | `aB3x…_2026-09-24` |
 | a user's own document (`users`, `sync_keys`) | the uid itself | `aB3x…` |
 | a shared document (`app_config`, `weather_cache`, `pressure_alert_runs`) | a fixed or derived key, never an owner | `current` |
 

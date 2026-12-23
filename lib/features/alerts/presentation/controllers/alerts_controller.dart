@@ -74,7 +74,7 @@ class AlertsController extends AsyncNotifier<AlertsSettings> {
       return;
     }
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.alerts,
       'Auto-enable pressure alerts',
       <String, Object?>{'thresholdHpa': AlertThresholdRange.autoEnable},
@@ -86,7 +86,7 @@ class AlertsController extends AsyncNotifier<AlertsSettings> {
       ),
     );
     await prefs.setBool(PrefsKeyConstant.alertsAutoEnabled, true);
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.alerts,
       'Auto-enable pressure alerts finished',
       <String, Object?>{
@@ -99,7 +99,7 @@ class AlertsController extends AsyncNotifier<AlertsSettings> {
   Future<void> setEnabled(bool enabled) async {
     final current = state.requireValue;
 
-    SdLogger.action(LogTagConstant.alerts, 'Toggle pressure alerts', enabled);
+    SDLogger.action(LogTagConstant.alerts, 'Toggle pressure alerts', enabled);
     AppAnalytics.logAlertsToggled(enabled: enabled);
     state = await AsyncValue.guard(() async {
       final repo = ref.read(alertRegistrationRepositoryProvider);
@@ -115,7 +115,7 @@ class AlertsController extends AsyncNotifier<AlertsSettings> {
       return current.copyWith(enabled: enabled);
     });
     if (state case AsyncError(:final error, :final stackTrace)) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.alerts,
         'Alerts registration failed',
         error: error,
@@ -127,7 +127,7 @@ class AlertsController extends AsyncNotifier<AlertsSettings> {
   Future<void> setThreshold(double thresholdHpa) async {
     final current = state.requireValue;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.alerts,
       'Set alert threshold (hPa)',
       thresholdHpa,
@@ -144,7 +144,7 @@ class AlertsController extends AsyncNotifier<AlertsSettings> {
       }
       state = AsyncData(current.copyWith(thresholdHpa: thresholdHpa));
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.alerts,
         'Set alert threshold failed',
         error: error,

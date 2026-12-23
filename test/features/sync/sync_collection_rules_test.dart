@@ -12,12 +12,10 @@ void main() {
 
   setUpAll(() {
     rules = File('firestore.rules').readAsStringSync();
-    teardown = File(
-      'functions/src/core/accountTeardown.ts',
-    ).readAsStringSync();
-    indexes =
-        jsonDecode(File('firestore.indexes.json').readAsStringSync())
-            as Map<String, dynamic>;
+    teardown = File('functions/src/core/accountTeardown.ts').readAsStringSync();
+    indexes = jsonDecode(
+      File('firestore.indexes.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
   });
 
   List<Map<String, dynamic>> indexesFor(String collection) =>

@@ -39,6 +39,5 @@ abstract final class ErrorViewMapper {
 
   /// Anything that is not a string is no text at all — and a string of spaces
   /// is the same thing typed by hand.
-  static String _text(Object? value) =>
-      value is String ? value.trim() : '';
+  static String _text(Object? value) => value is String ? value.trim() : '';
 }

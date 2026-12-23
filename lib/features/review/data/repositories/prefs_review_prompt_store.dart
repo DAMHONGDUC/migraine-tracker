@@ -35,7 +35,7 @@ class PrefsReviewPromptStore implements ReviewPromptStore {
       PrefsKeyConstant.reviewPromptLastAskedAt,
       at.toUtc().toIso8601String(),
     );
-    SdLogger.info(LogTagConstant.review, 'Review prompt recorded', {
+    SDLogger.info(LogTagConstant.review, 'Review prompt recorded', {
       'askCount': next,
       'askedAt': at.toUtc().toIso8601String(),
     });

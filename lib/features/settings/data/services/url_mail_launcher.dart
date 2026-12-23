@@ -23,7 +23,7 @@ class UrlMailLauncher implements MailLauncher {
       return await launchUrl(uri);
     } catch (error, stackTrace) {
       // No mail client is the usual cause, and a bare false never says so.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.contact,
         'Mail launch failed',
         error: error,

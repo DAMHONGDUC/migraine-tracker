@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/duration_label.dart';
@@ -8,8 +8,8 @@ import '../../../../core/extensions/step_count_label.dart';
 import '../../../../core/router/navigation_utils.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../health/domain/entities/sleep_summary.dart';
 import '../../../health/domain/entities/step_summary.dart';
@@ -29,21 +29,19 @@ class DashboardTodaySection extends ConsumerWidget {
 
     if (readings.isEmpty) return const SizedBox.shrink();
 
-    return SdCardV2(
-      child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l10n.dashboardTodayTitle, style: AppTextStyle.titleMedium),
-            SizedBox(height: SdSpacingConstant.h8),
-            // Between rows only — a rule above the first would sit on the card's own edge.
-            for (final (int index, _Reading reading) in readings.indexed) ...[
-              if (index > 0) const SdDividerV2(),
-              _ReadingRow(reading: reading),
-            ],
+    return SDCard(
+      padding: EdgeInsets.all(SDSpacingConstant.w16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(l10n.dashboardTodayTitle, style: AppTextStyle.titleMedium),
+          SizedBox(height: SDSpacingConstant.h8),
+          // Between rows only — a rule above the first would sit on the card's own edge.
+          for (final (int index, _Reading reading) in readings.indexed) ...[
+            if (index > 0) const SDDivider(),
+            _ReadingRow(reading: reading),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -109,15 +107,15 @@ class _ReadingRow extends ConsumerWidget {
     return InkWell(
       onTap: () => NavigationUtils.toInsights(context, ref, reading.tab),
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h12),
+        padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h12),
         child: Row(
           children: <Widget>[
-            SdIconV2(
-              icon: reading.icon,
-              size: AppIconSize.medium,
+            SDIcon(
+              reading.icon,
+              size: SDIconSize.large,
               color: AppColors.textSecondary,
             ),
-            SizedBox(width: SdSpacingConstant.w12),
+            SizedBox(width: SDSpacingConstant.w12),
             Expanded(
               child: Text(
                 reading.label,
@@ -126,14 +124,10 @@ class _ReadingRow extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             Text(reading.value, style: AppTextStyle.bodyMedium.w600),
-            SizedBox(width: SdSpacingConstant.w4),
-            SdIconV2(
-              icon: AppIconConstant.disclosure,
-              size: AppIconSize.small,
-              color: context.colorScheme.onSurfaceVariant,
-            ),
+            SizedBox(width: SDSpacingConstant.w4),
+            SDIcon(AppIconConstant.disclosure, color: context.palette.muted),
           ],
         ),
       ),

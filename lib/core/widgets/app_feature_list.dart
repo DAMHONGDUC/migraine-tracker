@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/premium/providers.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../extensions/context_extensions.dart';
 import '../theme/app_icon_constant.dart';
 import '../theme/app_text_style.dart';
+import '../theme/app_theme_context.dart';
+import 'app_benefit_row.dart';
 import 'premium_gate.dart';
 
 /// Everything the app does, in one list, free group then premium group.
@@ -25,7 +27,7 @@ class AppFeatureList extends ConsumerWidget {
         _FeatureGroupHeader(label: l10n.appFeaturesFree),
         for (final AppFeature feature in AppFeature.freeFeatures)
           _FeatureRow(feature: feature, badge: false),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         _FeatureGroupHeader(label: l10n.appFeaturesPremium),
         for (final AppFeature feature in AppFeature.premiumFeatures)
           _FeatureRow(feature: feature, badge: badges),
@@ -126,7 +128,7 @@ class _FeatureRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final (String title, String body) = feature.copy(context.l10n);
 
-    return SdBenefitRowV2(
+    return AppBenefitRow(
       icon: feature.icon,
       title: title,
       body: body,
@@ -144,11 +146,11 @@ class _FeatureGroupHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: SdSpacingConstant.h12),
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h12),
       child: Text(
         label,
         style: AppTextStyle.labelLarge.copyWith(
-          color: context.colorScheme.primary,
+          color: context.palette.primary,
           fontWeight: FontWeight.w600,
         ),
       ),

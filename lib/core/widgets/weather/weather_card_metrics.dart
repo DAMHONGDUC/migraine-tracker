@@ -93,10 +93,10 @@ class _MetricStrip extends StatelessWidget {
 
   /// Read by the loading skeleton too, so the placeholder reserves the tray's height rather than a guess at it.
   static double get height =>
-      SdSpacingConstant.h8 * 2 +
-      SdSpacingConstant.r18 +
-      SdSpacingConstant.h4 +
-      SdSpacingConstant.h16;
+      SDSpacingConstant.h8 * 2 +
+      SDSpacingConstant.r18 +
+      SDSpacingConstant.h4 +
+      SDSpacingConstant.h16;
 
   @override
   Widget build(BuildContext context) {
@@ -105,13 +105,13 @@ class _MetricStrip extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         // A step up from the card, like everything else that sits on one — and opaque, so it reads the same at both ends of the gradient.
-        color: context.sdTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+        color: context.palette.segment,
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: SdSpacingConstant.w12,
-          vertical: SdSpacingConstant.h8,
+          horizontal: SDSpacingConstant.w12,
+          vertical: SDSpacingConstant.h8,
         ),
         child: Row(
           children: <Widget>[
@@ -139,14 +139,14 @@ class _MetricGlance extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SdIconV2(
-            icon: metric.icon,
-            size: AppIconSize.medium,
+          SDIcon(
+            metric.icon,
+            size: SDIconSize.large,
             color: AppColors.textSecondary,
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           // Fitted rather than ellipsed: a quarter of the card is tight for "12 km/h" at some text sizes, and a reading cut to "12 k…" is worse than the same.
-          SdFittedTextV2(
+          AppFittedText(
             metric.value,
             style: AppTextStyle.bodySmall.w600,
             textAlign: TextAlign.center,
@@ -164,7 +164,7 @@ class _MetricGrid extends StatelessWidget {
   final List<_Metric> metrics;
 
   /// One gap for both axes, so the grid reads as a grid rather than as rows that happen to be near each other.
-  static double get gap => SdSpacingConstant.w8;
+  static double get gap => SDSpacingConstant.w8;
 
   @override
   Widget build(BuildContext context) {
@@ -205,13 +205,13 @@ class _MetricCell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: SdSpacingConstant.w8,
-        vertical: SdSpacingConstant.h8,
+        horizontal: SDSpacingConstant.w8,
+        vertical: SDSpacingConstant.h8,
       ),
       decoration: BoxDecoration(
         // A step up from the sheet, like everything else that sits on one.
-        color: context.sdTheme.surfaceElevated,
-        borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+        color: context.palette.segment,
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,12 +219,12 @@ class _MetricCell extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              SdIconV2(
-                icon: metric.icon,
-                size: AppIconSize.xSmall,
+              SDIcon(
+                metric.icon,
+                size: SDIconSize.small,
                 color: AppColors.textSecondary,
               ),
-              SizedBox(width: SdSpacingConstant.w4),
+              SizedBox(width: SDSpacingConstant.w4),
               Expanded(
                 child: Text(
                   metric.label,

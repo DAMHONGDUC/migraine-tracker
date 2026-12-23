@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/trigger_factor_label.dart';
@@ -80,7 +80,7 @@ class _Verdict extends StatelessWidget {
               : AppTextStyle.titleMedium,
         ),
         if (detail case final String detail) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(detail, style: AppTextStyle.bodySmall.secondary),
         ],
       ],

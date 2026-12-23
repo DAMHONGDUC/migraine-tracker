@@ -23,7 +23,7 @@ class DevLocationController extends Notifier<DevLocation> {
   Future<void> set(DevLocation location) async {
     final SecureStore prefs = ref.read(secureStoreProvider);
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.devLocation,
       'Dev fake location',
       location.name,
@@ -32,7 +32,7 @@ class DevLocationController extends Notifier<DevLocation> {
       await prefs.setString(PrefsKeyConstant.devFakeLocation, location.name);
       state = location;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.devLocation,
         'Dev fake location failed',
         error: error,

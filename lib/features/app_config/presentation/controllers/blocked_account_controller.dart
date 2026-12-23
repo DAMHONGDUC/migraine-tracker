@@ -32,7 +32,7 @@ class BlockedAccountController {
   /// device and only then signs out — and refuses, leaving everything, while a
   /// record has not reached the server (`AccountController.signOut`).
   Future<BlockedSignOut> signOut() async {
-    SdLogger.action(LogTagConstant.appConfig, 'Blocked account: sign out');
+    SDLogger.action(LogTagConstant.appConfig, 'Blocked account: sign out');
     try {
       final bool signedOut = await _ref
           .read(accountControllerProvider)
@@ -40,7 +40,7 @@ class BlockedAccountController {
 
       return signedOut ? BlockedSignOut.done : BlockedSignOut.owed;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.appConfig,
         'Blocked account sign out failed',
         error: error,
@@ -53,13 +53,13 @@ class BlockedAccountController {
 
   /// The only way out that is not sign-out: the owner blocked the address, so the owner is who can unblock it.
   Future<bool> emailSupport({required String subject}) async {
-    SdLogger.action(LogTagConstant.appConfig, 'Blocked account: email support');
+    SDLogger.action(LogTagConstant.appConfig, 'Blocked account: email support');
     try {
       return await _ref
           .read(mailLauncherProvider)
           .open(to: AppEnv.supportEmail, subject: subject);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.appConfig,
         'Blocked account support email failed',
         error: error,

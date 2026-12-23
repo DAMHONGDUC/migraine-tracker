@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 
 /// An insight that cannot be computed yet, shown as the road to it rather than a locked door.
 class InsightProgressBody extends StatelessWidget {
@@ -32,22 +32,18 @@ class InsightProgressBody extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            SdIconV2(
-              icon: icon,
-              size: AppIconSize.medium,
-              color: context.colorScheme.onSurfaceVariant,
-            ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SDIcon(icon, size: SDIconSize.large, color: context.palette.muted),
+            SizedBox(width: SDSpacingConstant.w8),
             Expanded(child: Text(message, style: AppTextStyle.bodyMedium)),
           ],
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         LinearProgressIndicator(
           value: progress.clamp(0, 1),
-          minHeight: SdSpacingConstant.h6,
-          borderRadius: BorderRadius.circular(SdSpacingConstant.r3),
+          minHeight: SDSpacingConstant.h6,
+          borderRadius: BorderRadius.circular(SDSpacingConstant.r3),
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         Text(caption, style: AppTextStyle.bodySmall.secondary),
       ],
     );

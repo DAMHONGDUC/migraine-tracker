@@ -19,25 +19,25 @@ class _SleepInsightBody extends StatelessWidget {
             result.shortfall.label(l10n),
             style: AppTextStyle.displaySmall.w600,
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             result.sleptLessBeforeAttacks
                 ? l10n.insightsSleepLessSentence
                 : l10n.insightsSleepMoreSentence,
             style: AppTextStyle.bodyMedium,
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
         ],
         _AverageRow(
           label: l10n.insightsSleepAttackNights,
           value: result.attackNightAverage.label(l10n),
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         _AverageRow(
           label: l10n.insightsSleepRestNights,
           value: result.restNightAverage.label(l10n),
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Text(
           l10n.insightsSleepAnalyzedCaption(
             result.attackNights,
@@ -64,7 +64,7 @@ class _AverageRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Expanded(child: Text(label, style: AppTextStyle.bodyMedium.secondary)),
-        SizedBox(width: SdSpacingConstant.w12),
+        SizedBox(width: SDSpacingConstant.w12),
         Text(value, style: AppTextStyle.bodyMedium.w600),
       ],
     );

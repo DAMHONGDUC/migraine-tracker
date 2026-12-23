@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
-import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_padding.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_refresh.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../attacks/providers.dart';
 import '../../../../health/providers.dart';
@@ -38,29 +40,23 @@ class InsightsScreen extends ConsumerWidget {
     final InsightsTab watched = ref.watch(insightsTabProvider);
     final InsightsTab selected = tabs.contains(watched) ? watched : tabs.first;
 
-    return SdScaffoldV2(
-      title: Text(l10n.insightsTitle, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: l10n.insightsTitle),
       body: Column(
         children: <Widget>[
           Padding(
             // Clears the app bar; the card below still scrolls under it.
-            padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              SdContentPaddingV2.top(context),
-              SdContentPaddingV2.horizontal,
-              0,
-            ),
-            child: SdSegmentedTabsV2(
-              selectedIndex: tabs.indexOf(selected),
-              onSelected: (int index) =>
-                  ref.read(insightsTabProvider.notifier).set(tabs[index]),
-              segments: <SdSegmentV2>[
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+            child: SDSegmented<InsightsTab>(
+              selected: selected,
+              onChanged: ref.read(insightsTabProvider.notifier).set,
+              segments: <SDSegment<InsightsTab>>[
                 for (final InsightsTab tab in tabs)
-                  SdSegmentV2(label: _label(l10n, tab)),
+                  SDSegment<InsightsTab>(tab, _label(l10n, tab)),
               ],
             ),
           ),
-          SizedBox(height: SdContentPaddingV2.listItemGap),
+          SizedBox(height: AppPadding.listItemGap),
           Expanded(
             child: _TabBody(tabs: tabs, selected: selected),
           ),

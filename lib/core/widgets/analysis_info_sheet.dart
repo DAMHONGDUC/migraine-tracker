@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
-import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_text_style.dart';
+import 'app_sheet.dart';
 
 /// What one analysis card actually means, in the reader's own words.
 ///
@@ -12,7 +12,7 @@ import '../../../../core/theme/app_text_style.dart';
 /// still empty — so the card that cannot say it in place hands it to a sheet.
 ///
 /// It carries no commit: there is nothing here to save, so the header's X is
-/// the only way out and `SdSheetContentV2` draws no button.
+/// the only way out and `AppSheet` draws no button.
 class AnalysisInfoSheet extends StatelessWidget {
   const AnalysisInfoSheet({
     required this.title,
@@ -32,9 +32,8 @@ class AnalysisInfoSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdSheetContentV2(
+    return AppSheet(
       title: title,
-      closeTooltip: context.l10n.commonClose,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -42,7 +41,7 @@ class AnalysisInfoSheet extends StatelessWidget {
           for (final String paragraph in paragraphs) ...<Widget>[
             Text(paragraph, style: AppTextStyle.bodyMedium),
             if (paragraph != paragraphs.last)
-              SizedBox(height: SdSpacingConstant.h16),
+              SizedBox(height: SDSpacingConstant.h16),
           ],
         ],
       ),
@@ -52,10 +51,6 @@ class AnalysisInfoSheet extends StatelessWidget {
 
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension AnalysisInfoSheetExt on AnalysisInfoSheet {
-  Future<void> show(BuildContext context) => showSdBottomSheetV2<void>(
-    context,
-    // Without it the route caps near half the screen and SdSheetContentV2's ceiling never applies.
-    isScrollControlled: true,
-    builder: (_) => this,
-  );
+  Future<void> show(BuildContext context) =>
+      showSDSheet<void>(context, sheet: this);
 }

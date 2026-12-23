@@ -22,48 +22,52 @@ class _DevCrashlyticsTileState extends State<_DevCrashlyticsTile> {
 
     if (_running) return;
 
-    SdLogger.info(LogTagConstant.settings, 'Crashlytics test opened', {
+    SDLogger.info(LogTagConstant.settings, 'Crashlytics test opened', {
       'ready': CrashReporter.isReady,
       'collectionEnabled': CrashReporter.isCollectionEnabled,
     });
 
-    final _CrashlyticsTest? picked = await showSdDialogV2<_CrashlyticsTest>(
+    final _CrashlyticsTest? picked = await showSDDialog<_CrashlyticsTest>(
       context,
-      builder: (BuildContext dialogContext) => SdDialogV2(
-        title: l10n.settingsDevCrashlytics,
-        // The choices sit in the content, full width and stacked, not in `actions`: three buttons overflow the actions row, and its stacked fallback leaves each at its own label's width.
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              // The state first: a debug build starts with collection off, which is the first thing a "nothing arrived" asks.
-              '${CrashReporter.isCollectionEnabled ? l10n.settingsDevCrashlyticsCollectionOn : l10n.settingsDevCrashlyticsCollectionOff}\n\n'
-              '${l10n.settingsDevCrashlyticsBody}',
-              style: AppTextStyle.bodyMedium,
+      dialog: Builder(
+        builder: (BuildContext dialogContext) {
+          return SDDialog(
+            title: l10n.settingsDevCrashlytics,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  // The state first: a debug build starts with collection off, which is the first thing a "nothing arrived" asks.
+                  '${CrashReporter.isCollectionEnabled ? l10n.settingsDevCrashlyticsCollectionOn : l10n.settingsDevCrashlyticsCollectionOff}\n\n'
+                  '${l10n.settingsDevCrashlyticsBody}',
+                  style: AppTextStyle.bodyMedium,
+                ),
+                SizedBox(height: SDSpacingConstant.h20),
+                SDButton(
+                  label: l10n.settingsDevCrashlyticsNonFatal,
+                  variant: SDButtonVariant.secondary,
+                  onPressed: () =>
+                      Navigator.of(dialogContext)
+                          .pop(_CrashlyticsTest.nonFatal),
+                ),
+                SizedBox(height: SDSpacingConstant.h8),
+                SDButton(
+                  label: l10n.settingsDevCrashlyticsCrash,
+                  variant: SDButtonVariant.danger,
+                  onPressed: () =>
+                      Navigator.of(dialogContext).pop(_CrashlyticsTest.crash),
+                ),
+                SizedBox(height: SDSpacingConstant.h8),
+                SDButton(
+                  label: l10n.commonCancel,
+                  variant: SDButtonVariant.secondary,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                ),
+              ],
             ),
-            SizedBox(height: SdSpacingConstant.h20),
-            SdButtonV2(
-              variant: SdButtonVariantV2.secondary,
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(_CrashlyticsTest.nonFatal),
-              label: l10n.settingsDevCrashlyticsNonFatal,
-            ),
-            SizedBox(height: SdSpacingConstant.h8),
-            SdButtonV2(
-              variant: SdButtonVariantV2.destructive,
-              onPressed: () =>
-                  Navigator.of(dialogContext).pop(_CrashlyticsTest.crash),
-              label: l10n.settingsDevCrashlyticsCrash,
-            ),
-            SizedBox(height: SdSpacingConstant.h8),
-            SdButtonV2(
-              variant: SdButtonVariantV2.text,
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              label: l10n.commonCancel,
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
 
@@ -73,29 +77,32 @@ class _DevCrashlyticsTileState extends State<_DevCrashlyticsTile> {
     try {
       switch (picked) {
         case _CrashlyticsTest.nonFatal:
-          SdLogger.info(LogTagConstant.settings, 'Crashlytics test non-fatal');
+          SDLogger.info(LogTagConstant.settings, 'Crashlytics test non-fatal');
           await CrashReporter.sendTestError();
-          SdLogger.info(LogTagConstant.settings, 'Crashlytics test sent');
+          SDLogger.info(LogTagConstant.settings, 'Crashlytics test sent');
           if (mounted) {
-            SdSnackBarUtilsV2.info(context, l10n.settingsDevCrashlyticsSent);
+            SDNotice(
+              message: l10n.settingsDevCrashlyticsSent,
+              kind: SDNoticeKind.info,
+            ).show(context);
           }
         case _CrashlyticsTest.crash:
           // Logged before, because nothing runs after.
-          SdLogger.info(LogTagConstant.settings, 'Crashlytics test crash');
+          SDLogger.info(LogTagConstant.settings, 'Crashlytics test crash');
           await CrashReporter.crashForTest();
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.settings,
         'Crashlytics test failed',
         error: error,
         stackTrace: stackTrace,
       );
       if (mounted) {
-        SdSnackBarUtilsV2.error(
-          context,
-          l10n.settingsDevCrashlyticsFailed('$error'),
-        );
+        SDNotice(
+          message: l10n.settingsDevCrashlyticsFailed('$error'),
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (mounted) setState(() => _running = false);
@@ -106,12 +113,12 @@ class _DevCrashlyticsTileState extends State<_DevCrashlyticsTile> {
   Widget build(BuildContext context) {
     return SettingsTile(
       icon: AppIconConstant.warning,
-      iconColor: context.colorScheme.primary,
+      iconColor: context.palette.primary,
       title: context.l10n.settingsDevCrashlytics,
       trailing: _running
           ? SizedBox(
-              width: SdSpacingConstant.r20,
-              height: SdSpacingConstant.r20,
+              width: SDSpacingConstant.r20,
+              height: SDSpacingConstant.r20,
               child: const CircularProgressIndicator(strokeWidth: 2),
             )
           : null,

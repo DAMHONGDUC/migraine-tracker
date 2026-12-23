@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -28,13 +28,13 @@ class HealthRangeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
 
-    return SdSegmentedTabsV2(
-      segments: <SdSegmentV2>[
+    return SDSegmented<HealthRange>(
+      segments: <SDSegment<HealthRange>>[
         for (final HealthRange range in HealthRange.values)
-          SdSegmentV2(label: label(l10n, range)),
+          SDSegment<HealthRange>(range, label(l10n, range)),
       ],
-      selectedIndex: HealthRange.values.indexOf(selected),
-      onSelected: (int index) => onSelected(HealthRange.values[index]),
+      selected: selected,
+      onChanged: onSelected,
     );
   }
 }

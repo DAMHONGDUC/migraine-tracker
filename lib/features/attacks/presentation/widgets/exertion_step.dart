@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../domain/enums/exertion_level.dart';
 import 'exertion_level_picker.dart';
@@ -20,13 +21,13 @@ class ExertionStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV2.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           ExertionLevelPicker(selected: selected, onSelected: onSelected),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(
             context.l10n.logExertionOptional,
             textAlign: TextAlign.center,

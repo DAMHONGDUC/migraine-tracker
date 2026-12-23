@@ -1,15 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/router/app_router.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../features/alerts/domain/entities/alert_threshold_range.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../providers.dart';
@@ -51,10 +52,10 @@ class OnboardingScreen extends HookConsumerWidget {
     return Scaffold(
       body: SafeArea(
         // Onboarding builds its own Scaffold (it has no app bar and no tabs),
-        // so the cap `SdScaffoldV2` applies everywhere else is applied here by
+        // so the cap `SDScaffold` applies everywhere else is applied here by
         // hand — three pages of copy across a full iPad is a line the eye
         // loses its place in.
-        child: SdPageWidthV2(
+        child: SDPageWidth(
           child: Column(
             children: [
               Expanded(
@@ -71,27 +72,23 @@ class OnboardingScreen extends HookConsumerWidget {
               _Dots(current: page.value),
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  SdContentPaddingV2.horizontal,
-                  SdSpacingConstant.h16,
-                  SdContentPaddingV2.horizontal,
+                  AppPadding.horizontal,
+                  SDSpacingConstant.h16,
+                  AppPadding.horizontal,
                   // SafeArea already clears the home indicator; this is the gap.
-                  SdSpacingConstant.h16,
+                  SDSpacingConstant.h16,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: switch (page.value) {
                     // Welcome just moves on.
                     0 => [
-                      SdButtonV2(
-                        variant: SdButtonVariantV2.primary,
-                        onPressed: next,
-                        label: l10n.onboardingContinue,
-                      ),
+                      SDButton(label: l10n.onboardingContinue, onPressed: next),
                     ],
                     // One button, reading "Continue", and the OS prompt always follows it.
                     1 => [
-                      SdButtonV2(
-                        variant: SdButtonVariantV2.primary,
+                      SDButton(
+                        label: l10n.onboardingContinue,
                         onPressed: () async {
                           try {
                             await controller.requestLocation();
@@ -100,21 +97,16 @@ class OnboardingScreen extends HookConsumerWidget {
                           }
                           await next();
                         },
-                        label: l10n.onboardingContinue,
                       ),
                     ],
                     _ => [
-                      SdButtonV2(
-                        variant: SdButtonVariantV2.primary,
-                        onPressed: finish,
-                        label: l10n.onboardingStart,
-                      ),
-                      SizedBox(height: SdSpacingConstant.h8),
-                      SdButtonV2(
-                        variant: SdButtonVariantV2.outlined,
+                      SDButton(label: l10n.onboardingStart, onPressed: finish),
+                      SizedBox(height: SDSpacingConstant.h8),
+                      SDButton(
+                        label: l10n.onboardingFeaturesAction,
+                        variant: SDButtonVariant.secondary,
                         onPressed: () =>
                             const OnboardingFeaturesSheet().show(context),
-                        label: l10n.onboardingFeaturesAction,
                       ),
                     ],
                   },

@@ -38,22 +38,20 @@ void main() {
 
   group('toJson', () {
     test('roundtrips every field including weather', () {
-      final json =
-          jsonDecode(
-                service.toJson(
-                  [full, bare],
-                  [
-                    Medication(
-                      id: 'm1',
-                      name: 'Ibuprofen',
-                      createdAt: DateTime.utc(2026, 6, 1),
-                    ),
-                    const Medication(id: 'm2', name: 'Unknown creation date'),
-                  ],
-                  exportedAt: DateTime.utc(2026, 7, 8, 12),
-                ),
-              )
-              as Map<String, dynamic>;
+      final json = jsonDecode(
+        service.toJson(
+          [full, bare],
+          [
+            Medication(
+              id: 'm1',
+              name: 'Ibuprofen',
+              createdAt: DateTime.utc(2026, 6, 1),
+            ),
+            const Medication(id: 'm2', name: 'Unknown creation date'),
+          ],
+          exportedAt: DateTime.utc(2026, 7, 8, 12),
+        ),
+      ) as Map<String, dynamic>;
 
       expect(json['format'], 'baroease-export');
       expect(json['version'], DataExportService.formatVersion);

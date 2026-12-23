@@ -1,13 +1,15 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/symptom_tag_label.dart';
 import '../../../../core/theme/app_icon_constant.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
 import '../../../../core/utils/comma_list_utils.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/daily_factor_picker.dart';
 import '../../../../core/widgets/icon_option_grid.dart';
 import '../../../daily_log/domain/enums/daily_factor.dart';
@@ -106,9 +108,8 @@ class AttackDetailsSheet extends HookConsumerWidget {
       if (context.mounted) Navigator.of(context).pop();
     }
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.detailsTitle,
-      closeTooltip: l10n.commonClose,
       // Overwrites an existing answer, not a first one — "Update", not "Save".
       confirmLabel: l10n.commonUpdate,
       onConfirm: save,
@@ -129,39 +130,36 @@ class AttackDetailsSheet extends HookConsumerWidget {
                 ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h12),
-          SdTextFieldV2(
+          SizedBox(height: SDSpacingConstant.h12),
+          SDTextField(
             controller: symptomsController,
             label: l10n.detailsSymptomsOther,
             hint: l10n.detailsSymptomsHint,
+            capitalize: true,
           ),
-          SizedBox(height: SdSpacingConstant.h20),
+          SizedBox(height: SDSpacingConstant.h20),
           _SectionLabel(text: l10n.detailsTriggersLabel),
           DailyFactorPicker(
             selected: triggerFactors.value,
             onToggled: (DailyFactor factor) =>
                 triggerFactors.value = _toggled(triggerFactors.value, factor),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
-          SdTextFieldV2(
+          SizedBox(height: SDSpacingConstant.h12),
+          SDTextField(
             controller: triggersController,
             label: l10n.detailsTriggersOther,
             hint: l10n.detailsTriggersHint,
+            capitalize: true,
           ),
           if (canOfferCheckIn) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h12),
+            SizedBox(height: SDSpacingConstant.h12),
             // Outlined like every other single control on a surface of readings (see HealthConnectionTile).
-            Container(
-              decoration: BoxDecoration(
-                border: SdOutlineV2.border(context),
-                borderRadius: SdOutlineV2.borderRadius,
-              ),
+            SDCard(
+              outline: context.palette.outline,
+              radius: SDSpacingConstant.r12,
               child: SwitchListTile(
                 contentPadding: EdgeInsets.symmetric(
-                  horizontal: SdSpacingConstant.w12,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: SdOutlineV2.borderRadius,
+                  horizontal: SDSpacingConstant.w12,
                 ),
                 title: Text(
                   l10n.detailsAlsoOnCheckIn,
@@ -176,11 +174,12 @@ class AttackDetailsSheet extends HookConsumerWidget {
               ),
             ),
           ],
-          SizedBox(height: SdSpacingConstant.h20),
-          SdTextFieldV2(
+          SizedBox(height: SDSpacingConstant.h20),
+          SDTextField(
             controller: notesController,
             label: l10n.detailsNotesLabel,
             maxLines: 3,
+            capitalize: true,
           ),
         ],
       ),
@@ -204,24 +203,23 @@ class AttackDetailsSheet extends HookConsumerWidget {
   };
 }
 
-/// The heading over a chip grid. Not `SdSheetContentV2`'s title — the sheet has one of those already, and these are its two halves.
+/// The heading over a chip grid. Not `AppSheet`'s title — the sheet has one of those already, and these are its two halves.
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel({required this.text});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: SdSpacingConstant.h8),
-    child: Text(text, style: AppTextStyle.labelLarge.secondary),
-  );
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h8),
+      child: Text(text, style: AppTextStyle.labelLarge.secondary),
+    );
+  }
 }
 
 /// Presents the details form as a scroll-controlled bottom sheet (see CLAUDE.md § Code style, "Bottom sheets and dialogs").
 extension AttackDetailsSheetExt on AttackDetailsSheet {
-  Future<void> show(BuildContext context) => showSdBottomSheetV2<void>(
-    context,
-    isScrollControlled: true,
-    builder: (_) => this,
-  );
+  Future<void> show(BuildContext context) =>
+      showSDSheet<void>(context, sheet: this);
 }

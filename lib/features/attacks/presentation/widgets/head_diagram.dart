@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart' show Node;
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/widgets/app_loading_dots.dart';
 import '../../domain/enums/head_region.dart';
@@ -193,10 +193,12 @@ class _LoadingHead extends StatelessWidget {
   /// The launch draws its dots at 40 raw pixels above `ScreenUtilInit`; this
   /// one is inside the app tree, so it scales with the screen like everything
   /// else on this step.
-  static double get _dotsSize => SdSpacingConstant.r32;
+  static double get _dotsSize => SDSpacingConstant.r32;
 
   @override
-  Widget build(BuildContext context) => AppLoadingDots(size: _dotsSize);
+  Widget build(BuildContext context) {
+    return AppLoadingDots(size: _dotsSize);
+  }
 }
 
 /// The original pair of drawings: line art from an SVG over a painted fill.

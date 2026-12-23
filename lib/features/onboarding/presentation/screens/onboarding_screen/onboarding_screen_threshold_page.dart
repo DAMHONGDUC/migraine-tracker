@@ -15,15 +15,18 @@ class _ThresholdPage extends StatelessWidget {
       // - Same control as the attack detail's intensity dialog, same severity ramp. - A bigger drop is worth warning more, so it reads redder as it climbs.
       footer: ValueListenableBuilder<double>(
         valueListenable: threshold,
-        builder: (BuildContext context, double value, _) => SdValueSliderV2(
-          label: l10n.onboardingThresholdValue(value.round()),
-          value: value,
-          min: AlertThresholdRange.min,
-          max: AlertThresholdRange.max,
-          divisions: AlertThresholdRange.divisions,
-          accent: AppColors.intensity(value.round()),
-          onChanged: (double v) => threshold.value = v,
-        ),
+        builder: (BuildContext context, double value, _) {
+          return SDSlider(
+            label: l10n.alertsThresholdTitle,
+            readout: l10n.onboardingThresholdValue(value.round()),
+            value: value,
+            min: AlertThresholdRange.min,
+            max: AlertThresholdRange.max,
+            divisions: AlertThresholdRange.divisions,
+            tone: AppColors.intensity(value.round()),
+            onChanged: (double v) => threshold.value = v,
+          );
+        },
       ),
     );
   }

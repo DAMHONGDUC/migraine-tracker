@@ -33,10 +33,10 @@ void main() {
     }, returnsNormally);
   });
 
-  /// `SdLogger.error` reports through whatever `SdCrashReporter.instance` happens to be, and the adapter that points it here is attached in `AppBootstrap`.
-  test('SdLogger reports to the no-op before bootstrap attaches one', () {
+  /// `SDLogger.error` reports through whatever `SDCrashReporter.instance` happens to be, and the adapter that points it here is attached in `AppBootstrap`.
+  test('SDLogger reports to the no-op before bootstrap attaches one', () {
     expect(
-      () => SdLogger.error(
+      () => SDLogger.error(
         LogTagConstant.bootstrap,
         'boom',
         error: Exception('boom'),

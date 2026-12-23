@@ -11,8 +11,7 @@ class ForceUpdateChecker {
   PlatformUpdateConfig? blockingUpdate({
     required PlatformUpdateConfig? published,
     required InstalledAppVersion installed,
-  }) =>
-      decide(published: published, installed: installed).isBlocking
+  }) => decide(published: published, installed: installed).isBlocking
       ? published
       : null;
 

@@ -86,14 +86,14 @@ class FirebaseAlertRegistrationRepository
         // The cron sends a night-time alert without a sound, and `tz` above is an abbreviation ("ICT", "+07") the server cannot parse — the offset in minutes is the only form of this the backend can act on. Written at registration, so a DST change leaves it an hour out until the next one; the quiet window is nine hours wide and absorbs that.
         'tzOffsetMinutes': DateTime.now().timeZoneOffset.inMinutes,
       }, SetOptions(merge: true));
-      SdLogger.info(LogTagConstant.alerts, 'Alerts registered', {
+      SDLogger.info(LogTagConstant.alerts, 'Alerts registered', {
         'thresholdHpa': thresholdHpa,
       });
     } on AlertRegistrationException {
       rethrow;
     } catch (error, stackTrace) {
       // The mapping to `unknown` is what the UI needs and what the console must not be left with — the real exception is only ever seen here.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.alerts,
         'Alerts registration failed',
         error: error,
@@ -134,10 +134,10 @@ class FirebaseAlertRegistrationRepository
     await _firestore.collection('users').doc(uid).set(<String, Object?>{
       'fcmToken': token,
     }, SetOptions(merge: true));
-    SdLogger.info(LogTagConstant.alerts, 'Push token registered', {'uid': uid});
+    SDLogger.info(LogTagConstant.alerts, 'Push token registered', {'uid': uid});
 
     await _functions.httpsCallable(testPushCallable).call<dynamic>();
-    SdLogger.info(LogTagConstant.alerts, 'Test push requested');
+    SDLogger.info(LogTagConstant.alerts, 'Test push requested');
   }
 
   /// Updates alert fields without deleting the webhook-owned Premium state.
@@ -154,7 +154,7 @@ class FirebaseAlertRegistrationRepository
       // Doc never created — nothing to forget.
       if (error.code == 'not-found') return;
 
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.alerts,
         'Clearing alert registration failed',
         error: error,

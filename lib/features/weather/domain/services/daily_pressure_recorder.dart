@@ -23,7 +23,7 @@ class DailyPressureRecorder {
       final WeatherSnapshot? snapshot = await _weather.snapshotAt(today);
 
       if (snapshot == null) {
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.pressureRecord,
           'No daily pressure reading yet (offline or no location)',
         );
@@ -39,19 +39,19 @@ class DailyPressureRecorder {
           temperatureCelsius: snapshot.temperatureCelsius,
         ),
       );
-      SdLogger.debug(
+      SDLogger.debug(
         LogTagConstant.pressureRecord,
         'Daily pressure recorded',
         snapshot.pressureHpa,
       );
     } on Exception catch (error, stackTrace) {
       // Swallow: a missing day costs a little precision in the baseline and nothing else. It runs unawaited at launch, where a throw is worse.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.pressureRecord,
         'Daily pressure recording failed',
         error,
       );
-      SdLogger.debug(
+      SDLogger.debug(
         LogTagConstant.pressureRecord,
         'Daily pressure stack',
         stackTrace,

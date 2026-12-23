@@ -17,27 +17,25 @@ class _ProviderButtons extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (appleAvailable) ...<Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.primary,
+          SDButton(
+            label: l10n.loginApple,
+            icon: SimpleIcons.apple,
             onPressed: state.isBusy
                 ? null
                 : () => onSignIn(AuthProviderKind.apple),
-            icon: SimpleIcons.apple,
-            label: l10n.loginApple,
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
         ],
-        SdButtonV2(
-          variant: SdButtonVariantV2.outlined,
+        SDButton(
+          label: l10n.loginGoogle,
+          variant: SDButtonVariant.secondary,
+          icon: SimpleIcons.google,
           onPressed: state.isBusy
               ? null
               : () => onSignIn(AuthProviderKind.google),
-          icon: SimpleIcons.google,
-          iconSize: SdSpacingConstant.r18,
-          label: l10n.loginGoogle,
         ),
         SizedBox(
-          height: SdSpacingConstant.h16,
+          height: SDSpacingConstant.h16,
           child: state.isBusy
               ? const Align(
                   alignment: Alignment.bottomCenter,

@@ -1,3 +1,4 @@
-# Short names for the shared scripts in packages/script-tools/flutter. `make` lists them.
+# flutter, react_native, android or ios. No comment on the line below: make keeps the spaces before it.
+PLATFORM := flutter
 SCRIPT_TOOLS := packages/script-tools
-include $(SCRIPT_TOOLS)/flutter/flutter.mk
+include $(SCRIPT_TOOLS)/common/commands.mk

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:simple_icons/simple_icons.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../constants/legal_url_constant.dart';
 import '../../extensions/context_extensions.dart';
@@ -19,7 +19,8 @@ class WeatherAttribution extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Align(
       alignment: AlignmentDirectional.centerEnd,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: context.l10n.weatherAttribution,
         onTap: () => unawaited(
           ref
               .read(linkLauncherProvider)
@@ -28,12 +29,12 @@ class WeatherAttribution extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            SdIconV2(
-              icon: SimpleIcons.apple,
-              size: SdSpacingConstant.r12,
+            const SDIcon(
+              SimpleIcons.apple,
+              size: SDIconSize.small,
               color: AppColors.textSecondary,
             ),
-            SizedBox(width: SdSpacingConstant.w4),
+            SizedBox(width: SDSpacingConstant.w4),
             Text(
               context.l10n.weatherAttribution,
               style: AppTextStyle.bodySmall.copyWith(

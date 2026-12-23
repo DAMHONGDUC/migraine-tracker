@@ -25,7 +25,7 @@ class PurchaseIdentity {
       }
       _boundUid = uid;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.purchase,
         'Binding purchases to the account failed',
         error: error,

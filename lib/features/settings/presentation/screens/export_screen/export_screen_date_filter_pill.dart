@@ -38,8 +38,10 @@ class _DateFilterPill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ExportDateFilter filter = ref.watch(exportFilterControllerProvider);
 
-    return SdFilterPillV2(
+    return SDChoiceChip(
       label: _label(context.l10n, filter),
+      selected: filter.from != null || filter.to != null,
+      opensSheet: true,
       onTap: () => _open(context, ref),
     );
   }

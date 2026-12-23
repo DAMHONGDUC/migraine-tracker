@@ -58,7 +58,7 @@ class HomeWidgetTapListener extends HookConsumerWidget {
             .then((Uri? uri) => _open(ref, uri))
             // Swallowed on purpose: there is no screen of ours to report a failed deep link on, and the user is already where they landed.
             .catchError((Object error, StackTrace stackTrace) {
-              SdLogger.error(
+              SDLogger.error(
                 LogTagConstant.homeWidget,
                 'Home widget launch tap failed',
                 error: error,

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-/// Single source of truth for compile-time configuration injected via `--dart-define-from-file=env/<flavor>.json`.
+/// Single source of truth for compile-time configuration injected via `--dart-define-from-file=env_assets/<flavor>/env.json`.
 ///
 /// A key owned by one platform ends in `_IOS` or `_ANDROID` and its getter ends in the same word; no suffix means both platforms read it (`docs/guides/ENV_AND_FASTLANE_SPEC.md` A3).
 final class AppEnv {
@@ -48,7 +48,7 @@ final class AppEnv {
   /// Human-readable reminder for the fail-loud path in `main()`.
   static const String missingConfigMessage =
       'Firebase config missing. Run with '
-      '--dart-define-from-file=env/dev.json (or env/prod.json).';
+      '--dart-define-from-file=env_assets/dev/env.json (or env_assets/prod/env.json).';
 
   // --- RevenueCat (public SDK keys; entitlement is decided server-side). ---
   static const String revenueCatKeyIos = String.fromEnvironment(
@@ -79,7 +79,7 @@ final class AppEnv {
   /// Reminder for the fail-loud path in the premium wiring.
   static const String missingPurchasesConfigMessage =
       'RevenueCat config missing. Add REVENUECAT_KEY_IOS / '
-      'REVENUECAT_KEY_ANDROID to env/dev.json (or env/prod.json) and run with '
+      'REVENUECAT_KEY_ANDROID to env_assets/dev/env.json (or env_assets/prod/env.json) and run with '
       '--dart-define-from-file.';
 
   // --- Support ---

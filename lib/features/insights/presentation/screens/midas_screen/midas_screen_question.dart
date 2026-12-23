@@ -24,7 +24,7 @@ class _Question extends StatelessWidget {
       children: <Widget>[
         Text(question, style: AppTextStyle.titleSmall),
         if (note case final String text) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             text,
             style: AppTextStyle.bodySmall.copyWith(
@@ -32,11 +32,12 @@ class _Question extends StatelessWidget {
             ),
           ),
         ],
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         Row(
           children: <Widget>[
-            _StepButton(
-              icon: Icons.remove_rounded,
+            SDRoundButton(
+              icon: AppIconConstant.minus,
+              label: context.l10n.a11yDaysLess,
               onTap: days > 0 ? () => onChanged(days - 1) : null,
             ),
             Expanded(
@@ -46,48 +47,14 @@ class _Question extends StatelessWidget {
                 style: AppTextStyle.titleMedium,
               ),
             ),
-            _StepButton(
-              icon: Icons.add_rounded,
+            SDRoundButton(
+              icon: AppIconConstant.add,
+              label: context.l10n.a11yDaysMore,
               onTap: days < maxDays ? () => onChanged(days + 1) : null,
             ),
           ],
         ),
       ],
-    );
-  }
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback? onTap;
-
-  /// Apple's minimum target, which is what a button holding one glyph should be.
-  static const double size = 44;
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = onTap == null
-        ? AppColors.textSecondary.withValues(alpha: 0.4)
-        : AppColors.primary;
-
-    return SdPressableScaleV2(
-      // A disabled step still takes the tap and does nothing: the button keeps its size and its place, and only its colour says it is spent.
-      onTap: onTap ?? () {},
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
-          border: Border.all(
-            color: AppColors.textSecondary.withValues(alpha: 0.2),
-          ),
-        ),
-        child: Icon(icon, color: color),
-      ),
     );
   }
 }
@@ -110,7 +77,7 @@ class _Total extends StatelessWidget {
           l10n.midasScore(score),
           style: AppTextStyle.titleLarge.copyWith(color: AppColors.primary),
         ),
-        SizedBox(height: SdSpacingConstant.h4),
+        SizedBox(height: SDSpacingConstant.h4),
         Text(
           grade.label(l10n),
           style: AppTextStyle.bodySmall.copyWith(

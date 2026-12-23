@@ -15,7 +15,7 @@ class MedicationsController {
 
   /// Adds a brand-new medication, stamping `createdAt` now.
   Future<void> add(String name) async {
-    SdLogger.action(LogTagConstant.medications, 'Add medication', name);
+    SDLogger.action(LogTagConstant.medications, 'Add medication', name);
     // No medication name: what someone takes is health data.
     AppAnalytics.logMedicationAdded();
     try {
@@ -23,13 +23,13 @@ class MedicationsController {
           .read(medicationRepositoryProvider)
           .upsert(
             Medication(
-              id: SdId.unique(),
+              id: SDId.unique(),
               name: name,
               createdAt: DateTime.now().toUtc(),
             ),
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.medications,
         'Add medication failed',
         error: error,
@@ -41,7 +41,7 @@ class MedicationsController {
 
   /// Renames [medication] without disturbing its `createdAt`.
   Future<void> rename(Medication medication, String newName) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.medications,
       'Rename medication',
       '${medication.name} → $newName',
@@ -58,7 +58,7 @@ class MedicationsController {
             ),
           );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.medications,
         'Rename medication failed',
         error: error,
@@ -76,7 +76,7 @@ class MedicationsController {
           .getAllEnabled();
       final scheduler = _ref.read(notificationSchedulerProvider);
 
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.medications,
         'Delete medication',
         medicationId,
@@ -89,7 +89,7 @@ class MedicationsController {
       }
       await _ref.read(medicationRepositoryProvider).deleteById(medicationId);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.medications,
         'Delete medication failed',
         error: error,

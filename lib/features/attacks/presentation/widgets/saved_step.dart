@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/home_widget_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -9,7 +9,7 @@ import '../../../../core/extensions/head_region_label.dart';
 import '../../../../core/extensions/intensity_severity_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../domain/entities/attack.dart';
 import '../../domain/services/falling_pressure_month_counter.dart';
@@ -52,8 +52,8 @@ class SavedStep extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: SdContentPaddingV2.horizontal,
-        vertical: SdSpacingConstant.h24,
+        horizontal: AppPadding.horizontal,
+        vertical: SDSpacingConstant.h24,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,11 +69,12 @@ class SavedStep extends ConsumerWidget {
                         tween: Tween(begin: 0.6, end: 1),
                         duration: const Duration(milliseconds: 400),
                         curve: Curves.easeOutBack,
-                        builder: (context, scale, child) =>
-                            Transform.scale(scale: scale, child: child),
+                        builder: (context, scale, child) {
+                          return Transform.scale(scale: scale, child: child);
+                        },
                         child: Container(
-                          width: SdSpacingConstant.r88,
-                          height: SdSpacingConstant.r88,
+                          width: SDSpacingConstant.r88,
+                          height: SDSpacingConstant.r88,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: AppColors.primary.withValues(
@@ -84,32 +85,32 @@ class SavedStep extends ConsumerWidget {
                                 color: AppColors.primary.withValues(
                                   alpha: _glowAlpha,
                                 ),
-                                blurRadius: SdSpacingConstant.r64,
+                                blurRadius: SDSpacingConstant.r64,
                               ),
                             ],
                           ),
-                          child: SdIconV2(
-                            icon: AppIconConstant.saved,
-                            size: AppIconSize.xLarge,
+                          child: const SDIcon(
+                            AppIconConstant.saved,
+                            size: SDIconSize.hero,
                             color: AppColors.primary,
                           ),
                         ),
                       ),
                     ),
-                    SizedBox(height: SdSpacingConstant.h20),
+                    SizedBox(height: SDSpacingConstant.h20),
                     Text(
                       l10n.logSavedTitle,
                       textAlign: TextAlign.center,
-                      style: AppTextStyle.headlineMedium,
+                      style: AppTextStyle.titleLarge,
                     ),
-                    SizedBox(height: SdSpacingConstant.h4),
+                    SizedBox(height: SDSpacingConstant.h4),
                     Text(
                       l10n.logSavedSubtitle,
                       textAlign: TextAlign.center,
                       style: AppTextStyle.bodyLarge.secondary,
                     ),
                     if (attack != null) ...[
-                      SizedBox(height: SdSpacingConstant.h32),
+                      SizedBox(height: SDSpacingConstant.h32),
                       _SavedSummary(attack: attack),
                       if (_counter.count(
                             attack,
@@ -117,7 +118,7 @@ class SavedStep extends ConsumerWidget {
                                 const <Attack>[],
                           )
                           case final int count) ...[
-                        SizedBox(height: SdSpacingConstant.h12),
+                        SizedBox(height: SDSpacingConstant.h12),
                         _PressurePatternNote(count: count),
                       ],
                     ],
@@ -126,21 +127,17 @@ class SavedStep extends ConsumerWidget {
               ),
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
-          SdButtonV2(
-            variant: SdButtonVariantV2.secondary,
+          SizedBox(height: SDSpacingConstant.h16),
+          SDButton(
+            label: l10n.logAddDetails,
+            variant: SDButtonVariant.secondary,
             onPressed: () => AttackDetailsSheet(
               attackId: attackId,
               startedAt: startedAt,
             ).show(context),
-            label: l10n.logAddDetails,
           ),
-          SizedBox(height: SdSpacingConstant.h12),
-          SdButtonV2(
-            variant: SdButtonVariantV2.primary,
-            onPressed: onDone,
-            label: l10n.logDone,
-          ),
+          SizedBox(height: SDSpacingConstant.h12),
+          SDButton(label: l10n.logDone, onPressed: onDone),
         ],
       ),
     );
@@ -162,7 +159,7 @@ class _SavedSummary extends StatelessWidget {
     final List<Widget> rows = [
       _SummaryRow(
         label: l10n.attackDetailIntensity,
-        value: SdTagV2(
+        value: SDTagPill(
           label:
               '${attack.intensity} · ${attack.intensity.severityTitle(l10n)}',
           color: AppColors.intensity(attack.intensity),
@@ -175,9 +172,9 @@ class _SavedSummary extends StatelessWidget {
       _SummaryRow(
         label: l10n.attackDetailStartedAt,
         value: _value(
-          DateFormat.MMMd(
-            l10n.localeName,
-          ).add_jm().format(attack.startedAt.toLocal()),
+          DateFormat.MMMd(l10n.localeName)
+              .add_jm()
+              .format(attack.startedAt.toLocal()),
         ),
       ),
       if (pressure != null && delta != null)
@@ -190,11 +187,11 @@ class _SavedSummary extends StatelessWidget {
         ),
     ];
 
-    return SdCardV2(
+    return SDCard(
       child: Column(
         children: [
           for (final (int index, Widget row) in rows.indexed) ...[
-            if (index > 0) const SdDividerV2(),
+            if (index > 0) const SDDivider(),
             row,
           ],
         ],
@@ -209,13 +206,15 @@ class _SavedSummary extends StatelessWidget {
     return '→';
   }
 
-  Widget _value(String text) => Text(
-    text,
-    textAlign: TextAlign.end,
-    maxLines: 2,
-    overflow: TextOverflow.ellipsis,
-    style: AppTextStyle.bodyMedium,
-  );
+  Widget _value(String text) {
+    return Text(
+      text,
+      textAlign: TextAlign.end,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: AppTextStyle.bodyMedium,
+    );
+  }
 }
 
 class _SummaryRow extends StatelessWidget {
@@ -228,13 +227,13 @@ class _SummaryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: SdContentPaddingV2.horizontal,
-        vertical: SdSpacingConstant.h12,
+        horizontal: AppPadding.horizontal,
+        vertical: SDSpacingConstant.h12,
       ),
       child: Row(
         children: [
           Text(label, style: AppTextStyle.bodyMedium.secondary),
-          SizedBox(width: SdSpacingConstant.w16),
+          SizedBox(width: SDSpacingConstant.w16),
           Expanded(
             child: Align(alignment: Alignment.centerRight, child: value),
           ),
@@ -259,30 +258,28 @@ class _PressurePatternNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdCardV2(
-      fillColor: AppColors.primary.withValues(alpha: _fillAlpha),
-      borderColor: AppColors.primary.withValues(alpha: _borderAlpha),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: SdContentPaddingV2.horizontal,
-          vertical: SdSpacingConstant.h12,
-        ),
-        child: Row(
-          children: [
-            SdIconV2(
-              icon: AppIconConstant.pressure,
-              size: AppIconSize.medium,
-              color: AppColors.primary,
+    return SDCard(
+      color: AppColors.primary.withValues(alpha: _fillAlpha),
+      outline: AppColors.primary.withValues(alpha: _borderAlpha),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppPadding.horizontal,
+        vertical: SDSpacingConstant.h12,
+      ),
+      child: Row(
+        children: [
+          const SDIcon(
+            AppIconConstant.pressure,
+            size: SDIconSize.large,
+            color: AppColors.primary,
+          ),
+          SizedBox(width: SDSpacingConstant.w12),
+          Expanded(
+            child: Text(
+              context.l10n.logSavedPressurePattern(count),
+              style: AppTextStyle.bodyMedium,
             ),
-            SizedBox(width: SdSpacingConstant.w12),
-            Expanded(
-              child: Text(
-                context.l10n.logSavedPressurePattern(count),
-                style: AppTextStyle.bodyMedium,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

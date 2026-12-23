@@ -18,11 +18,11 @@ two is useless without it.
 
 | Kind | Reaches the app by | Files |
 |---|---|---|
-| Dart-visible values | `--dart-define-from-file=env/<flavor>.json` | `env/dev.json`, `env/prod.json` |
+| Dart-visible values | `--dart-define-from-file=env_assets/<flavor>/env.json` | `env_assets/dev/env.json`, `env_assets/prod/env.json` |
 | Native SDK config | Read by the platform at build time | `ios/Runner/GoogleService-Info.plist`, `android/app/google-services.json`, `ios/Runner/Info.plist` |
 
 **Nothing ties the two together**, and that is the central hazard of the whole
-system: `env/prod.json` beside a *dev* `GoogleService-Info.plist` compiles,
+system: `env_assets/prod/env.json` beside a *dev* `GoogleService-Info.plist` compiles,
 installs, launches, and writes into the wrong Firestore. Every guard in Part B
 exists because of this one gap.
 
@@ -35,40 +35,16 @@ closes it before a build exists. Neither replaces the other.
 
 ### A2. `env_assets/` — the local source of truth
 
-A gitignored folder holding your own copies, one set per flavor:
+A gitignored folder, one subfolder per flavor and one for fastlane. `packages/script-tools/README.md` draws it and says where each file goes. What must hold:
 
-```
-env_assets/
-  dev.json                          prod.json
-  dev-google-services.json          prod-google-services.json
-  dev-GoogleService-Info.plist      prod-GoogleService-Info.plist
-  dev-Info.plist                    prod-Info.plist
-  dev-function.env                  prod-function.env
-  fastlane.env                      (one, both flavors)
-```
-
-`packages/script-tools/flutter/prepare_env.sh <dev|prod>` copies them where the build reads them. Its
-contract:
-
-1. **Only the flavor named is installed** (owner's rule): `dev` writes
-   `env/dev.json` and never touches `env/prod.json`. A checkout carries the keys
-   of the environment it is building, not both.
-   - `fastlane.env` → `ios/fastlane/.env` is the one exception, written every
-     run, because the six credentials in it carry no flavor: one bundle id, one
-     match repo, one App Store Connect key serve both environments.
-   - `<flavor>-function.env` lands on `functions/.env`, the Cloud Functions
-     config the Firebase CLI reads **at deploy time** — `WEATHERKIT_*`. Copying
-     it changes nothing until the next deploy, which is why the script says so
-     on the way out.
-2. **Destinations carry no `dev-`/`prod-` prefix.** Those exact paths are what
-   the google-services gradle plugin and the Runner target read; a prefixed
-   copy beside them is a file nothing opens.
-3. **Check every source first, copy after.** A run that dies on the third file
-   leaves a tree half one environment and half the other, and nothing on disk
-   says so.
-4. **It copies bytes and never reads them.** Same rule as the agent's: secrets
-   are not to be printed.
-5. One make target per flavor: `make env-dev`, `make env-prod`.
+| Rule | Why |
+|---|---|
+| Only the flavor named is installed | A checkout carries the keys of the environment it builds |
+| `env.json` is read in place | One copy of the keys, not two |
+| Destinations carry no flavor | They are the exact paths gradle and the Runner target read |
+| Every source is checked before any copy | A run that stops halfway leaves a tree half one flavor, and nothing says so |
+| Bytes are copied, never read | Secrets are not printed |
+| `fastlane/` has no flavor | One bundle id, one match repo, one App Store Connect key |
 
 ### A3. `AppEnv` — the only place the environment is read
 
@@ -104,8 +80,6 @@ Three properties worth copying verbatim:
 ### A4. The gitignore contract
 
 ```
-env/*.json
-!env/*.example.json
 ios/Runner/GoogleService-Info.plist
 android/app/google-services.json
 env_assets/
@@ -115,18 +89,14 @@ ios/fastlane/.env*
 ios/fastlane/*.p8
 ```
 
-**Commit key-only `*.example.json` templates.** They make "which keys exist"
-answerable without any value being read, and setup copies them into place for
-a fresh clone so the app at least builds and fails with a named key rather
-than with a Firebase stack trace.
+`make setup-env` writes blank templates, and `make check-env` names what is still blank, so no template is committed.
 
 ### A5. Setup
 
-Exactly two entry points — `set-up` and `deep-set-up` (the latter also clears
+Exactly two entry points — `setup` and `setup-deep` (the latter also clears
 the native build cache, which costs a cold build, hence separate). Setup
 **wipes first, unconditionally**: it is the one answer to "it built yesterday
-and not today". Its env step copies each missing `env/<flavor>.json` from its
-template and says loudly which files it created.
+and not today".
 
 ### A6. The runtime flavour check
 
@@ -227,7 +197,7 @@ archive made by any of them carries empty config and dies at runtime on
 `[core/no-app] No Firebase App '[DEFAULT]' has been created` — a crash naming
 nothing to do with the missing flag.
 
-The script also: fails early if `env/<flavor>.json` or the plist is missing
+The script also: fails early if `env_assets/<flavor>/env.json` or the plist is missing
 (existence only, never contents); **wipes `build/ios/ipa` before every build**,
 so the glob afterwards matches exactly one file and it is the one just built;
 and prints the version from the version file rather than accepting a
@@ -314,7 +284,7 @@ Steps, in the order that matters:
 1. Checkout with submodules, then follow the submodule's branch.
 2. Git identity for the bump commit → the bot, not whoever pressed the button.
 3. Xcode, Flutter (pinned), task runner (pinned).
-4. **Write `env/<flavor>.json` from a secret** with a `case`, never a
+4. **Write `env_assets/<flavor>/env.json` from a secret** with a `case`, never a
    `${{ a && b || c }}` ternary — that falls through to the second branch when
    the first secret is merely *empty*, silently building prod with dev config.
 5. **Write the plist from a base64 secret**, then `plutil -lint` it: a
@@ -355,10 +325,8 @@ writes, so a token that can write grants an ability nothing uses.
 
 ## Part D — Standing this up in a new project
 
-1. `env/` with `dev.example.json` / `prod.example.json` committed, the real
-   files ignored; `AppEnv` with its required-key list and the `main()` assert.
-2. Add the `script-tools` submodule and the two-line `Makefile` (its README); create `env_assets/` on
-   your machine and put the real files in it.
+1. Add the `script-tools` submodule and the `Makefile` (its README), then `make setup-env` and fill in `env_assets/`.
+2. `AppEnv` with its required-key list and the `main()` assert.
 3. `flutter/build_ipa.sh` from it, and the rule that no one ever archives from Xcode
    written into the commands doc the same day.
 4. App Store Connect API key (App Manager role, **downloadable once**), the

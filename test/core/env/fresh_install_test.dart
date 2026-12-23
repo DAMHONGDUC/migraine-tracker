@@ -59,7 +59,7 @@ void main() {
 
       expect(
         await container.read(freshInstallProvider.future),
-        SdFreshInstallOutcome.update,
+        SDFreshInstallOutcome.update,
       );
 
       expect(store.getBool(PrefsKeyConstant.onboardingCompleted), isTrue);
@@ -84,7 +84,7 @@ void main() {
 
       expect(
         await container.read(freshInstallProvider.future),
-        SdFreshInstallOutcome.normalLaunch,
+        SDFreshInstallOutcome.normalLaunch,
       );
 
       expect(store.getBool(PrefsKeyConstant.onboardingCompleted), isTrue);
@@ -106,7 +106,7 @@ void main() {
 
       expect(
         await container.read(freshInstallProvider.future),
-        SdFreshInstallOutcome.reinstall,
+        SDFreshInstallOutcome.reinstall,
       );
 
       expect(store.getKeys(), isEmpty);
@@ -127,7 +127,7 @@ void main() {
 
       expect(
         await container.read(freshInstallProvider.future),
-        SdFreshInstallOutcome.environmentChanged,
+        SDFreshInstallOutcome.environmentChanged,
       );
 
       expect(store.getKeys(), isEmpty);
@@ -147,7 +147,7 @@ void main() {
 
         expect(
           await container.read(freshInstallProvider.future),
-          SdFreshInstallOutcome.firstInstall,
+          SDFreshInstallOutcome.firstInstall,
         );
 
         expect(store.getKeys(), isEmpty);

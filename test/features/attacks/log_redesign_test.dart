@@ -1,7 +1,10 @@
+import 'package:flutter/rendering.dart' show Rect;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/intensity_step.dart';
+import 'package:migraine_tracker/features/attacks/presentation/widgets/log_step_bar.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/saved_step.dart';
 import 'package:migraine_tracker/features/weather/domain/entities/weather_snapshot.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -59,6 +62,55 @@ void main() {
 
     await finishTest(tester);
   });
+
+  testWidgets(
+    'the button under each step stays in the gutters, clear of the step bar',
+    (tester) async {
+      await pumpApp(tester);
+      await openLog(tester);
+
+      void expectClear(String label) {
+        final Rect button = tester.getRect(
+          find.widgetWithText(SDButton, label),
+        );
+        final double width =
+            tester.view.physicalSize.width / tester.view.devicePixelRatio;
+
+        expect(
+          button.left,
+          greaterThanOrEqualTo(SDDimension.gutter),
+          reason: label,
+        );
+        expect(
+          button.right,
+          lessThanOrEqualTo(width - SDDimension.gutter),
+          reason: label,
+        );
+        expect(
+          button.bottom,
+          lessThanOrEqualTo(tester.getTopLeft(find.byType(LogStepBar)).dy),
+          reason: label,
+        );
+      }
+
+      expectClear('It started earlier');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(IntensityStep),
+          matching: find.text('7'),
+        ),
+      );
+      await settle(tester);
+      expectClear('Save now');
+      await tester.tap(find.text('Right temple'));
+      await tester.pump();
+      await tester.tap(find.text('Next'));
+      await settle(tester);
+      expectClear('Save now');
+
+      await finishTest(tester);
+    },
+  );
 
   testWidgets('the saved step reads back what was written', (tester) async {
     await pumpApp(tester);

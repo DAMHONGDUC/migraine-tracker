@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
+import '../../../../core/theme/app_padding.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 
 /// The shape of an analysis that has not been computed yet.
 ///
@@ -18,13 +21,13 @@ class InsightBodySkeleton extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SdSkeletonV2.line(),
-        SizedBox(height: SdSkeletonV2.lineGap),
-        SdSkeletonV2.line(fraction: 0.6),
-        SizedBox(height: SdSpacingConstant.h16),
-        SdSkeletonV2(height: SdSpacingConstant.h44),
-        SizedBox(height: SdContentPaddingV2.listItemGap),
-        SdSkeletonV2(height: SdSpacingConstant.h44),
+        const AppSkeletonLine(),
+        SizedBox(height: AppSkeletonLine.gap),
+        const AppSkeletonLine(fraction: 0.6),
+        SizedBox(height: SDSpacingConstant.h16),
+        SDSkeleton(height: SDSpacingConstant.h44),
+        SizedBox(height: AppPadding.listItemGap),
+        SDSkeleton(height: SDSpacingConstant.h44),
       ],
     );
   }

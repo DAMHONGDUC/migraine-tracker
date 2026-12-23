@@ -35,7 +35,7 @@ class ReviewPromptController {
         attackAt: attackAt,
       );
 
-      SdLogger.info(LogTagConstant.review, 'Alert hit checked', {
+      SDLogger.info(LogTagConstant.review, 'Alert hit checked', {
         'alertAt': alert.occurredAt.toUtc().toIso8601String(),
         'hit': hit,
       });
@@ -43,7 +43,7 @@ class ReviewPromptController {
 
       await _consider(ReviewMoment.correctAlert);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.review,
         'Alert hit check failed',
         error: error,
@@ -54,7 +54,7 @@ class ReviewPromptController {
 
   /// Asks the platform when [ReviewPromptPolicy] allows it, and records the ask either way it lands.
   Future<void> _consider(ReviewMoment moment) async {
-    SdLogger.action(LogTagConstant.review, 'Review moment', moment.name);
+    SDLogger.action(LogTagConstant.review, 'Review moment', moment.name);
     try {
       final DateTime now = DateTime.now().toUtc();
       final ReviewPromptState state = await _ref
@@ -62,7 +62,7 @@ class ReviewPromptController {
           .read();
       final bool allowed = _policy.shouldAsk(state, now: now);
 
-      SdLogger.info(LogTagConstant.review, 'Review prompt considered', {
+      SDLogger.info(LogTagConstant.review, 'Review prompt considered', {
         'moment': moment.name,
         'askCount': state.askCount,
         'lastAskedAt': state.lastAskedAt?.toIso8601String(),
@@ -78,7 +78,7 @@ class ReviewPromptController {
       await _ref.read(reviewPromptStoreProvider).recordAsked(now);
       AppAnalytics.logReviewPromptRequested(moment: moment.name);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.review,
         'Review prompt failed',
         error: error,

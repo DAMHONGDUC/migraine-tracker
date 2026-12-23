@@ -31,7 +31,7 @@ class NotificationsController {
 
       await _ref.read(notificationRepositoryProvider).addMissing(occurrences);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notifications,
         'Materialising reminder notifications failed',
         error: error,
@@ -51,7 +51,7 @@ class NotificationsController {
         <AppNotification>[alert],
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notifications,
         'Recording a pushed alert failed',
         error: error,
@@ -73,7 +73,7 @@ class NotificationsController {
         <AppNotification>[alert],
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notifications,
         'Reconciling the last pressure alert failed',
         error: error,
@@ -84,7 +84,7 @@ class NotificationsController {
 
   /// The row a tapped reminder notification leads to, or null when there is none to open.
   Future<String?> reminderTapTarget(String reminderId) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.notifications,
       'Open tapped reminder',
       reminderId,
@@ -98,7 +98,7 @@ class NotificationsController {
 
       return latest?.id;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notifications,
         'Opening a tapped reminder failed',
         error: error,
@@ -113,7 +113,7 @@ class NotificationsController {
     final AppNotification? alert = PressureAlertMapper.fromData(data);
 
     if (alert == null) return null;
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.notifications,
       'Open tapped alert',
       alert.id,
@@ -125,13 +125,13 @@ class NotificationsController {
 
   /// Called when one notification's detail screen opens — the only thing that counts as reading it.
   Future<void> markRead(String id) async {
-    SdLogger.action(LogTagConstant.notifications, 'Mark notification read', id);
+    SDLogger.action(LogTagConstant.notifications, 'Mark notification read', id);
     try {
       await _ref
           .read(notificationRepositoryProvider)
           .markRead(id, DateTime.now().toUtc());
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.notifications,
         'Marking a notification read failed',
         error: error,

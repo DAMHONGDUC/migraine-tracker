@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../features/auth/providers.dart';
 import '../../../l10n/gen/app_localizations.dart';
@@ -9,6 +9,7 @@ import '../../extensions/context_extensions.dart';
 import '../../router/app_router.dart';
 import '../../router/navigation_utils.dart';
 import '../../theme/app_icon_constant.dart';
+import '../../theme/app_theme_context.dart';
 import '../settings_tile.dart';
 
 /// Offers sign-in, or — once there is an account — a way into the account tab,
@@ -37,9 +38,9 @@ class AccountSection extends ConsumerWidget {
         icon: AppIconConstant.account,
         title: l10n.settingsAccountSignIn,
         // The same muted tag the alerts row wears when it is off: a state that is not on has no colour to earn.
-        valueTag: SdTagV2(
+        valueTag: SDTagPill(
           label: l10n.settingsAccountSignedOut,
-          color: context.colorScheme.onSurfaceVariant,
+          color: context.palette.muted,
         ),
         onTap: () => NavigationUtils.toLogin(context),
       );
@@ -50,7 +51,7 @@ class AccountSection extends ConsumerWidget {
       icon: AppIconConstant.account,
       title: l10n.settingsAccount,
       // The accent, against the off state's grey: the two tags are the same shape, so colour is what tells them apart at a glance.
-      valueTag: SdTagV2(label: l10n.settingsAccountSignedIn),
+      valueTag: SDTagPill(label: l10n.settingsAccountSignedIn),
       onTap: () => context.pushNamed(AppRoutes.account.name),
     );
   }

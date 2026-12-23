@@ -16,22 +16,18 @@ class _PageScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV2.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SdIconV2(
-            icon: icon,
-            size: AppIconSize.xxLarge,
-            color: context.colorScheme.primary,
-          ),
-          SizedBox(height: SdSpacingConstant.h24),
-          Text(title, style: AppTextStyle.headlineMedium.w600),
-          SizedBox(height: SdSpacingConstant.h12),
+          SDIcon(icon, size: SDIconSize.hero, color: context.palette.primary),
+          SizedBox(height: SDSpacingConstant.h24),
+          Text(title, style: AppTextStyle.titleLarge.w600),
+          SizedBox(height: SDSpacingConstant.h12),
           Text(body, style: AppTextStyle.bodyLarge.secondary),
           if (footer != null) ...[
-            SizedBox(height: SdSpacingConstant.h24),
+            SizedBox(height: SDSpacingConstant.h24),
             footer!,
           ],
         ],

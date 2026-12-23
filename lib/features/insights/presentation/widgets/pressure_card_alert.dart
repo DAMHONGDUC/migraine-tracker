@@ -35,7 +35,7 @@ class _AlertControls extends ConsumerWidget {
             onTap: () => NavigationUtils.toPaywall(context, ref),
             trailing: const PremiumBadge(),
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           Text(
             l10n.weatherAlertLockedBody,
             style: AppTextStyle.bodySmall.secondary,
@@ -46,7 +46,10 @@ class _AlertControls extends ConsumerWidget {
 
     ref.listen(alertsControllerProvider, (_, AsyncValue<AlertsSettings> next) {
       if (next.hasError && !next.isLoading) {
-        SdSnackBarUtilsV2.error(context, _errorMessage(l10n, next.error));
+        SDNotice(
+          message: _errorMessage(l10n, next.error),
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     });
 
@@ -76,16 +79,12 @@ class _AlertControls extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               AlertSummaryTag(settings: settings),
-              SizedBox(width: SdSpacingConstant.w4),
-              SdIconV2(
-                icon: AppIconConstant.disclosure,
-                size: AppIconSize.small,
-                color: context.colorScheme.onSurfaceVariant,
-              ),
+              SizedBox(width: SDSpacingConstant.w4),
+              SDIcon(AppIconConstant.disclosure, color: context.palette.muted),
             ],
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         Text(
           // Only while it is actually on: read under an off switch it describes something that is not happening.
           settings.enabled
@@ -97,11 +96,11 @@ class _AlertControls extends ConsumerWidget {
         ),
         // Said before the tap, never as an error after it: the push path needs an account (see `lib/features/alerts/CLAUDE.md`), and meeting that on the way out of a switch reads as a bug.
         if (!settings.enabled && !ref.watch(isSignedInProvider)) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           Text(
             l10n.alertsNeedsSignIn,
             style: AppTextStyle.bodySmall.copyWith(
-              color: context.colorScheme.onSurfaceVariant,
+              color: context.palette.muted,
             ),
           ),
         ],
@@ -129,7 +128,7 @@ class _AlertRow extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Fixed, so the row keeps its height whatever it holds.
-  static double get height => SdSpacingConstant.h44;
+  static double get height => SDSpacingConstant.h44;
 
   @override
   Widget build(BuildContext context) {
@@ -138,12 +137,8 @@ class _AlertRow extends StatelessWidget {
       constraints: BoxConstraints(minHeight: height),
       child: Row(
         children: <Widget>[
-          SdIconV2(
-            icon: icon,
-            size: AppIconSize.medium,
-            color: context.colorScheme.onSurfaceVariant,
-          ),
-          SizedBox(width: SdSpacingConstant.w12),
+          SDIcon(icon, size: SDIconSize.large, color: context.palette.muted),
+          SizedBox(width: SDSpacingConstant.w12),
           Expanded(
             child: Text(
               title,
@@ -152,7 +147,7 @@ class _AlertRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          SizedBox(width: SdSpacingConstant.w8),
+          SizedBox(width: SDSpacingConstant.w8),
           trailing,
         ],
       ),
@@ -160,7 +155,7 @@ class _AlertRow extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+      borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
       child: row,
     );
   }

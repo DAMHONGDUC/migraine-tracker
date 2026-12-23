@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../core/widgets/app_time_picker_sheet.dart';
 import '../../../../../core/widgets/settings_tile.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
@@ -29,7 +31,10 @@ class CheckInReminderScreen extends ConsumerWidget {
 
     // Refused by the OS: the app's switch is off, and the user needs to know where the refusal came from.
     if (value && !on && context.mounted) {
-      SdSnackBarUtilsV2.error(context, context.l10n.checkInReminderDenied);
+      SDNotice(
+        message: context.l10n.checkInReminderDenied,
+        kind: SDNoticeKind.error,
+      ).show(context);
     }
   }
 
@@ -55,18 +60,19 @@ class CheckInReminderScreen extends ConsumerWidget {
       checkInReminderControllerProvider,
     );
 
-    return SdScaffoldV2(
-      title: Text(l10n.checkInReminderTile, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: l10n.checkInReminderTile),
       body: ListView(
         // Full-bleed: both rows are ListTiles, which inset themselves.
-        padding: SdContentPaddingV2.fullBleed(context),
+        padding: AppPadding.fullBleed(context),
         children: <Widget>[
           SettingsTile(
             icon: AppIconConstant.dailyLog,
             title: l10n.checkInReminderSwitch,
-            trailing: SdSwitcherV2(
+            trailing: SDSwitch(
               value: settings.enabled,
               onChanged: (bool value) => _toggle(context, ref, value),
+              semanticLabel: l10n.checkInReminderSwitch,
             ),
             // The whole row flips it, not just the switch — the same as every
             // other switch row in the app.
@@ -81,11 +87,9 @@ class CheckInReminderScreen extends ConsumerWidget {
             value: DateTimeUtils.hhmm(settings.hour, settings.minute),
             onTap: () => _pickTime(context, ref),
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: SdContentPaddingV2.horizontal,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
             child: Text(
               l10n.checkInReminderTileBody,
               style: AppTextStyle.bodySmall.secondary,

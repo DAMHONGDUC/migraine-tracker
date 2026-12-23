@@ -28,16 +28,16 @@ App Store: [https://apps.apple.com/us/app/baroease-migraine-tracker/id6797143362
 ```bash
 git clone --recurse-submodules <url>
 cd migraine_tracker
-make set-up
+make setup
 ```
 
 `--recurse-submodules` is not optional. Every script lives in the
 `packages/script-tools` submodule and the widgets in
-`packages/flutter-system-design-kit`, so a clone without them has nothing to
+`packages/mobile-system-design-kit`, so a clone without them has nothing to
 run — recover with `git submodule update --init --recursive`.
 
-`set-up` restores submodules, dependencies, generated code and native setup. It
-also creates missing key-only files from `env/*.example.json`.
+`setup` restores submodules, dependencies, generated code and native setup. `make setup-env` creates
+`env_assets/` with blank templates.
 
 Real configuration is gitignored. Put local source files in `env_assets/`, then
 install one environment:
@@ -50,28 +50,26 @@ make env-prod
 
 A release does this itself, so this is only for switching a checkout by hand.
 
-Never print or commit files from `env/`, `env_assets/`,
+Never print or commit files from `env_assets/`,
 `ios/Flutter/Generated.xcconfig` or native Firebase configuration.
 
 ## Commands
 
 `make` lists every target. Each one runs a script in
-`packages/script-tools/flutter/` (the `Makefile` includes its `flutter.mk`).
+`packages/script-tools/flutter/` (the `Makefile` includes `common/commands.mk`).
 
 | Command | Purpose |
 |---|---|
-| `make set-up` | Clean and restore a normal checkout |
-| `make deep-set-up` | Also clear Xcode DerivedData |
+| `make setup` | Clean and restore a normal checkout |
+| `make setup-deep` | Also clear Xcode DerivedData |
 | `make gen` | Generate localization and Drift code |
 | `make analyze` | The CI analyzer, zero findings allowed |
 | `make test TEST=<path>` | Tests for one file or folder |
 | `make env-dev` / `env-prod` | Install one environment's configuration |
-| `make deploy-dev` / `deploy-prod` | Rules, indexes and functions; `ONLY=rules\|functions` |
-| `make build-ipa-dev` / `build-ipa-prod` | Build the IPA and nothing else |
-| `make release-dev` / `release-prod` | Full release: config, deploy, TestFlight; `NOTE="..."` |
-| `make upload-ipa-dev` / `upload-ipa-prod` | Re-upload the built IPA when only the upload failed |
-| `make app-icon` / `app-icon-strip-marker` | Regenerate icons / strip the artwork's watermark |
-| `flutter run --dart-define-from-file=env/dev.json` | Run the development app |
+| `make deploy-be-dev` / `deploy-be-prod` | Rules, indexes and functions; `ONLY=rules\|functions` |
+| `make release-ios-dev` / `release-ios-prod` | Config, build, TestFlight; `NOTE="..."`, `ONLY=build\|upload` |
+| `make icon` | Regenerate icons; `STRIP=1` erases the artwork's watermark |
+| `make run-dev` | Run the development app |
 
 Run only tests related to the change:
 
@@ -85,10 +83,10 @@ Do not use the full test suite as change verification.
 
 One command per environment, three steps: install that environment's
 configuration, deploy its Firebase side, then build and upload to TestFlight. It
-does not set up first — run `make set-up` yourself when the tree needs it.
+does not set up first — run `make setup` yourself when the tree needs it.
 
 ```sh
-make release-dev
+make release-ios-dev
 ```
 
 ```sh
@@ -116,7 +114,7 @@ See [`docs/release/PIPELINE.md`](docs/release/PIPELINE.md) for the flow and
 | `lib/features/` | Feature-based app code |
 | `lib/l10n/` | Seven ARB localization files |
 | `functions/` | Firebase Cloud Functions |
-| `packages/flutter-system-design-kit/` | Design-system git submodule; the app depends on its `system_design_core` and `system_design_v2` packages |
+| `packages/mobile-system-design-kit/` | Design-system git submodule; the app depends on its `system_design`, `system_design_charts` and `system_design_core` packages |
 | `packages/script-tools/` | Shared scripts submodule; `flutter/` is what `make` runs |
 | `test/features/` | Tests mirroring app features |
 

@@ -11,7 +11,7 @@ still missing.
 | App Store Connect API key | Read build numbers, upload the IPA | `.p8` under `~/.appstoreconnect/private_keys/` | `ASC_KEY_CONTENT` (base64) |
 | Fine-grained PAT | Clone the private certificates repo | base64 in `ios/fastlane/.env` | `MATCH_GIT_BASIC_AUTHORIZATION` |
 | match passphrase | Decrypt the certificate | `ios/fastlane/.env` | `MATCH_PASSWORD` |
-| `env/*.json` | Firebase and RevenueCat config | `env/dev.json`, `env/prod.json` | `ENV_DEV_JSON`, `ENV_PROD_JSON` |
+| `env_assets/*/env.json` | Firebase and RevenueCat config | `env_assets/dev/env.json`, `env_assets/prod/env.json` | `ENV_DEV_JSON`, `ENV_PROD_JSON` |
 | `GoogleService-Info.plist` | Firebase's own iOS config, a build input | `ios/Runner/GoogleService-Info.plist` | `GOOGLE_SERVICE_INFO_PLIST_DEV`, `GOOGLE_SERVICE_INFO_PLIST_PROD` (base64) |
 
 On the Mac the last two rows are laid down together — with
@@ -99,7 +99,7 @@ Three details in that snippet, each of which has already cost a failed run:
 ## `ios/fastlane/.env`
 
 Read automatically by fastlane, gitignored by `ios/fastlane/.env*`, and laid
-down by `packages/script-tools/flutter/prepare_env.sh dev|prod` from `env_assets/fastlane.env` — one
+down by `packages/script-tools/flutter/prepare_env.sh dev|prod` from `env_assets/fastlane/fastlane.env` — one
 copy for both flavors, because nothing in it differs between them. Six keys:
 
 ```
@@ -126,7 +126,7 @@ exists to catch.
 
 Firebase console → the iOS app → download. It belongs at
 `ios/Runner/GoogleService-Info.plist` and is gitignored, so a CI checkout does
-not have it — and unlike `env/*.json` it is a **build input** of the Runner
+not have it — and unlike `env_assets/*/env.json` it is a **build input** of the Runner
 target, listed in the pbxproj's Resources. Missing, it does not degrade
 anything at runtime; the archive itself fails, after the full compile:
 

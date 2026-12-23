@@ -33,7 +33,7 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
   void _select(int index) {
     if (index == _selected) return;
 
-    SdLogger.action(LogTagConstant.weatherCard, 'Weather day', index);
+    SDLogger.action(LogTagConstant.weatherCard, 'Weather day', index);
     setState(() => _selected = index);
   }
 
@@ -44,11 +44,11 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
     // Today is returned untouched, so day 0 keeps the live reading rather than being rebuilt from its own forecast.
     final WeatherCardData day = args.data.dayAt(_selected);
 
-    return SdScaffoldV2(
-      title: Text(args.title, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: args.title),
       body: Padding(
-        // `SdScaffoldV2` deliberately pads nothing.
-        padding: SdContentPaddingV2.screen(context),
+        // `SDScaffold` deliberately pads nothing.
+        padding: AppPadding.screen(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -61,13 +61,13 @@ class _WeatherDetailScreenState extends State<WeatherDetailScreen> {
                 const WeatherAttribution(),
               ],
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             _Headline(data: day),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             _MetricGrid(metrics: _metrics(l10n, day)),
             // - absent for an attack's snapshot,.
             if (args.data.days.isNotEmpty) ...<Widget>[
-              SizedBox(height: SdSpacingConstant.h20),
+              SizedBox(height: SDSpacingConstant.h20),
               Expanded(
                 child: _RainfallForecast(
                   days: args.data.days,

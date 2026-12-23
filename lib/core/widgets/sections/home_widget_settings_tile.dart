@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../features/home_widget/providers.dart';
 import '../../extensions/context_extensions.dart';
 import '../../theme/app_icon_constant.dart';
-import '../../theme/app_icon_size.dart';
 import '../../theme/app_text_style.dart';
 
 /// Settings switch for the home-screen widget.
@@ -18,7 +17,10 @@ class HomeWidgetSettingsTile extends ConsumerWidget {
     } catch (_) {
       // The controller already logged it; the user needs the outcome.
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(context, context.l10n.homeWidgetFailed);
+        SDNotice(
+          message: context.l10n.homeWidgetFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     }
   }
@@ -28,9 +30,9 @@ class HomeWidgetSettingsTile extends ConsumerWidget {
     if (!ref.watch(homeWidgetSupportedProvider)) return const SizedBox.shrink();
 
     return SwitchListTile(
-      secondary: SdIconV2(
-        icon: AppIconConstant.homeWidget,
-        size: AppIconSize.medium,
+      secondary: const SDIcon(
+        AppIconConstant.homeWidget,
+        size: SDIconSize.large,
       ),
       title: Text(
         context.l10n.homeWidgetSettingsTitle,

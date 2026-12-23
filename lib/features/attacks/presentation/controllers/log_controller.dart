@@ -170,7 +170,7 @@ class LogController extends Notifier<LogFlowState> {
     List<HeadRegion>? regions,
   }) async {
     final attack = Attack(
-      id: SdId.unique(),
+      id: SDId.unique(),
       startedAt: state.startedAt ?? DateTime.now().toUtc(),
       intensity: state.intensity!,
       // Empty is a real answer from [saveNow]: the areas were never picked, and an attack with no location is better than no attack.
@@ -181,7 +181,7 @@ class LogController extends Notifier<LogFlowState> {
 
     try {
       await ref.read(attackRepositoryProvider).insert(attack);
-      SdLogger.action(LogTagConstant.attackLog, 'Attack logged', {
+      SDLogger.action(LogTagConstant.attackLog, 'Attack logged', {
         'intensity': attack.intensity,
         'regions': attack.regions.length,
         'medication': medicationName,
@@ -202,7 +202,7 @@ class LogController extends Notifier<LogFlowState> {
       );
       state = LogFlowState(savedId: attack.id, step: LogStep.saved);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackLog,
         'Attack log failed',
         error: error,

@@ -66,7 +66,7 @@ class _Pending extends StatelessWidget {
           ),
           style: AppTextStyle.titleSmall,
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         Text(
           l10n.factorsPendingBody,
           style: AppTextStyle.bodySmall.copyWith(
@@ -111,7 +111,7 @@ class _Group extends StatelessWidget {
           _heading(l10n),
           style: AppTextStyle.titleSmall.copyWith(color: _colorOf()),
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         for (final FactorAssociation association in associations)
           _Row(association: association),
       ],
@@ -132,7 +132,7 @@ class _Row extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: SdSpacingConstant.h8),
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

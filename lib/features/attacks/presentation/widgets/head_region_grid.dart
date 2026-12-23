@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/log_flow_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -25,10 +25,10 @@ class HeadRegionGrid extends StatelessWidget {
   final ValueChanged<HeadRegion> onToggle;
 
   /// The shortest a tile may be: two lines of label.
-  static double get _tileHeight => SdSpacingConstant.h38;
+  static double get _tileHeight => SDSpacingConstant.h38;
 
   /// And the tallest.
-  static double get _tileHeightMax => SdSpacingConstant.h56;
+  static double get _tileHeightMax => SDSpacingConstant.h56;
 
   /// Rows in the roomiest view — the front's eleven areas.
   static int get _rows => HeadView.values
@@ -41,11 +41,11 @@ class HeadRegionGrid extends StatelessWidget {
 
   /// The least height the grid takes, whichever view is showing.
   static double get reservedHeight =>
-      _rows * _tileHeight + (_rows - 1) * SdSpacingConstant.h6;
+      _rows * _tileHeight + (_rows - 1) * SDSpacingConstant.h6;
 
   /// The most it can usefully take, past which the tiles stop growing.
   static double get maxHeight =>
-      _rows * _tileHeightMax + (_rows - 1) * SdSpacingConstant.h6;
+      _rows * _tileHeightMax + (_rows - 1) * SDSpacingConstant.h6;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +53,7 @@ class HeadRegionGrid extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double spacing = SdSpacingConstant.h6;
+        final double spacing = SDSpacingConstant.h6;
         // Whatever height it is handed goes into the tiles, never a gap under them.
         final double byHeight =
             (constraints.maxHeight - (_rows - 1) * spacing) / _rows;
@@ -65,16 +65,18 @@ class HeadRegionGrid extends StatelessWidget {
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: LogFlowConstant.locationOptionsPerRow,
             mainAxisSpacing: spacing,
-            crossAxisSpacing: SdSpacingConstant.w8,
+            crossAxisSpacing: SDSpacingConstant.w8,
             // A row height, not an aspect ratio: the tile is one label, so its height has nothing to do with the screen's width.
             mainAxisExtent: byHeight.clamp(_tileHeight, _tileHeightMax),
           ),
           itemCount: regions.length,
-          itemBuilder: (BuildContext context, int index) => _RegionTile(
-            region: regions[index],
-            selected: selected.contains(regions[index]),
-            onTap: () => onToggle(regions[index]),
-          ),
+          itemBuilder: (BuildContext context, int index) {
+            return _RegionTile(
+              region: regions[index],
+              selected: selected.contains(regions[index]),
+              onTap: () => onToggle(regions[index]),
+            );
+          },
         );
       },
     );
@@ -98,22 +100,21 @@ class _RegionTile extends StatelessWidget {
     final Color color = selected ? AppColors.primary : AppColors.textSecondary;
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
-      label: region.label(l10n),
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: region.label(l10n),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w8),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w8),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.14)
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
             border: Border.all(
               color: selected
                   ? AppColors.primary

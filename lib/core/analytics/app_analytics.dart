@@ -298,9 +298,9 @@ abstract final class AppAnalytics {
 
     try {
       await send();
-      SdLogger.debug(LogTagConstant.analytics, '📊 $description');
+      SDLogger.debug(LogTagConstant.analytics, '📊 $description');
     } catch (error) {
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.analytics,
         'Analytics failed',
         '$description — $error',

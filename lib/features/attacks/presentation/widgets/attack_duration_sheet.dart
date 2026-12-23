@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/attack_duration_constant.dart';
 import '../../../../core/constants/log_flow_constant.dart';
@@ -8,6 +8,7 @@ import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/duration_label.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../core/utils/date_time_utils.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import 'attack_option_tile.dart';
 
 /// Records how long an attack lasted, after the fact: a preset tap answers at once, or hours and minutes typed in commit from the pinned button.
@@ -30,9 +31,7 @@ class _AttackDurationSheetState extends State<AttackDurationSheet> {
   static const int _hoursDigits = 3;
   static const int _minutesDigits = 2;
 
-  late final Duration? _recorded = widget.endedAt?.difference(
-    widget.startedAt,
-  );
+  late final Duration? _recorded = widget.endedAt?.difference(widget.startedAt);
   late final TextEditingController _hours = TextEditingController(
     text: _recorded == null ? '' : '${DateTimeUtils.splitHm(_recorded).$1}',
   );
@@ -72,9 +71,8 @@ class _AttackDurationSheetState extends State<AttackDurationSheet> {
     );
     final Duration? typed = _typed;
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.attackDurationSheetTitle,
-      closeTooltip: l10n.commonClose,
       // Save for a first answer, Update over a recorded one; only the typed boxes commit here — a preset tap already has.
       confirmLabel: _recorded == null ? l10n.commonSave : l10n.commonUpdate,
       onConfirm: typed == null ? null : () => _pick(typed),
@@ -94,7 +92,7 @@ class _AttackDurationSheetState extends State<AttackDurationSheet> {
                 onTap: () => _pick(sinceStart),
               ),
             ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           GridView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
@@ -102,8 +100,8 @@ class _AttackDurationSheetState extends State<AttackDurationSheet> {
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: LogFlowConstant.optionsPerRow,
-              mainAxisSpacing: SdSpacingConstant.h8,
-              crossAxisSpacing: SdSpacingConstant.w8,
+              mainAxisSpacing: SDSpacingConstant.h8,
+              crossAxisSpacing: SDSpacingConstant.w8,
               mainAxisExtent: AttackOptionTile.height,
             ),
             itemCount: AttackDurationConstant.options.length,
@@ -117,9 +115,9 @@ class _AttackDurationSheetState extends State<AttackDurationSheet> {
               );
             },
           ),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(l10n.attackDurationCustomTitle, style: AppTextStyle.titleSmall),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -131,7 +129,7 @@ class _AttackDurationSheetState extends State<AttackDurationSheet> {
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-              SizedBox(width: SdSpacingConstant.w8),
+              SizedBox(width: SDSpacingConstant.w8),
               Expanded(
                 child: _DurationField(
                   controller: _minutes,
@@ -145,13 +143,13 @@ class _AttackDurationSheetState extends State<AttackDurationSheet> {
               ),
             ],
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           // Only offered once there is something to take back — a "clear" on a field that was never set says nothing.
           if (widget.endedAt != null)
-            SdButtonV2(
-              variant: SdButtonVariantV2.text,
-              onPressed: () => Navigator.of(context).pop((endedAt: null)),
+            SDButton(
               label: l10n.attackDurationNotRecorded,
+              variant: SDButtonVariant.secondary,
+              onPressed: () => Navigator.of(context).pop((endedAt: null)),
             ),
         ],
       ),
@@ -180,7 +178,7 @@ class _DurationField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdTextFieldV2(
+    return SDTextField(
       controller: controller,
       label: label,
       errorText: errorText,
@@ -198,9 +196,5 @@ class _DurationField extends StatelessWidget {
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension AttackDurationSheetExt on AttackDurationSheet {
   Future<({DateTime? endedAt})?> show(BuildContext context) =>
-      showSdBottomSheetV2<({DateTime? endedAt})>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<({DateTime? endedAt})>(context, sheet: this);
 }

@@ -35,7 +35,7 @@ class ExportController {
     ExportKind kind, {
     DoctorReportStrings? reportStrings,
   }) async {
-    SdLogger.action(LogTagConstant.export, 'Create export', kind.name);
+    SDLogger.action(LogTagConstant.export, 'Create export', kind.name);
     try {
       final DateTime now = DateTime.now();
       final List<Attack> attacks = await _ref
@@ -51,7 +51,7 @@ class ExportController {
           .read(exportFileStoreProvider)
           .write(filename: filename, bytes: bytes);
       final ExportRecord record = ExportRecord(
-        id: SdId.unique(),
+        id: SDId.unique(),
         kind: kind,
         filename: filename,
         filePath: stored.path,
@@ -64,7 +64,7 @@ class ExportController {
 
       return record;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.export,
         'Create export failed',
         error: error,
@@ -76,7 +76,7 @@ class ExportController {
 
   /// Hands an existing export to the system share sheet.
   Future<void> share(ExportRecord record) async {
-    SdLogger.action(LogTagConstant.export, 'Share export', record.kind.name);
+    SDLogger.action(LogTagConstant.export, 'Share export', record.kind.name);
     AppAnalytics.logExportShared(format: record.kind.name);
     try {
       await _ref
@@ -90,7 +90,7 @@ class ExportController {
         );
       }
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.export,
         'Share export failed',
         error: error,
@@ -102,7 +102,7 @@ class ExportController {
 
   /// Copies an existing export wherever the user picks. False means they dismissed the picker — the caller shows nothing.
   Future<bool> saveToDevice(ExportRecord record) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.export,
       'Save export to device',
       record.kind.name,
@@ -116,7 +116,7 @@ class ExportController {
 
       return saved;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.export,
         'Save export to device failed',
         error: error,
@@ -128,13 +128,13 @@ class ExportController {
 
   /// Removes the row and the file behind it.
   Future<void> delete(ExportRecord record) async {
-    SdLogger.action(LogTagConstant.export, 'Delete export', record.kind.name);
+    SDLogger.action(LogTagConstant.export, 'Delete export', record.kind.name);
     AppAnalytics.logExportDeleted();
     try {
       await _ref.read(exportFileStoreProvider).delete(record.filePath);
       await _ref.read(exportRecordRepositoryProvider).deleteById(record.id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.export,
         'Delete export failed',
         error: error,
@@ -157,7 +157,7 @@ class ExportController {
 
       return ExportPreview.fromBytes(bytes);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.export,
         'Preview export failed',
         error: error,
@@ -172,7 +172,7 @@ class ExportController {
     try {
       return await _ref.read(exportFileStoreProvider).read(record.filePath);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.export,
         'Preview export failed',
         error: error,

@@ -18,40 +18,27 @@ class _DevDeleteDataTileState extends ConsumerState<_DevDeleteDataTile> {
 
     if (_running) return;
 
-    final bool? confirmed = await showSdDialogV2<bool>(
-      context,
-      builder: (BuildContext dialogContext) => SdDialogV2(
-        title: l10n.settingsDevDeleteDataConfirmTitle,
-        content: Text(
-          l10n.settingsDevDeleteDataConfirmBody,
-          style: AppTextStyle.bodyMedium,
-        ),
-        actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.text,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: l10n.commonCancel,
-          ),
-          SdButtonV2(
-            variant: SdButtonVariantV2.destructive,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: l10n.settingsDevDeleteDataConfirmAction,
-          ),
-        ],
-      ),
-    );
+    final bool confirmed = await SDConfirmDialog(
+      title: l10n.settingsDevDeleteDataConfirmTitle,
+      body: l10n.settingsDevDeleteDataConfirmBody,
+      confirmLabel: l10n.settingsDevDeleteDataConfirmAction,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
 
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     setState(() => _running = true);
     try {
       await ref.read(settingsControllerProvider).deleteAllData();
       if (mounted) {
-        SdSnackBarUtilsV2.success(context, l10n.settingsDevDeleteDataDone);
+        SDNotice(message: l10n.settingsDevDeleteDataDone).show(context);
       }
     } catch (_) {
       if (mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.settingsDevDeleteDataFailed);
+        SDNotice(
+          message: l10n.settingsDevDeleteDataFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (mounted) setState(() => _running = false);
@@ -64,12 +51,12 @@ class _DevDeleteDataTileState extends ConsumerState<_DevDeleteDataTile> {
 
     return SettingsTile(
       icon: AppIconConstant.deleteForever,
-      titleColor: context.colorScheme.error,
+      titleColor: context.palette.danger,
       title: l10n.settingsDevDeleteData,
       trailing: _running
           ? SizedBox(
-              width: SdSpacingConstant.r20,
-              height: SdSpacingConstant.r20,
+              width: SDSpacingConstant.r20,
+              height: SDSpacingConstant.r20,
               child: const CircularProgressIndicator(strokeWidth: 2),
             )
           : null,

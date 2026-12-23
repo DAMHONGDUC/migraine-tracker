@@ -34,7 +34,7 @@ class DefaultMedicationSeeder {
       final List<Medication> existing = await _medications.getAll();
 
       if (existing.isNotEmpty) {
-        SdLogger.info(
+        SDLogger.info(
           LogTagConstant.medications,
           'Default medication skipped — list is not empty',
           <String, Object?>{'count': existing.length},
@@ -43,19 +43,19 @@ class DefaultMedicationSeeder {
         return;
       }
 
-      SdLogger.action(
+      SDLogger.action(
         LogTagConstant.medications,
         'Seed default medication',
         defaultName,
       );
       await _medications.upsert(
         Medication(
-          id: SdId.unique(),
+          id: SDId.unique(),
           name: defaultName,
           createdAt: DateTime.now().toUtc(),
         ),
       );
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.medications,
         'Default medication seeded',
         defaultName,
@@ -63,7 +63,7 @@ class DefaultMedicationSeeder {
     } catch (error, stackTrace) {
       // Swallowed: this runs off a sign-in listener with no UI behind it, and a
       // missing convenience row must never break the sign-in it hangs off.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.medications,
         'Seeding the default medication failed',
         error: error,

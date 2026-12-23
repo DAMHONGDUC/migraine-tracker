@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/bootstrap/startup_error_gate.dart';
 import 'package:migraine_tracker/core/bootstrap/startup_failures_provider.dart';
 import 'package:migraine_tracker/core/env/flavor_config_mismatch.dart';
@@ -26,12 +26,14 @@ void main() {
         overrides: [startupFailuresProvider.overrideWithValue(failures)],
         child: ScreenUtilInit(
           designSize: const Size(393, 852),
-          builder: (BuildContext context, Widget? child) => MaterialApp(
-            theme: AppTheme.dark,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const StartupErrorGate(child: Text('the app')),
-          ),
+          builder: (BuildContext context, Widget? child) {
+            return MaterialApp(
+              theme: AppTheme.dark,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const StartupErrorGate(child: Text('the app')),
+            );
+          },
         ),
       ),
     );
@@ -66,7 +68,8 @@ void main() {
     await pumpGate(
       tester,
       failures: const <String, Object>{
-        'Firebase': "[core/no-app] No Firebase App '[DEFAULT]' has been created",
+        'Firebase':
+            "[core/no-app] No Firebase App '[DEFAULT]' has been created",
       },
     );
 

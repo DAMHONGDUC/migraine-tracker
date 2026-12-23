@@ -89,7 +89,7 @@ class DailyLogController extends Notifier<DailyCheckInState> {
 
   /// Writes the day. The step count is read first because it belongs to the row, and a Health that will not answer costs a number rather than the save.
   Future<void> save(DateTime day) async {
-    SdLogger.action(LogTagConstant.dailyLog, 'Save daily check-in', {
+    SDLogger.action(LogTagConstant.dailyLog, 'Save daily check-in', {
       'day': day.toIso8601String(),
       'sleepQuality': state.sleepQuality,
       'stressLevel': state.stressLevel,
@@ -115,12 +115,12 @@ class DailyLogController extends Notifier<DailyCheckInState> {
       unawaited(
         ref.read(checkInReminderControllerProvider.notifier).reschedule(),
       );
-      SdLogger.info(LogTagConstant.dailyLog, 'Daily check-in saved', {
+      SDLogger.info(LogTagConstant.dailyLog, 'Daily check-in saved', {
         'day': day.toIso8601String(),
         'steps': steps,
       });
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.dailyLog,
         'Saving the daily check-in failed',
         error: error,

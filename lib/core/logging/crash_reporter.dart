@@ -12,9 +12,9 @@ abstract final class CrashReporter {
 
   /// Turns collection on or off and makes the SDK reachable.
   ///
-  /// **Installs no error hooks.** `SdBootstrap` installs its own after every
+  /// **Installs no error hooks.** `SDBootstrap` installs its own after every
   /// step, this one included, and assigns over whatever was there — hooks set
-  /// here never ran. Its hooks report through `SdLogger.fatal`, which reaches
+  /// here never ran. Its hooks report through `SDLogger.fatal`, which reaches
   /// Crashlytics via [FirebaseCrashReporter.recordFatal].
   static Future<void> init({bool? collectionEnabled}) async {
     final FirebaseCrashlytics crashlytics = FirebaseCrashlytics.instance;
@@ -26,7 +26,7 @@ abstract final class CrashReporter {
 
   /// A caught failure worth knowing about in production (weather fetch, alert registration, sync). Non-fatal: the app kept running.
   ///
-  /// [fatal] is for a failure nothing caught, and only `SdLogger.fatal` passes it — a crash filed as non-fatal never moves the crash-free rate.
+  /// [fatal] is for a failure nothing caught, and only `SDLogger.fatal` passes it — a crash filed as non-fatal never moves the crash-free rate.
   static void recordError(
     Object error,
     StackTrace? stackTrace, {
@@ -105,18 +105,18 @@ class CrashlyticsTestException implements Exception {
   String toString() => 'CrashlyticsTestException: $kind (dev menu test)';
 }
 
-/// Points `SdLogger.error` at [CrashReporter].
-class FirebaseCrashReporter implements SdCrashReporter {
+/// Points `SDLogger.error` at [CrashReporter].
+class FirebaseCrashReporter implements SDCrashReporter {
   const FirebaseCrashReporter();
 
-  /// [reason] arrives already composed by `SdLogger` as `«tag».
+  /// [reason] arrives already composed by `SDLogger` as `«tag».
   @override
   void recordError(String reason, {Object? error, StackTrace? stackTrace}) {
     // A log line without a thrown object still deserves a report, and Crashlytics needs *something* to title the issue.
     CrashReporter.recordError(error ?? reason, stackTrace, reason: reason);
   }
 
-  /// `SdBootstrap`'s three error hooks, through `SdLogger.fatal`.
+  /// `SDBootstrap`'s three error hooks, through `SDLogger.fatal`.
   @override
   void recordFatal(String reason, {Object? error, StackTrace? stackTrace}) =>
       CrashReporter.recordError(
@@ -126,7 +126,7 @@ class FirebaseCrashReporter implements SdCrashReporter {
         fatal: true,
       );
 
-  /// `SdLogger`'s breadcrumbs: tag and message only, never the data.
+  /// `SDLogger`'s breadcrumbs: tag and message only, never the data.
   @override
   void log(String message) => CrashReporter.log(message);
 

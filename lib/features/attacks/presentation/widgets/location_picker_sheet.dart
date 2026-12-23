@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/theme/app_padding.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/enums/head_region.dart';
 import 'location_clear_button.dart';
 import 'location_step.dart';
@@ -14,8 +16,7 @@ import 'location_step.dart';
 /// Correcting a location and picking one are the same job, so the only
 /// difference between the two is the sheet around it: the step keeps its own
 /// gutters and its own air above and below the head, and the sheet hands it
-/// the full width (`contentHorizontalPadding: 0`) instead of adding a second
-/// gutter on top of the step's.
+/// the full width instead of adding a second gutter on top of the step's.
 class LocationPickerSheet extends StatefulWidget {
   const LocationPickerSheet({required this.selected, super.key});
 
@@ -31,7 +32,7 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
   /// Keeps the head prominent without hiding the controls below it.
   static double _height(BuildContext context) => math.min(
     MediaQuery.sizeOf(context).height * 0.68,
-    SdSpacingConstant.h200 * 2.8,
+    SDSpacingConstant.h200 * 2.8,
   );
 
   void _onChanged(List<HeadRegion> regions) =>
@@ -39,14 +40,12 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SdSheetContentV2(
+    return AppSheet(
       title: context.l10n.logLocationTitle,
-      closeTooltip: context.l10n.commonClose,
       confirmLabel: context.l10n.commonUpdate,
       onConfirm: _selected.isEmpty
           ? null
           : () => Navigator.of(context).pop(_selected),
-      contentHorizontalPadding: 0,
       // Nothing here scrolls, and that is not a preference: the picker's own
       // rule is that the whole step renders on one screen, and on iOS a scroll
       // view rubber-bands even when its content fits — so a drag that turns
@@ -56,13 +55,26 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
         height: _height(context),
         // Deselect all sits under the step, where the flow puts it beside
         // Save now; the sheet's own Update is in the header.
-        child: Column(
-          children: <Widget>[
-            Expanded(
-              child: LocationStep(selected: _selected, onChanged: _onChanged),
-            ),
-            LocationClearButton(selected: _selected, onChanged: _onChanged),
-          ],
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            return OverflowBox(
+              maxWidth: constraints.maxWidth + AppPadding.horizontal * 2,
+              child: Column(
+                children: <Widget>[
+                  Expanded(
+                    child: LocationStep(
+                      selected: _selected,
+                      onChanged: _onChanged,
+                    ),
+                  ),
+                  LocationClearButton(
+                    selected: _selected,
+                    onChanged: _onChanged,
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -71,15 +83,12 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
 
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension LocationPickerSheetExt on LocationPickerSheet {
-  Future<List<HeadRegion>?> show(BuildContext context) =>
-      showSdBottomSheetV2<List<HeadRegion>>(
-        context,
-        isScrollControlled: true,
-        // The head is dragged to turn it, and the sheet read the same drag as
-        // a dismissal — turning the head pulled the sheet down under the
-        // finger. Tapping outside and the header's X are the ways out; the
-        // drag handle goes with the swipe it promised.
-        draggable: false,
-        builder: (_) => this,
-      );
+  Future<List<HeadRegion>?> show(
+    BuildContext context,
+  ) => showSDSheet<List<HeadRegion>>(
+    context,
+    sheet: this,
+    // Dragging the head turns it, so a drag cannot also throw the sheet away.
+    draggable: false,
+  );
 }

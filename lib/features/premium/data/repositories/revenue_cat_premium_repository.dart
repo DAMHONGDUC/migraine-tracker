@@ -35,7 +35,7 @@ class RevenueCatPremiumRepository implements PremiumRepository {
       await _client.ensureConfigured();
       _onCustomerInfo(await Purchases.getCustomerInfo());
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.premium,
         'RevenueCat entitlement read failed',
         error: error,

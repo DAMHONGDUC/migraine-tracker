@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/calendar_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../core/utils/date_time_utils.dart';
 
@@ -23,7 +22,7 @@ class DateRangeCalendar extends StatefulWidget {
   });
 
   /// Diameter of a day's disc. The band behind it fills the whole cell.
-  static double get daySize => SdSpacingConstant.r36;
+  static double get daySize => SDSpacingConstant.r36;
 
   /// Start of the window, or null for "any".
   final DateTime? from;
@@ -67,9 +66,9 @@ class _DateRangeCalendarState extends State<DateRangeCalendar> {
           onPrevious: _month.isAfter(firstMonth) ? () => _showMonth(-1) : null,
           onNext: _month.isBefore(lastMonth) ? () => _showMonth(1) : null,
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         const _WeekdayLabels(),
-        SizedBox(height: SdSpacingConstant.h4),
+        SizedBox(height: SDSpacingConstant.h4),
         _MonthGrid(
           month: _month,
           from: widget.from,
@@ -98,19 +97,15 @@ class _MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MaterialLocalizations material = MaterialLocalizations.of(context);
-    final String title = DateFormat.yMMMM(
-      context.l10n.localeName,
-    ).format(month);
+    final String title = DateFormat.yMMMM(context.l10n.localeName)
+        .format(month);
 
     return Row(
       children: <Widget>[
         IconButton(
           onPressed: onPrevious,
           tooltip: material.previousMonthTooltip,
-          icon: SdIconV2(
-            icon: AppIconConstant.previous,
-            size: AppIconSize.medium,
-          ),
+          icon: const SDIcon(AppIconConstant.previous, size: SDIconSize.large),
         ),
         Expanded(
           child: Text(
@@ -122,9 +117,9 @@ class _MonthHeader extends StatelessWidget {
         IconButton(
           onPressed: onNext,
           tooltip: material.nextMonthTooltip,
-          icon: SdIconV2(
-            icon: AppIconConstant.disclosure,
-            size: AppIconSize.medium,
+          icon: const SDIcon(
+            AppIconConstant.disclosure,
+            size: SDIconSize.large,
           ),
         ),
       ],

@@ -27,7 +27,7 @@ class _HeadZoomControls extends StatelessWidget {
   /// The buttons' own tap target, which is the tallest thing in here — pinned
   /// rather than measured, because an intrinsic height is only known once the
   /// row has been laid out and the head's box is decided before that.
-  static double get height => SdSpacingConstant.r44;
+  static double get height => SDSpacingConstant.r44;
 
   final double zoom;
   final HeadRotationSpeed rotationSpeed;
@@ -107,36 +107,38 @@ class _HeadZoomButton extends StatelessWidget {
   final Color? tint;
 
   @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: label,
-    onPressed: onPressed,
-    // The 44pt target comes from the constraints, not from padding round a
-    // 20pt glyph: padded, the speed button's icon-over-readout column comes
-    // out TALLER than the row it now shares with the tabs, and wider than the
-    // width the tabs can spare it.
-    padding: EdgeInsets.zero,
-    constraints: BoxConstraints(
-      minWidth: SdSpacingConstant.r44,
-      minHeight: SdSpacingConstant.r44,
-    ),
-    icon: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        SdIconV2(
-          icon: icon,
-          size: readout == null ? SdSpacingConstant.r20 : SdSpacingConstant.r16,
-          color: onPressed == null
-              ? AppColors.chartGrid
-              : tint ?? AppColors.textSecondary,
-        ),
-        if (readout != null)
-          Text(
-            readout!,
-            style: AppTextStyle.labelTiny.copyWith(
-              color: tint ?? AppColors.textSecondary,
-            ),
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: label,
+      onPressed: onPressed,
+      // The 44pt target comes from the constraints, not from padding round a
+      // 20pt glyph: padded, the speed button's icon-over-readout column comes
+      // out TALLER than the row it now shares with the tabs, and wider than the
+      // width the tabs can spare it.
+      padding: EdgeInsets.zero,
+      constraints: BoxConstraints(
+        minWidth: SDSpacingConstant.r44,
+        minHeight: SDSpacingConstant.r44,
+      ),
+      icon: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          SDIcon(
+            icon,
+            size: readout == null ? SDIconSize.medium : SDIconSize.small,
+            color: onPressed == null
+                ? AppColors.surfaceElevated
+                : tint ?? AppColors.textSecondary,
           ),
-      ],
-    ),
-  );
+          if (readout != null)
+            Text(
+              readout!,
+              style: AppTextStyle.labelTiny.copyWith(
+                color: tint ?? AppColors.textSecondary,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

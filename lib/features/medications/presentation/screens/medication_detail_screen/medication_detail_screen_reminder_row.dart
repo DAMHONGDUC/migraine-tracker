@@ -51,16 +51,12 @@ class _ReminderRow extends ConsumerWidget {
     return ListTile(
       // Tap the row to change the time (the switch/delete keep their own taps).
       onTap: () => _editTime(context, ref),
-      leading: SdIconV2(
-        icon: AppIconConstant.reminder,
-        size: AppIconSize.medium,
-      ),
+      leading: const SDIcon(AppIconConstant.reminder, size: SDIconSize.large),
       title: Text(time, style: AppTextStyle.bodyLarge),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SdSwitcherV2(
-            size: 0.7,
+          SDSwitch(
             value: reminder.enabled,
             onChanged: (bool enabled) => ref
                 .read(remindersControllerProvider)
@@ -71,13 +67,12 @@ class _ReminderRow extends ConsumerWidget {
                   notificationBody: l10n.reminderNotificationBody('{name}'),
                   enabled: enabled,
                 ),
+            semanticLabel: time,
           ),
-          SdIconButtonV2(
-            icon: SdIconV2(
-              icon: AppIconConstant.delete,
-              size: AppIconSize.medium,
-            ),
-            onPressed: () =>
+          SDRoundButton(
+            icon: AppIconConstant.delete,
+            label: l10n.a11yReminderDelete(time),
+            onTap: () =>
                 ref.read(remindersControllerProvider).delete(reminder.id),
           ),
         ],

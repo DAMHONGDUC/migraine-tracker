@@ -18,7 +18,7 @@ class GeocodedPlaceRepository implements PlaceRepository {
     final GeoPoint? point = await _location.currentPosition();
 
     if (point == null) {
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.location,
         'Place name skipped: no location/permission',
       );

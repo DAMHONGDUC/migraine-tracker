@@ -36,7 +36,7 @@ class _Analysis extends StatelessWidget {
           child: ExertionCorrelationBody(result: result),
         ),
         if (hasHealth) ...<Widget>[
-          SizedBox(height: SdContentPaddingV2.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           InsightCard(
             title: l10n.insightsStepsTitle,
             onInfo: () => AnalysisInfoSheet(

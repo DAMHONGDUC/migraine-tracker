@@ -11,13 +11,14 @@ anything feature-specific is in that feature's own `CLAUDE.md`.
   `presentation/controllers/` Notifier or a `Ref`-backed controller. Screens are
   `ConsumerWidget`s that watch state and call controller methods; dialogs and
   snackbars stay in the widget.
+- **No `=>` for a widget** (owner's rule): a builder, a `build` or a getter that gives a widget has a body with `return`, or the widget is passed itself. `packages/mobile-system-design-kit/flutter/tool/widget_bodies.sh lib test` checks it.
 - **No `_buildX()` methods for UI.** Extract into a real widget class so Flutter
   can scope rebuilds (const, keys); a method split is a fake split.
 - **No standalone top-level functions.** Every function lives in a class — a
   widget method, or a static on a `*Utils` class (`DateTimeUtils`,
   `StringUtils`, `ValidatorUtils`). The one sanctioned exception is
   a widget's `.show()` extension; the shared presenters
-  `showSdDialogV2`/`showSdBottomSheetV2`/`showSdFilterSheetV2` stay as they are.
+  (`showSDSheet`) stay as they are.
 - **Split big presentation files with `part of`.** Private child widgets move to
   sibling files named `<main_file>_<widget>.dart` (`home_page.dart` +
   `home_page_header.dart` with `part of 'home_page.dart';`). `main.dart` is
@@ -28,8 +29,8 @@ anything feature-specific is in that feature's own `CLAUDE.md`.
 - **Never use `var`.** Explicit types everywhere, `final`/`const` preferred —
   reviews stay clear and type inference cannot surprise anyone.
 - **No `abstract final class` — plain `final class`.** Static-only holders
-  (`SdLogger`, `AppColors`, `AppTextStyle`, `AppTheme`, `SdSpacingConstant`,
-  `AppEnv`, `AppRoutes`, `SdSnackBarUtilsV2`, `NavigationUtils`, …) are `final
+  (`SDLogger`, `AppColors`, `AppTextStyle`, `AppTheme`, `SDSpacingConstant`,
+  `AppEnv`, `AppRoutes`, `AppPadding`, `NavigationUtils`, …) are `final
   class`. `abstract interface class` is for contracts that are implemented:
   every `domain/repositories/` and `domain/services/` interface.
 - **Declarations first, blank line, then logic.** Group declarations at the top
@@ -48,9 +49,9 @@ line in with what was sent, a line out with what came back.
 
 - **A log without its data answers nothing.** "Sync failed" says a sync failed;
   "Sync failed — {collection: attacks, pushed: 12}" says which and how far. So
-  `SdLogger.action` / `.info` always carry the payload, the id, the count.
+  `SDLogger.action` / `.info` always carry the payload, the id, the count.
 - **An error logs the full error and the response**, not a message about it:
-  `SdLogger.error(tag, message, error: …, stackTrace: …, data: …)`, where `data`
+  `SDLogger.error(tag, message, error: …, stackTrace: …, data: …)`, where `data`
   is what the call was doing and `error` is the thrown object, unmodified. A
   `FirebaseFunctionsException`'s `code`/`details` and an `HttpsCallableResult`'s
   body are exactly what a hand-written string throws away.
@@ -59,7 +60,7 @@ line in with what was sent, a line out with what came back.
 - **Every `catch` logs, wherever it sits** — data sources, repositories,
   `domain/services/`, launchers, the cipher, deep-link listeners. A block that
   turns a failure into `null`, `false` or a domain enum holds the only copy of
-  what went wrong, so it calls `SdLogger.error` before returning the substitute.
+  what went wrong, so it calls `SDLogger.error` before returning the substitute.
   - Catch `catch (error, stackTrace)`, never `on Exception`: `Error` subtypes
     (`StateError`, `TypeError`, a failed cast) are not `Exception`s, so
     `on Exception` lets the unexpected ones through untouched *and* unlogged.
@@ -80,19 +81,19 @@ line in with what was sent, a line out with what came back.
     `AuthError.cancelled`.
   - **Controllers log inline, then `rethrow`** — the log is an extra pair of
     eyes, never a replacement for the caller's error handling. No closure-taking
-    wrapper (an `SdLogger.guard(action)` combinator hides the flow), never
+    wrapper (an `SDLogger.guard(action)` combinator hides the flow), never
     `print(...)`. Controllers that only hold state (`HistoryController`,
     `MedicationFiltersController`) have nothing to catch and stay bare.
-- **`SdLogger` (`package:system_design_core/common.dart`) is the only logger.**
+- **`SDLogger` (`package:system_design_core/common.dart`) is the only logger.**
   `AppLogger` is gone: two loggers meant two consoles to grep and two places
   every rule had to be restated. Every call names its flow from
   `LogTagConstant` (`core/constants/`), never a string typed at the call site —
-  `'Sign In'` and `'Sign-in'` read as one flow and filter as two. `SdLogger` is
+  `'Sign In'` and `'Sign-in'` read as one flow and filter as two. `SDLogger` is
   pure Dart, so `domain/` may call it.
-- **Crash reporting is the same call.** `SdLogger.error` forwards to
-  `SdCrashReporter.instance`, which `AppBootstrap` points at
+- **Crash reporting is the same call.** `SDLogger.error` forwards to
+  `SDCrashReporter.instance`, which `AppBootstrap` points at
   `FirebaseCrashReporter` (`core/logging/crash_reporter.dart`) once Crashlytics
-  is up — so **a `CrashReporter.recordError` beside an `SdLogger.error` files the
+  is up — so **a `CrashReporter.recordError` beside an `SDLogger.error` files the
   same failure twice**. What stays on the static `CrashReporter` is Crashlytics'
   alone: `init`, `log`, `setCustomKey`, `setCollectionEnabled`. The design system
   holds the contract and a no-op, never a vendor, so before `attach` runs —
@@ -110,27 +111,13 @@ line in with what was sent, a line out with what came back.
 
 ## UI primitives
 
-- **Snackbars: `SdSnackBarUtilsV2.success/error/info`** (`system_design_v2`), never
-  raw `ScaffoldMessenger.showSnackBar`. It draws the app's card (dark surface,
-  accent icon and hairline edge, never a full-bleed fill), one message at a time.
-  Pass a finished localized string; the kind picks the icon, and the icon always
-  differs so colour is never the only signal.
-  - **It draws into the root `Overlay`, not a `ScaffoldMessenger`.** A messenger
-    renders into the nearest `Scaffold`, so a route without one (the paywall
-    sheet) sent its messages to the screen underneath, where the sheet covered
-    them. Widget tests missed it: `find.text` matches a widget the user cannot
-    see — assert on `SdSnackBarCardV2`, the only public handle on what a static
-    presenter drew.
-  - Placement is a second prop: `SdSnackBarPlacementV2.bottom` is the default and
-    what every screen wants; `top` is for a route that owns the bottom of the
-    screen, today the paywall alone.
-- **Dialogs: `showSdDialogV2` + `SdDialogV2`/`SdDialogOptionV2`**, never raw
-  `showDialog`. **Sheets: `showSdBottomSheetV2`** — it uses the root navigator so
-  sheets cover the bottom nav; raw `showModalBottomSheet` slides under it.
+- **Messages: `SDNotice(...).show(context)`**, never `ScaffoldMessenger`. One at a time, from the top, and taps pass through it. Pass a finished localized string; `kind` picks the icon, so colour is never the only signal.
+  - **It draws into the root `Overlay`.** A messenger draws into the nearest `Scaffold`, so the paywall's messages once went to the screen under it. A test asserts on `SDNotice`: `find.text` matches a widget the user cannot see.
+- **Dialogs: `SDDialog` and `SDConfirmDialog`**, never raw `showDialog`. **Sheets: `showSDSheet`**, on the root navigator so they cover the tab bar.
 - Animations stay calm: fade/scale/slide, ≤400ms, gentle curves, and never
-  flashing or strobing (hard rule 3). `SdPressableScaleV2` for button feedback.
+  flashing or strobing (hard rule 3). `SDPressableScale` for button feedback.
 - **Sizing via `flutter_screenutil`** (design size 393×852, `minTextAdapt: true`)
-  but never as raw literals: every dimension goes through `SdSpacingConstant`
+  but never as raw literals: every dimension goes through `SDSpacingConstant`
   (`w*` horizontal, `h*` vertical, `r*` square/radius, `sp*` font), every colour
   through `AppColors`.
 
@@ -139,13 +126,13 @@ line in with what was sent, a line out with what came back.
 - **Every event goes through `AppAnalytics`** (`core/analytics/app_analytics.dart`)
   — a typed method per event, so the full inventory of what we send is one file.
   Never call `FirebaseAnalytics` directly, never type an event name at a call
-  site. Events sit next to the matching `SdLogger.action` in a controller, never
+  site. Events sit next to the matching `SDLogger.action` in a controller, never
   in a widget's build. Health data never becomes a parameter (hard rule 1).
 - **`main.dart` holds `main()` and nothing else.** It is a list of
-  `SdBootstrapStep`s; the work itself lives in `AppBootstrap`
+  `SDBootstrapStep`s; the work itself lives in `AppBootstrap`
   (`core/bootstrap/app_bootstrap.dart`), so the entry point reads as *what*
   happens rather than how.
-- **A bootstrap step writes no `try` of its own.** `SdBootstrap` guards and logs
+- **A bootstrap step writes no `try` of its own.** `SDBootstrap` guards and logs
   each one separately — one `try` around all of them lets the first failure skip
   everything after it, including the crash reporting that would have named it —
   and it installs the three error hooks and calls `runApp`. **Firebase goes
@@ -158,7 +145,7 @@ line in with what was sent, a line out with what came back.
   splash instead — that is where the device check and the anonymous session
   are.
 - **A step that failed says so on screen, from inside the app** (owner's rule,
-  2026-09-16). `SdBootstrap.onStepFailed` hands `main` each failure, `main`
+  2026-09-16). `SDBootstrap.onStepFailed` hands `main` each failure, `main`
   carries them into the tree as `startupFailuresProvider`, and
   `StartupErrorGate` — the outermost gate inside `MaterialApp.builder` — draws
   `StartupErrorView` instead of the app when `StartupErrorGate.isFatal` says one
@@ -206,10 +193,9 @@ line in with what was sent, a line out with what came back.
   for `core/constants/` when it is cross-cutting, a feature-local `*Constant`
   class otherwise — never a `static const` bolted onto whatever was nearby.
   - **The exception is a widget's own intrinsic size** —
-    `SdPinnedFilterBarV2.barHeight`, `SdAppBarV2.preferredSize`,
-    `SdBadgeV2.maxCount`, `DashboardExploreSection.cellAspectRatio`: that is what
+    `AppFilterStrip.preferredSize`, `DashboardExploreSection.cellAspectRatio`: that is what
     the widget *is*, not configuration about it. Spacing stays on
-    `SdContentPaddingV2`, itself the constants class for that job.
+    `AppPadding`, itself the constants class for that job.
   - `core/constants/` now holds `PrefsKeyConstant` (every
     `SecureStore` key, so a collision is visible rather than silent),
     `SyncConstant`, `ExportConstant` and `LogFlowConstant`. No entity, controller
@@ -228,8 +214,8 @@ line in with what was sent, a line out with what came back.
     date-shaped utils class — clock formatting, month arithmetic and a chart's
     time axis are one subject, and two classes is how two call sites compute
     midnight differently. `ChartAxisUtils` keeps only the numeric half of an axis.
-  - **`packages/flutter-system-design-kit` is out of scope** — a separate repo with its own
-    `WIDGET_RULES.md`, and its statics are widget-intrinsic.
+  - **`packages/mobile-system-design-kit` is out of scope** — a separate repo with its own
+    `docs/rules/COMPONENTS.md`, and its statics are widget-intrinsic.
 
 ## Comments
 

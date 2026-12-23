@@ -17,12 +17,12 @@ class SettingsController {
 
   /// Dev-only: the wipe, plus the two preference keys that make the router stop redirecting to onboarding — so the next launch behaves like a first install.
   Future<void> resetToOnboarding() async {
-    SdLogger.action(LogTagConstant.settings, 'Reset to onboarding (dev)');
+    SDLogger.action(LogTagConstant.settings, 'Reset to onboarding (dev)');
     try {
       await deleteAllData();
       await _ref.read(onboardingControllerProvider).reset();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.settings,
         'Reset to onboarding failed',
         error: error,
@@ -34,11 +34,11 @@ class SettingsController {
 
   /// Dev-only: wipes the device and refills it with sample data.
   Future<void> seedDevData() async {
-    SdLogger.action(LogTagConstant.settings, 'Seed dev data');
+    SDLogger.action(LogTagConstant.settings, 'Seed dev data');
     try {
       await _ref.read(devSeedServiceProvider).seed();
       _refreshStoredData();
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.settings,
         'Seed dev data done',
         <String, Object?>{
@@ -49,7 +49,7 @@ class SettingsController {
         },
       );
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.settings,
         'Seed dev data failed',
         error: error,
@@ -63,14 +63,14 @@ class SettingsController {
   ///
   /// Dev-only: the user-facing teardown is "Delete account" (`AccountController`). [resetToOnboarding] is this plus the onboarding flags.
   Future<void> deleteAllData() async {
-    SdLogger.action(LogTagConstant.settings, 'Delete all data (dev)');
+    SDLogger.action(LogTagConstant.settings, 'Delete all data (dev)');
     try {
       await _ref.read(dataWipeServiceProvider).wipeAll();
       // - nothing from Apple Health is stored, so there is nothing to delete - but leaving it connected keeps the app reading sleep after the wipe
       await _ref.read(healthControllerProvider.notifier).disconnectAll();
       _refreshStoredData();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.settings,
         'Delete all data failed',
         error: error,
@@ -86,7 +86,7 @@ class SettingsController {
   /// wipe or a seed leaves them holding rows that no longer exist until the next launch — which is what "I have to restart to see the
   /// sample data" was. The insights built on them (`factorMapProvider`, `riskForecastProvider`) recompute on their own once these do.
   void _refreshStoredData() {
-    SdLogger.info(LogTagConstant.settings, 'Refresh stored-data providers');
+    SDLogger.info(LogTagConstant.settings, 'Refresh stored-data providers');
     _ref
       ..invalidate(recentDailyLogsProvider)
       ..invalidate(answeredDailyLogCountProvider)

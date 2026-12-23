@@ -15,20 +15,20 @@ class _AccountHeader extends StatelessWidget {
     final String? email = profile?.email ?? user?.email;
 
     return Container(
-      // No top gap of its own: SdActionViewV2 already applied the screen's.
-      padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w16),
+      // No top gap of its own: AppActionView already applied the screen's.
+      padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
       alignment: AlignmentDirectional.center,
       child: Column(
         children: <Widget>[
           _Avatar(photoUrl: profile?.photoUrl ?? user?.photoUrl, name: name),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           Text(
             name ?? l10n.accountNoName,
             textAlign: TextAlign.center,
             style: AppTextStyle.titleMedium.w600,
           ),
           if (email != null) ...<Widget>[
-            SizedBox(height: SdSpacingConstant.h4),
+            SizedBox(height: SDSpacingConstant.h4),
             Text(
               email,
               textAlign: TextAlign.center,
@@ -51,7 +51,7 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String initial = (name ?? '?').characters.first.toUpperCase();
-    final double size = SdSpacingConstant.r64;
+    final double size = SDSpacingConstant.r64;
 
     return Container(
       width: size,
@@ -59,14 +59,16 @@ class _Avatar extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: context.colorScheme.primary.withValues(alpha: 0.18),
+        color: context.palette.primary.withValues(alpha: 0.18),
       ),
       child: photoUrl == null
           ? _Initial(initial: initial)
           : Image.network(
               photoUrl!,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => _Initial(initial: initial),
+              errorBuilder: (_, _, _) {
+                return _Initial(initial: initial);
+              },
             ),
     );
   }
@@ -82,8 +84,8 @@ class _Initial extends StatelessWidget {
     return Center(
       child: Text(
         initial,
-        style: AppTextStyle.headlineSmall.copyWith(
-          color: context.colorScheme.primary,
+        style: AppTextStyle.titleLarge.copyWith(
+          color: context.palette.primary,
           fontWeight: FontWeight.w600,
         ),
       ),

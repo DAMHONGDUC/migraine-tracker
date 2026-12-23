@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -42,7 +42,7 @@ class DailyCycleSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(l10n.dailyLogCycleSection, style: AppTextStyle.titleSmall),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         HealthConnectionTile(
           kind: HealthDataKind.cycle,
           icon: AppIconConstant.cycle,
@@ -50,7 +50,7 @@ class DailyCycleSection extends ConsumerWidget {
         ),
         // Only once there is a source to say anything about.
         if (connected) ...<Widget>[
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             _statusOf(
               ref.watch(todayCycleDayProvider),

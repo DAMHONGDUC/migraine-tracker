@@ -14,14 +14,14 @@ class _Dots extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOut,
-            margin: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w4),
-            width: i == current ? SdSpacingConstant.w20 : SdSpacingConstant.w8,
-            height: SdSpacingConstant.h8,
+            margin: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w4),
+            width: i == current ? SDSpacingConstant.w20 : SDSpacingConstant.w8,
+            height: SDSpacingConstant.h8,
             decoration: BoxDecoration(
               color: i == current
-                  ? context.colorScheme.primary
-                  : context.colorScheme.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(SdSpacingConstant.r4),
+                  ? context.palette.primary
+                  : context.palette.segment,
+              borderRadius: BorderRadius.circular(SDSpacingConstant.r4),
             ),
           ),
       ],

@@ -51,10 +51,10 @@ class _Reasons extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(l10n.riskReasonsTitle, style: AppTextStyle.titleSmall),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         for (final String line in lines)
           Padding(
-            padding: EdgeInsets.only(bottom: SdSpacingConstant.h4),
+            padding: EdgeInsets.only(bottom: SDSpacingConstant.h4),
             child: Text(line, style: AppTextStyle.bodySmall),
           ),
         if (missing.isNotEmpty)

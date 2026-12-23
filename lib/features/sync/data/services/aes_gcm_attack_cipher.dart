@@ -93,7 +93,7 @@ class AesGcmAttackCipher implements AttackCipher {
         results.add(await decrypt(payload: payload, base64Key: base64Key));
       } catch (error, stackTrace) {
         // Counted by the caller, never rethrown: the ciphertext will not change, so retrying it forever would wedge the pull.
-        SdLogger.error(
+        SDLogger.error(
           LogTagConstant.syncCrypto,
           'Decrypting a synced record failed',
           error: error,

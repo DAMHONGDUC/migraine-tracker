@@ -12,7 +12,7 @@ class _ManageButton extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref, String url) async {
     final AppLocalizations l10n = context.l10n;
 
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.purchase,
       'Opening the store subscription page',
       url,
@@ -20,7 +20,7 @@ class _ManageButton extends ConsumerWidget {
 
     final bool opened = await ref.read(linkLauncherProvider).open(url);
 
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.purchase,
       'Store subscription page opened',
       opened,
@@ -28,7 +28,10 @@ class _ManageButton extends ConsumerWidget {
 
     if (opened || !context.mounted) return;
 
-    SdSnackBarUtilsV2.error(context, l10n.paywallLinkFailed);
+    SDNotice(
+      message: l10n.paywallLinkFailed,
+      kind: SDNoticeKind.error,
+    ).show(context);
   }
 
   @override
@@ -42,11 +45,11 @@ class _ManageButton extends ConsumerWidget {
     if (url == null) return const SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.only(bottom: SdSpacingConstant.h12),
-      child: SdButtonV2(
-        variant: SdButtonVariantV2.secondary,
-        onPressed: () => unawaited(_open(context, ref, url)),
+      padding: EdgeInsets.only(bottom: SDSpacingConstant.h12),
+      child: SDButton(
         label: context.l10n.premiumScreenManage,
+        variant: SDButtonVariant.secondary,
+        onPressed: () => unawaited(_open(context, ref, url)),
       ),
     );
   }

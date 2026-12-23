@@ -33,10 +33,15 @@ class _DevLocalNotificationTileState
             body: l10n.remindersTestBody,
           );
 
-      if (mounted) SdSnackBarUtilsV2.info(context, l10n.remindersTestScheduled);
+      if (mounted) {
+        SDNotice(
+          message: l10n.remindersTestScheduled,
+          kind: SDNoticeKind.info,
+        ).show(context);
+      }
     } catch (error, stackTrace) {
       // The reason is the whole point of the row — the console keeps the stack trace the snackbar has no room for.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.reminders,
         'Test local notification failed',
         error: error,
@@ -44,10 +49,10 @@ class _DevLocalNotificationTileState
       );
 
       if (mounted) {
-        SdSnackBarUtilsV2.error(
-          context,
-          l10n.settingsDevLocalNotificationFailed('$error'),
-        );
+        SDNotice(
+          message: l10n.settingsDevLocalNotificationFailed('$error'),
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -58,12 +63,12 @@ class _DevLocalNotificationTileState
   Widget build(BuildContext context) {
     return SettingsTile(
       icon: AppIconConstant.notificationAdd,
-      iconColor: context.colorScheme.primary,
+      iconColor: context.palette.primary,
       title: context.l10n.settingsDevLocalNotification,
       trailing: _sending
           ? SizedBox(
-              width: SdSpacingConstant.r20,
-              height: SdSpacingConstant.r20,
+              width: SDSpacingConstant.r20,
+              height: SDSpacingConstant.r20,
               child: const CircularProgressIndicator(strokeWidth: 2),
             )
           : null,

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/log_tag_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
@@ -22,13 +22,13 @@ class LocationClearButton extends StatelessWidget {
   final ValueChanged<List<HeadRegion>> onChanged;
 
   void _clear() {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Clear head regions',
       <String, Object?>{'selectedCount': selected.length},
     );
     onChanged(const <HeadRegion>[]);
-    SdLogger.info(
+    SDLogger.info(
       LogTagConstant.attackLog,
       'Head selection cleared',
       <String, Object?>{'selectedCount': 0},
@@ -36,9 +36,11 @@ class LocationClearButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => SdButtonV2(
-    variant: SdButtonVariantV2.text,
-    label: context.l10n.logLocationClearAll,
-    onPressed: selected.isEmpty ? null : _clear,
-  );
+  Widget build(BuildContext context) {
+    return SDButton(
+      label: context.l10n.logLocationClearAll,
+      variant: SDButtonVariant.secondary,
+      onPressed: selected.isEmpty ? null : _clear,
+    );
+  }
 }

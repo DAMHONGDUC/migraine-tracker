@@ -10,7 +10,7 @@ class MedicationFiltersController extends Notifier<MedicationFilters> {
   MedicationFilters build() => const MedicationFilters();
 
   void setDate(MedicationDateFilter value) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.medicationFilters,
       'Medication date filter',
       value.name,
@@ -19,7 +19,7 @@ class MedicationFiltersController extends Notifier<MedicationFilters> {
   }
 
   void setReminder(MedicationReminderFilter value) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.medicationFilters,
       'Medication reminder filter',
       value.name,
@@ -29,7 +29,7 @@ class MedicationFiltersController extends Notifier<MedicationFilters> {
 
   /// Every axis at once, from the all-filters sheet's Apply.
   void apply(MedicationFilters next) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.medicationFilters,
       'Medication filters applied',
       <String, Object>{
@@ -43,7 +43,7 @@ class MedicationFiltersController extends Notifier<MedicationFilters> {
 
   /// Every axis back to "all", from the summary line's own action.
   void reset() {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.medicationFilters,
       'Medication filters reset',
       <String, Object>{'was': state.activeCount},
@@ -52,7 +52,7 @@ class MedicationFiltersController extends Notifier<MedicationFilters> {
   }
 
   void setUsage(MedicationUsageFilter value) {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.medicationFilters,
       'Medication usage filter',
       value.name,

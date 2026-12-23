@@ -48,7 +48,7 @@ class MidasController extends Notifier<MidasDraft> {
 
   /// Every save is a new entry, never an edit of the last one: the score is a reading of a three-month window, and two windows are two readings.
   Future<void> save() async {
-    SdLogger.action(LogTagConstant.insights, 'Save MIDAS', <String, Object?>{
+    SDLogger.action(LogTagConstant.insights, 'Save MIDAS', <String, Object?>{
       'score': state.score,
     });
     try {
@@ -56,7 +56,7 @@ class MidasController extends Notifier<MidasDraft> {
           .read(midasRepositoryProvider)
           .upsert(
             MidasEntry(
-              id: SdId.unique(),
+              id: SDId.unique(),
               takenAt: DateTime.now().toUtc(),
               missedWorkDays: state.answers[0],
               reducedWorkDays: state.answers[1],
@@ -65,9 +65,9 @@ class MidasController extends Notifier<MidasDraft> {
               missedSocialDays: state.answers[4],
             ),
           );
-      SdLogger.info(LogTagConstant.insights, 'MIDAS saved', state.score);
+      SDLogger.info(LogTagConstant.insights, 'MIDAS saved', state.score);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.insights,
         'Saving MIDAS failed',
         error: error,

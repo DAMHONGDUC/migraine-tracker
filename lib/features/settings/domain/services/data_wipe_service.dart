@@ -98,7 +98,7 @@ class DataWipeService {
 
     void step(String what) {
       onProgress?.call(++done, steps);
-      SdLogger.info(LogTagConstant.settings, 'Wipe $done/$steps', what);
+      SDLogger.info(LogTagConstant.settings, 'Wipe $done/$steps', what);
     }
 
     onProgress?.call(0, steps);
@@ -130,7 +130,7 @@ class DataWipeService {
 
     void step(String what) {
       onProgress?.call(++done, localSteps);
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.settings,
         'Local wipe $done/$localSteps',
         what,

@@ -53,19 +53,16 @@ void main() {
       expect(names(MedicationDateFilter.all), hasLength(6));
     });
 
-    test(
-      'a medication with no recorded creation date never matches a specific window',
-      () {
-        for (final date in [
-          MedicationDateFilter.today,
-          MedicationDateFilter.week,
-          MedicationDateFilter.month,
-          MedicationDateFilter.year,
-        ]) {
-          expect(names(date), isNot(contains('m6')));
-        }
-      },
-    );
+    test('a medication with no recorded creation date never matches a specific window', () {
+      for (final date in [
+        MedicationDateFilter.today,
+        MedicationDateFilter.week,
+        MedicationDateFilter.month,
+        MedicationDateFilter.year,
+      ]) {
+        expect(names(date), isNot(contains('m6')));
+      }
+    });
   });
 
   group('reminder filter', () {

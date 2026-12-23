@@ -30,7 +30,7 @@ class _AxisChip<T> extends StatelessWidget {
     // Resting on the first option IS "not filtered" — every axis puts its "all" there, so the chip needs telling neither which value that is nor whether it is on.
     final bool active = value != options.first;
 
-    return SdFilterChipV2<T>(
+    return AppFilterChip<T>(
       label: active ? labelBuilder(value) : axisName,
       selected: value,
       options: options,
@@ -72,23 +72,25 @@ class _Axis<T> {
   /// Sets this axis on the controller — what a chip's pick does, logged under the axis' own name.
   final void Function(AttackFiltersController controller, T value) commit;
 
-  Widget chip(AttackFilters filters, AttackFiltersController controller) =>
-      _AxisChip<T>(
-        axisName: name,
-        value: read(filters),
-        options: options,
-        labelBuilder: label,
-        onSelected: (T value) => commit(controller, value),
-      );
+  Widget chip(AttackFilters filters, AttackFiltersController controller) {
+    return _AxisChip<T>(
+      axisName: name,
+      value: read(filters),
+      options: options,
+      labelBuilder: label,
+      onSelected: (T value) => commit(controller, value),
+    );
+  }
 
-  Widget section(AttackFilters draft, ValueChanged<AttackFilters> onChanged) =>
-      SdFilterSectionV2<T>(
-        title: name,
-        options: options,
-        selected: read(draft),
-        labelBuilder: label,
-        onSelected: (T value) => onChanged(write(draft, value)),
-      );
+  Widget section(AttackFilters draft, ValueChanged<AttackFilters> onChanged) {
+    return AppFilterSection<T>(
+      title: name,
+      options: options,
+      selected: read(draft),
+      labelBuilder: label,
+      onSelected: (T value) => onChanged(write(draft, value)),
+    );
+  }
 }
 
 /// Every axis History filters on, in the order they are reached for — the one list both the strip and the sheet are built from.
@@ -128,16 +130,14 @@ final class _Axes {
         label: (HistoryPeriod value) => value.label(l10n),
         read: (AttackFilters f) => f.period,
         write: (AttackFilters f, HistoryPeriod v) => f.copyWith(period: v),
-        commit: (AttackFiltersController c, HistoryPeriod v) =>
-            c.setPeriod(v),
+        commit: (AttackFiltersController c, HistoryPeriod v) => c.setPeriod(v),
       ),
       _Axis<IntensityFilter>(
         name: l10n.attackDetailIntensity,
         options: IntensityFilter.values,
         label: (IntensityFilter value) => value.label(l10n),
         read: (AttackFilters f) => f.intensity,
-        write: (AttackFilters f, IntensityFilter v) =>
-            f.copyWith(intensity: v),
+        write: (AttackFilters f, IntensityFilter v) => f.copyWith(intensity: v),
         commit: (AttackFiltersController c, IntensityFilter v) =>
             c.setIntensity(v),
       ),
@@ -245,14 +245,14 @@ final class _Axes {
 
 /// The whole filter strip: the all-filters pill, then one chip per axis.
 ///
-/// A bare [Row] on purpose — `SdCollapsingFilterScaffoldV2` supplies the
+/// A bare [Row] on purpose — `AppFilterStrip` supplies the
 /// horizontal scrolling in both the strip and the app bar, so a scroll view
 /// here would nest two.
 class _FilterRow extends ConsumerWidget {
   const _FilterRow();
 
   /// Gap between chips.
-  static double get _gap => SdSpacingConstant.w8;
+  static double get _gap => SDSpacingConstant.w8;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

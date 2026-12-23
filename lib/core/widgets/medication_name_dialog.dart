@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../extensions/context_extensions.dart';
 
@@ -14,7 +14,7 @@ class MedicationNameDialog extends StatefulWidget {
 /// Presents the dialog and returns the trimmed name, or null when cancelled (see CLAUDE.md § Code style, "Bottom sheets and dialogs").
 extension MedicationNameDialogExt on MedicationNameDialog {
   Future<String?> show(BuildContext context) =>
-      showSdDialogV2<String>(context, builder: (_) => this);
+      showSDDialog<String>(context, dialog: this);
 }
 
 class _MedicationNameDialogState extends State<MedicationNameDialog> {
@@ -34,26 +34,25 @@ class _MedicationNameDialogState extends State<MedicationNameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return SdDialogV2(
+    return SDDialog(
       title: l10n.logAddMedication,
-      // No label: the dialog's own title already says what is being named.
-      content: SdTextFieldV2(
+      content: SDTextField(
         controller: _controller,
         autofocus: true,
         hint: l10n.logMedicationNameHint,
         textInputAction: TextInputAction.done,
         onSubmitted: _submit,
+        capitalize: true,
       ),
       actions: [
-        SdButtonV2(
-          variant: SdButtonVariantV2.text,
-          onPressed: () => Navigator.of(context).pop(),
+        SDButton(
           label: l10n.commonCancel,
+          variant: SDButtonVariant.secondary,
+          onPressed: () => Navigator.of(context).pop(),
         ),
-        SdButtonV2(
-          variant: SdButtonVariantV2.primary,
-          onPressed: () => _submit(_controller.text),
+        SDButton(
           label: l10n.commonAdd,
+          onPressed: () => _submit(_controller.text),
         ),
       ],
     );

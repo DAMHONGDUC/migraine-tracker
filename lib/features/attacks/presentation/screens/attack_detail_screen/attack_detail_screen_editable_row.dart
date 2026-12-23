@@ -26,8 +26,8 @@ class _EditableRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (swatch != null) ...<Widget>[
-              SdColorDotV2(color: swatch!),
-              SizedBox(width: SdSpacingConstant.w8),
+              AppColourDot(color: swatch!),
+              SizedBox(width: SDSpacingConstant.w8),
             ],
             Flexible(
               child: Text(
@@ -41,10 +41,9 @@ class _EditableRow extends StatelessWidget {
           ],
         ),
       ),
-      trailing: SdIconV2(
-        icon: AppIconConstant.disclosure,
-        size: AppIconSize.small,
-        color: context.colorScheme.onSurfaceVariant,
+      trailing: SDIcon(
+        AppIconConstant.disclosure,
+        color: context.palette.muted,
       ),
       onTap: onTap,
     );

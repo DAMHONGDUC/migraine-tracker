@@ -10,9 +10,9 @@ class _PremiumSection extends ConsumerWidget {
     final bool premium = ref.watch(hasPremiumProvider);
 
     return ListTile(
-      leading: SdIconV2(
-        icon: premium ? AppIconConstant.premium : AppIconConstant.locked,
-        color: premium ? context.colorScheme.primary : null,
+      leading: SDIcon(
+        premium ? AppIconConstant.premium : AppIconConstant.locked,
+        color: premium ? context.palette.primary : null,
       ),
       title: Text(
         premium ? l10n.accountPremiumActive : l10n.accountPremiumFree,
@@ -22,10 +22,7 @@ class _PremiumSection extends ConsumerWidget {
         premium ? l10n.accountPremiumActiveBody : l10n.accountPremiumFreeBody,
         style: AppTextStyle.bodyMedium.secondary,
       ),
-      trailing: SdIconV2(
-        icon: AppIconConstant.disclosure,
-        size: AppIconSize.small,
-      ),
+      trailing: const SDIcon(AppIconConstant.disclosure),
       onTap: () => context.pushNamed(AppRoutes.premium.name),
     );
   }

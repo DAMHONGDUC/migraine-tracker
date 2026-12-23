@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/features/attacks/data/repositories/drift_attack_repository.dart';
 import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
@@ -67,7 +67,7 @@ void main() {
     await scrollIntoView(tester, find.text('Severity mix'));
     expect(find.text('Severity mix'), findsOneWidget);
 
-    // Chart is wrapped in IgnorePointer so the whole card is one tap target; warnIfMissed lets the hit fall through to the SdPressableScaleV2 behind it.
+    // Chart is wrapped in IgnorePointer so the whole card is one tap target; warnIfMissed lets the hit fall through to the SDPressableScale behind it.
     final card = find.byType(DashboardSeverityCard);
     await tester.ensureVisible(card);
     await _settle(tester);
@@ -84,9 +84,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Ibuprofen'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Ibuprofen'));
     await DriftMedicationReminderRepository(app.db).upsert(
       const MedicationReminder(
         id: 'r1',
@@ -120,9 +119,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftMedicationRepository(
-      app.db,
-    ).upsert(const Medication(id: 'm1', name: 'Ibuprofen'));
+    await DriftMedicationRepository(app.db)
+        .upsert(const Medication(id: 'm1', name: 'Ibuprofen'));
     await DriftMedicationReminderRepository(app.db).upsert(
       const MedicationReminder(
         id: 'r1',

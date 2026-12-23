@@ -22,7 +22,7 @@ class _Headline extends StatelessWidget {
       children: <Widget>[
         if (data.condition != null) ...<Widget>[
           _ConditionTile(condition: data.condition, daylight: data.daylight),
-          SizedBox(width: SdSpacingConstant.w12),
+          SizedBox(width: SDSpacingConstant.w12),
         ],
         // `Expanded` either way, so the trailing chevron sits on the card's edge whether or not Apple sent a condition to draw a tile from.
         Expanded(
@@ -33,7 +33,7 @@ class _Headline extends StatelessWidget {
               if (temperature != null)
                 Text(
                   temperature,
-                  style: AppTextStyle.headlineMedium,
+                  style: AppTextStyle.titleLarge,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -49,7 +49,7 @@ class _Headline extends StatelessWidget {
           ),
         ),
         if (trailing case final Widget widget) ...<Widget>[
-          SizedBox(width: SdSpacingConstant.w8),
+          SizedBox(width: SDSpacingConstant.w8),
           widget,
         ],
       ],
@@ -99,7 +99,7 @@ class _ConditionTile extends StatelessWidget {
   final bool? daylight;
 
   /// The tile is square, and this is both of its sides. Read by the loading skeleton too, so the placeholder is the size of what replaces it.
-  static double get size => SdSpacingConstant.w44;
+  static double get size => SDSpacingConstant.w44;
 
   static const double tint = 0.14;
 
@@ -108,14 +108,14 @@ class _ConditionTile extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: tint),
-        borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
       ),
       child: SizedBox.square(
         dimension: size,
         child: Center(
-          child: SdIconV2(
-            icon: WeatherConditionUtils.icon(condition, daylight: daylight),
-            size: AppIconSize.medium,
+          child: SDIcon(
+            WeatherConditionUtils.icon(condition, daylight: daylight),
+            size: SDIconSize.large,
             color: AppColors.primary,
           ),
         ),
@@ -138,12 +138,12 @@ class _PlaceLine extends StatelessWidget {
       child: ExcludeSemantics(
         child: Row(
           children: <Widget>[
-            SdIconV2(
-              icon: AppIconConstant.location,
-              size: AppIconSize.xSmall,
-              color: context.colorScheme.onSurfaceVariant,
+            SDIcon(
+              AppIconConstant.location,
+              size: SDIconSize.small,
+              color: context.palette.muted,
             ),
-            SizedBox(width: SdSpacingConstant.w4),
+            SizedBox(width: SDSpacingConstant.w4),
             Flexible(
               child: Text(
                 name,

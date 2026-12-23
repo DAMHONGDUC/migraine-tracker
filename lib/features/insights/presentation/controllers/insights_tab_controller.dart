@@ -10,7 +10,7 @@ class InsightsTabController extends Notifier<InsightsTab> {
   InsightsTab build() => InsightsTab.pressure;
 
   void set(InsightsTab tab) {
-    SdLogger.action(LogTagConstant.insights, 'Insights tab', tab.name);
+    SDLogger.action(LogTagConstant.insights, 'Insights tab', tab.name);
     state = tab;
   }
 }

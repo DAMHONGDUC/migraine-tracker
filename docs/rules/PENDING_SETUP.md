@@ -38,7 +38,7 @@ and reasoning: `lib/features/app_config/CLAUDE.md`.
    resume — is one read of this document. That is what makes an emergency
    un-block take effect immediately rather than after a reinstall.
 7. **`PREMIUM_EMAIL` may still be sitting in `functions/.env` and in
-   `env_assets/<flavor>-function.env`.** Nothing reads it any more; remove it
+   `env_assets/<flavor>/function.env`.** Nothing reads it any more; remove it
    the next time those files are touched.
 
 ### The document, as JSON
@@ -192,7 +192,7 @@ Weather moves to WeatherKit, called only from Cloud Functions. Blocked on:
    from the APNs one.
 2. **A Services ID** — Identifiers → Services IDs. This is the JWT's subject; the
    app's Bundle ID is not it.
-3. **The `.p8` in Secret Manager**, never in the repo and never in `env/` (hard
+3. **The `.p8` in Secret Manager**, never in the repo and never in `env_assets/` (hard
    rule 13 covers why a build-time define is not a secret store).
 
 Until all three land the backend has nothing to sign with and every weather read
@@ -296,14 +296,14 @@ legacy keys, and it merely warns.
 `--dart-define-from-file`, so the archive carries empty config;
 `Firebase.initializeApp` throws, `main()` swallows it, and the app dies on the
 first `FirebaseAuth.instance` with `[core/no-app] No Firebase App '[DEFAULT]' has
-been created`. Always build with `make build-ipa-prod` (or `build-ipa-dev`),
+been created`. Always build with `make release-ios-prod ONLY=build` (or `build-ipa-dev`),
 or let the Release iOS workflow do it — the fastlane lane calls the same script.
 
 The paywall still surfaces `PurchaseError.notConfigured` when a purchase runs
 without a key, because every call site catches the `RevenueCatClient.apiKey`
 `StateError`. What the owner must do by hand:
 
-1. **Keys in `env/dev.json` / `env/prod.json`** (gitignored, placeholders already
+1. **Keys in `env_assets/dev/env.json` / `env_assets/prod/env.json`** (gitignored, placeholders already
    added): `REVENUECAT_KEY_IOS`, `REVENUECAT_KEY_ANDROID`, and optionally
    `REVENUECAT_ENTITLEMENT` (defaults to `premium`) and `REVENUECAT_OFFERING`
    (empty = whatever the dashboard marks current).
@@ -358,8 +358,8 @@ That file is one of the six `prepare-env` overwrites, so **both copies in
 `make env-<flavor>` puts the old name back:
 
 ```
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName BaroEase: Migraine Tracker" env_assets/dev-Info.plist
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName BaroEase: Migraine Tracker" env_assets/prod-Info.plist
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName BaroEase: Migraine Tracker" env_assets/dev/Info.plist
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName BaroEase: Migraine Tracker" env_assets/prod/Info.plist
 ```
 
 The repo copy is the one CI builds from; the `env_assets/` copy is the one a

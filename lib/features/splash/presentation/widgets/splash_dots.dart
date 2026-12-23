@@ -15,11 +15,13 @@ class SplashDots extends StatelessWidget {
   const SplashDots({super.key});
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.ltr,
-    child: ColoredBox(
-      color: AppColors.background,
-      child: AppLoadingDots(size: SplashConstant.dotsSize),
-    ),
-  );
+  Widget build(BuildContext context) {
+    return const Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: AppColors.background,
+        child: AppLoadingDots(size: SplashConstant.dotsSize),
+      ),
+    );
+  }
 }

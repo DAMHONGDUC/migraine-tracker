@@ -23,9 +23,8 @@ class _OneRowSeeder implements DevSeedService {
     final DateTime today = DateTime.now();
     final DateTime day = DateTime(today.year, today.month, today.day);
 
-    await DriftDailyLogRepository(
-      _db,
-    ).save(DailyLog(day: day, sleepQuality: 3, stressLevel: 2));
+    await DriftDailyLogRepository(_db)
+        .save(DailyLog(day: day, sleepQuality: 3, stressLevel: 2));
     await DriftDailyPressureRepository(_db).upsert(
       DailyPressure(day: day, pressureHpa: 1013, pressureDelta24hHpa: -6),
     );
@@ -36,29 +35,38 @@ class _OneRowSeeder implements DevSeedService {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('seeding refreshes the providers that do not watch the tables', () async {
-    final AppDatabase db = AppDatabase(NativeDatabase.memory());
-    final ProviderContainer container = ProviderContainer(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        devSeedServiceProvider.overrideWithValue(_OneRowSeeder(db)),
-      ],
-    );
-    addTearDown(container.dispose);
-    addTearDown(db.close);
+  test(
+    'seeding refreshes the providers that do not watch the tables',
+    () async {
+      final AppDatabase db = AppDatabase(NativeDatabase.memory());
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          devSeedServiceProvider.overrideWithValue(_OneRowSeeder(db)),
+        ],
+      );
+      addTearDown(container.dispose);
+      addTearDown(db.close);
 
-    // Read BEFORE the seed: this is what caches the empty answer the bug then kept showing.
-    expect(await container.read(recentDailyLogsProvider.future), isEmpty);
-    expect(await container.read(answeredDailyLogCountProvider.future), 0);
-    expect(await container.read(dailyPressureHistoryProvider.future), isEmpty);
+      // Read BEFORE the seed: this is what caches the empty answer the bug then kept showing.
+      expect(await container.read(recentDailyLogsProvider.future), isEmpty);
+      expect(await container.read(answeredDailyLogCountProvider.future), 0);
+      expect(
+        await container.read(dailyPressureHistoryProvider.future),
+        isEmpty,
+      );
 
-    await container.read(settingsControllerProvider).seedDevData();
+      await container.read(settingsControllerProvider).seedDevData();
 
-    expect(await container.read(recentDailyLogsProvider.future), hasLength(1));
-    expect(await container.read(answeredDailyLogCountProvider.future), 1);
-    expect(
-      await container.read(dailyPressureHistoryProvider.future),
-      hasLength(1),
-    );
-  });
+      expect(
+        await container.read(recentDailyLogsProvider.future),
+        hasLength(1),
+      );
+      expect(await container.read(answeredDailyLogCountProvider.future), 1);
+      expect(
+        await container.read(dailyPressureHistoryProvider.future),
+        hasLength(1),
+      );
+    },
+  );
 }

@@ -1,16 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/features/history/domain/enums/history_view_mode.dart';
 import 'package:migraine_tracker/features/history/providers.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/theme/app_theme_context.dart';
+import '../../../../core/widgets/app_colour_dot.dart';
 import '../../../../core/widgets/dashboard_chevron.dart';
 import '../../domain/entities/week_summary.dart';
 import '../../providers.dart';
@@ -30,44 +31,47 @@ class WeekSummaryCard extends ConsumerWidget {
       context.goNamed(AppRoutes.history.name);
     }
 
-    return SdCardV2(
-      surface: SdCardSurfaceV2.elevated,
+    return SDCard(
       onTap: () => openHistory(HistoryViewMode.calendar),
-      child: Padding(
-        padding: EdgeInsets.all(SdSpacingConstant.w16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                // Demoted to a caption so the count below it is unmistakably the thing being read.
-                Expanded(
+      color: context.palette.segment,
+      padding: EdgeInsets.all(SDSpacingConstant.w16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              // Demoted to a caption so the count below it is unmistakably the thing being read.
+              Expanded(
+                // One line, or the counts of the two cards stop lining up.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     l10n.dashboardThisWeek,
                     style: AppTextStyle.labelSmall.secondary,
                   ),
                 ),
-                const DashboardChevron(),
-              ],
-            ),
-            SizedBox(height: SdSpacingConstant.h8),
-            _CountRow(count: summary.thisWeekCount),
-            SizedBox(height: SdSpacingConstant.h8),
-            // Two weeks with nothing in them have no trend to state, and a bare "0" on its own reads as a card that failed to load.
-            if (hasData)
-              _TrendRow(summary: summary)
-            else
-              SdEmptyStateV2(
-                icon: AppIconConstant.history,
-                message: l10n.dashboardWeekEmpty,
-                size: SdEmptyStateSizeV2.compact,
               ),
-            if (summary.averageIntensity != null) ...[
-              SizedBox(height: SdSpacingConstant.h8),
-              _AvgIntensityRow(value: summary.averageIntensity!),
+              const DashboardChevron(),
             ],
+          ),
+          SizedBox(height: SDSpacingConstant.h8),
+          _CountRow(count: summary.thisWeekCount),
+          SizedBox(height: SDSpacingConstant.h8),
+          // Two weeks with nothing in them have no trend to state, and a bare "0" on its own reads as a card that failed to load.
+          if (hasData)
+            _TrendRow(summary: summary)
+          else
+            SDEmptyState(
+              icon: AppIconConstant.history,
+              title: l10n.dashboardWeekEmpty,
+              kind: SDEmptyKind.section,
+            ),
+          if (summary.averageIntensity != null) ...[
+            SizedBox(height: SDSpacingConstant.h8),
+            _AvgIntensityRow(value: summary.averageIntensity!),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -122,8 +126,8 @@ class _TrendRow extends StatelessWidget {
 
     return Row(
       children: [
-        SdIconV2(icon: icon, size: AppIconSize.xSmall, color: color),
-        SizedBox(width: SdSpacingConstant.w6),
+        SDIcon(icon, size: SDIconSize.small, color: color),
+        SizedBox(width: SDSpacingConstant.w6),
         Flexible(
           child: Text(
             label,
@@ -152,12 +156,12 @@ class _AvgIntensityRow extends StatelessWidget {
       children: [
         // In a box the trend glyph's width, so both lines' words start at one edge.
         SizedBox(
-          width: AppIconSize.xSmall,
+          width: SDIconSize.small.dimension,
           child: Center(
-            child: SdColorDotV2(color: AppColors.intensity(value.round())),
+            child: AppColourDot(color: AppColors.intensity(value.round())),
           ),
         ),
-        SizedBox(width: SdSpacingConstant.w6),
+        SizedBox(width: SDSpacingConstant.w6),
         Flexible(
           child: Text(
             context.l10n.dashboardAvgIntensity(value.toStringAsFixed(1)),

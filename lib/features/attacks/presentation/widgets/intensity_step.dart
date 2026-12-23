@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/intensity_severity_label.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
+import '../../../../core/widgets/app_colour_dot.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 
 /// First tap: pain intensity 1–10.
@@ -40,22 +42,24 @@ class IntensityStep extends StatelessWidget {
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOut,
-      builder: (context, t, child) => Opacity(opacity: t, child: child),
+      builder: (context, t, child) {
+        return Opacity(opacity: t, child: child);
+      },
       // Scrollable so the grid never overflows a short screen or a large text size.
       child: SingleChildScrollView(
         padding: EdgeInsets.symmetric(
-          horizontal: SdContentPaddingV2.horizontal,
-          vertical: SdSpacingConstant.h24,
+          horizontal: AppPadding.horizontal,
+          vertical: SDSpacingConstant.h24,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             for (int row = 0; row < 10 ~/ _perRow; row++) ...<Widget>[
-              if (row > 0) SizedBox(height: SdSpacingConstant.h12),
+              if (row > 0) SizedBox(height: SDSpacingConstant.h12),
               Row(
                 children: <Widget>[
                   for (int col = 0; col < _perRow; col++) ...<Widget>[
-                    if (col > 0) SizedBox(width: SdSpacingConstant.w12),
+                    if (col > 0) SizedBox(width: SDSpacingConstant.w12),
                     Expanded(
                       child: _IntensityTile(
                         value: row * _perRow + col + 1,
@@ -66,11 +70,11 @@ class IntensityStep extends StatelessWidget {
                 ],
               ),
             ],
-            SizedBox(height: SdSpacingConstant.h24),
+            SizedBox(height: SDSpacingConstant.h24),
             Wrap(
               alignment: WrapAlignment.center,
-              spacing: SdSpacingConstant.w16,
-              runSpacing: SdSpacingConstant.h8,
+              spacing: SDSpacingConstant.w16,
+              runSpacing: SDSpacingConstant.h8,
               children: <Widget>[
                 for (final (int low, int high) in _bands)
                   _LegendEntry(
@@ -94,7 +98,7 @@ class _IntensityTile extends StatelessWidget {
   final VoidCallback onTap;
 
   /// A tile is tall enough for the number and its bar, and past the 44 touch minimum either way.
-  static double get height => SdSpacingConstant.h68;
+  static double get height => SDSpacingConstant.h68;
 
   @override
   Widget build(BuildContext context) {
@@ -103,28 +107,27 @@ class _IntensityTile extends StatelessWidget {
 
     // VoiceOver hears the number and the band; the bare "$value" is hidden.
     return Semantics(
-      button: true,
-      label: l10n.a11yIntensityButton(value, value.severityLabel(l10n)),
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      container: true,
+      child: SDPressableScale(
+        label: l10n.a11yIntensityButton(value, value.severityLabel(l10n)),
         onTap: onTap,
         child: Container(
           height: height,
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Text('$value', style: AppTextStyle.headlineSmall),
-              SizedBox(height: SdSpacingConstant.h6),
+              Text('$value', style: AppTextStyle.titleLarge),
+              SizedBox(height: SDSpacingConstant.h6),
               Container(
-                width: SdSpacingConstant.w20,
-                height: SdSpacingConstant.h4,
+                width: SDSpacingConstant.w20,
+                height: SDSpacingConstant.h4,
                 decoration: BoxDecoration(
                   color: color,
-                  borderRadius: BorderRadius.circular(SdSpacingConstant.r4),
+                  borderRadius: BorderRadius.circular(SDSpacingConstant.r4),
                 ),
               ),
             ],
@@ -147,8 +150,8 @@ class _LegendEntry extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SdColorDotV2(color: color),
-        SizedBox(width: SdSpacingConstant.w6),
+        AppColourDot(color: color),
+        SizedBox(width: SDSpacingConstant.w6),
         Text(label, style: AppTextStyle.bodySmall.secondary),
       ],
     );

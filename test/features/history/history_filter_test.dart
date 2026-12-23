@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
+import 'package:migraine_tracker/core/widgets/app_sheet.dart';
 import 'package:migraine_tracker/features/attacks/data/repositories/drift_attack_repository.dart';
 import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
 import 'package:migraine_tracker/features/history/presentation/widgets/attack_tile.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -30,7 +31,7 @@ Future<void> pickFilter(WidgetTester tester, String axis, String option) async {
   await tester.pump(const Duration(milliseconds: 300));
   await tester.tap(
     find
-        .descendant(of: find.byType(ListTile), matching: find.text(option))
+        .descendant(of: find.byType(BottomSheet), matching: find.text(option))
         .last,
   );
   await tester.pump();
@@ -118,27 +119,24 @@ void main() {
     // Ten fixed axes, nine dividers between them (no free-text axis yet).
     expect(
       find.descendant(
-        of: find.byType(SdSheetContentV2),
-        matching: find.byType(SdDividerV2),
+        of: find.byType(AppSheet),
+        matching: find.byType(SDDivider),
       ),
       findsNWidgets(9),
     );
 
     // Reset and Apply share one row: Reset outlined on the left, disabled while nothing is picked; Apply primary on the right.
-    final Finder reset = find.widgetWithText(SdButtonV2, 'Reset');
-    final Finder apply = find.widgetWithText(SdButtonV2, 'Apply');
-    expect(
-      tester.widget<SdButtonV2>(reset).variant,
-      SdButtonVariantV2.outlined,
-    );
-    expect(tester.widget<SdButtonV2>(reset).onPressed, isNull);
-    expect(tester.widget<SdButtonV2>(apply).variant, SdButtonVariantV2.primary);
+    final Finder reset = find.widgetWithText(SDButton, 'Reset');
+    final Finder apply = find.widgetWithText(SDButton, 'Apply');
+    expect(tester.widget<SDButton>(reset).variant, SDButtonVariant.secondary);
+    expect(tester.widget<SDButton>(reset).onPressed, isNull);
+    expect(tester.widget<SDButton>(apply).variant, SDButtonVariant.primary);
     expect(tester.getCenter(reset).dy, tester.getCenter(apply).dy);
     expect(tester.getCenter(reset).dx, lessThan(tester.getCenter(apply).dx));
 
     // A pick only moves the highlight: the list behind is untouched.
     final Finder hasNotes = find.descendant(
-      of: find.byType(SdSheetContentV2),
+      of: find.byType(AppSheet),
       matching: find.text('Has notes'),
     );
     await tester.ensureVisible(hasNotes);
@@ -147,7 +145,7 @@ void main() {
     await tester.pump();
     expect(find.byType(AttackTile), findsNWidgets(2));
 
-    await tester.tap(find.widgetWithText(SdButtonV2, 'Apply'));
+    await tester.tap(find.widgetWithText(SDButton, 'Apply'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -161,9 +159,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftAttackRepository(
-      app.db,
-    ).insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
+    await DriftAttackRepository(app.db)
+        .insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
 
     await openHistory(tester);
     expect(find.byType(AttackTile), findsOneWidget); // list mode default
@@ -185,9 +182,8 @@ void main() {
     tester,
   ) async {
     final app = await pumpApp(tester);
-    await DriftAttackRepository(
-      app.db,
-    ).insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
+    await DriftAttackRepository(app.db)
+        .insert(at('a', DateTime.now().subtract(const Duration(hours: 2))));
 
     await openHistoryCharts(tester);
     expect(find.text('Attacks per week'), findsOneWidget);

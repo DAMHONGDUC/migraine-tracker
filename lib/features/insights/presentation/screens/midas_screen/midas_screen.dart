@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/extensions/midas_grade_label.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_icon_constant.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../domain/entities/midas_score.dart';
 import '../../../providers.dart';
@@ -50,19 +53,22 @@ class MidasScreen extends HookConsumerWidget {
         await ref.read(midasControllerProvider.notifier).save();
         if (!context.mounted) return;
 
-        SdSnackBarUtilsV2.success(context, l10n.midasSaved);
+        SDNotice(message: l10n.midasSaved).show(context);
         context.pop();
       } catch (_) {
         // Already logged by the controller; the screen's job is to say so.
         if (!context.mounted) return;
-        SdSnackBarUtilsV2.error(context, l10n.midasSaveFailed);
+        SDNotice(
+          message: l10n.midasSaveFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     }
 
-    return SdScaffoldV2(
-      title: Text(l10n.midasTitle, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: l10n.midasTitle),
       body: ListView(
-        padding: SdContentPaddingV2.screen(context),
+        padding: AppPadding.screen(context),
         children: <Widget>[
           Text(
             l10n.midasIntro,
@@ -70,7 +76,7 @@ class MidasScreen extends HookConsumerWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          SizedBox(height: SdContentPaddingV2.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           for (final (int index, String question) in questions.indexed) ...[
             _Question(
               question: question,
@@ -84,15 +90,11 @@ class MidasScreen extends HookConsumerWidget {
                   .read(midasControllerProvider.notifier)
                   .answer(index, days),
             ),
-            SizedBox(height: SdContentPaddingV2.sectionGap),
+            SizedBox(height: AppPadding.sectionGap),
           ],
           _Total(score: draft.score),
-          SizedBox(height: SdContentPaddingV2.sectionGap),
-          SdButtonV2(
-            label: l10n.midasSave,
-            variant: SdButtonVariantV2.primary,
-            onPressed: save,
-          ),
+          SizedBox(height: AppPadding.sectionGap),
+          SDButton(label: l10n.midasSave, onPressed: save),
         ],
       ),
     );

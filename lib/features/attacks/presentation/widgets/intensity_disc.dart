@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/log_flow_constant.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -10,7 +10,7 @@ class IntensityDisc extends StatelessWidget {
 
   final int value;
 
-  /// Diameter — an `SdSpacingConstant.r*`, never a raw number.
+  /// Diameter — an `SDSpacingConstant.r*`, never a raw number.
   final double size;
 
   @override
@@ -32,9 +32,7 @@ class IntensityDisc extends StatelessWidget {
       child: FittedBox(
         child: Text(
           '$value',
-          style: AppTextStyle.headlineSmall.copyWith(
-            color: AppColors.textPrimary,
-          ),
+          style: AppTextStyle.titleLarge.copyWith(color: AppColors.textPrimary),
         ),
       ),
     );

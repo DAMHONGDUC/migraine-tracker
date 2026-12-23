@@ -15,7 +15,7 @@ class PaywallController extends AsyncNotifier<List<PremiumOffer>> {
 
   /// Returns true once the entitlement is active.
   Future<bool> purchase(PremiumOffer offer) async {
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.paywall,
       'Purchase premium',
       offer.period.name,
@@ -34,7 +34,7 @@ class PaywallController extends AsyncNotifier<List<PremiumOffer>> {
     } on PurchaseException catch (error, stackTrace) {
       if (error.error == PurchaseError.cancelled) return false;
 
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.paywall,
         'Purchase failed',
         error: error,
@@ -42,7 +42,7 @@ class PaywallController extends AsyncNotifier<List<PremiumOffer>> {
       );
       rethrow;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.paywall,
         'Purchase failed',
         error: error,
@@ -54,12 +54,12 @@ class PaywallController extends AsyncNotifier<List<PremiumOffer>> {
 
   /// Re-applies a purchase from another device or a reinstall.
   Future<bool> restore() async {
-    SdLogger.action(LogTagConstant.paywall, 'Restore purchases');
+    SDLogger.action(LogTagConstant.paywall, 'Restore purchases');
     AppAnalytics.logPurchaseRestored();
     try {
       return await ref.read(purchaseRepositoryProvider).restore();
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.paywall,
         'Restore failed',
         error: error,
@@ -79,7 +79,7 @@ class PaywallController extends AsyncNotifier<List<PremiumOffer>> {
       :final Object error,
       :final StackTrace stackTrace,
     )) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.paywall,
         'Loading offers failed',
         error: error,

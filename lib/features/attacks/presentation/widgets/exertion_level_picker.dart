@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/constants/log_flow_constant.dart';
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/exertion_level_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../domain/enums/exertion_level.dart';
 
@@ -34,17 +33,19 @@ class ExertionLevelPicker extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: LogFlowConstant.optionsPerRow,
-        mainAxisSpacing: SdSpacingConstant.h8,
-        crossAxisSpacing: SdSpacingConstant.w8,
+        mainAxisSpacing: SDSpacingConstant.h8,
+        crossAxisSpacing: SDSpacingConstant.w8,
         // A fixed row height, not an aspect ratio: the tile is one line beside an icon, so its height has nothing to do with the screen's width.
-        mainAxisExtent: SdSpacingConstant.h64,
+        mainAxisExtent: SDSpacingConstant.h64,
       ),
       itemCount: levels.length,
-      itemBuilder: (BuildContext context, int index) => _ExertionTile(
-        level: levels[index],
-        selected: selected == levels[index],
-        onTap: () => onSelected(levels[index]),
-      ),
+      itemBuilder: (BuildContext context, int index) {
+        return _ExertionTile(
+          level: levels[index],
+          selected: selected == levels[index],
+          onTap: () => onSelected(levels[index]),
+        );
+      },
     );
   }
 }
@@ -73,22 +74,21 @@ class _ExertionTile extends StatelessWidget {
     final Color color = selected ? AppColors.primary : AppColors.textSecondary;
 
     return Semantics(
-      button: true,
+      container: true,
       selected: selected,
-      label: level.label(l10n),
-      excludeSemantics: true,
-      child: SdPressableScaleV2(
+      child: SDPressableScale(
+        label: level.label(l10n),
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          padding: EdgeInsets.symmetric(horizontal: SdSpacingConstant.w16),
+          padding: EdgeInsets.symmetric(horizontal: SDSpacingConstant.w16),
           decoration: BoxDecoration(
             color: selected
                 ? AppColors.primary.withValues(alpha: 0.14)
                 // One step above card colour, or it vanishes into the sheet below.
                 : AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(SdSpacingConstant.r16),
+            borderRadius: BorderRadius.circular(SDSpacingConstant.r16),
             border: Border.all(
               color: selected
                   ? AppColors.primary
@@ -98,12 +98,8 @@ class _ExertionTile extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              SdIconV2(
-                icon: _icons[level]!,
-                color: color,
-                size: AppIconSize.medium,
-              ),
-              SizedBox(width: SdSpacingConstant.w12),
+              SDIcon(_icons[level]!, size: SDIconSize.large, color: color),
+              SizedBox(width: SDSpacingConstant.w12),
               Expanded(
                 child: Text(
                   level.label(l10n),

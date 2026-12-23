@@ -9,18 +9,19 @@ import '../../helpers/pump_app.dart';
 /// gate of its own. That is a real product fact and this is what pins it: if a
 /// second door is ever added, this test is where the decision surfaces.
 void main() {
-  testWidgets('a free user is sent to the paywall instead of the export screen', (
-    tester,
-  ) async {
-    await pumpApp(tester);
-    await openSettings(tester);
-    await tapVisible(tester, find.text('Export data'));
-    await tester.pump(const Duration(milliseconds: 400));
+  testWidgets(
+    'a free user is sent to the paywall instead of the export screen',
+    (tester) async {
+      await pumpApp(tester);
+      await openSettings(tester);
+      await tapVisible(tester, find.text('Export data'));
+      await tester.pump(const Duration(milliseconds: 400));
 
-    // The paywall, not the export screen — so the MIDAS row is out of reach too.
-    expect(find.text('Disability score (MIDAS)'), findsNothing);
-    await finishTest(tester);
-  });
+      // The paywall, not the export screen — so the MIDAS row is out of reach too.
+      expect(find.text('Disability score (MIDAS)'), findsNothing);
+      await finishTest(tester);
+    },
+  );
 
   testWidgets('premium reaches the row, and it says nothing is answered yet', (
     tester,

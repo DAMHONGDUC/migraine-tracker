@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../extensions/context_extensions.dart';
 import '../theme/app_icon_constant.dart';
+import '../theme/app_theme_context.dart';
 
 /// The first pill of a filter strip: opens `AllFiltersSheet`, and says how
 /// many axes are on — "Filters (2)" — highlighted while any is.
@@ -20,12 +21,16 @@ class AllFiltersPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final String title = context.l10n.filtersSheetTitle;
 
-    return SdFilterPillV2(
-      icon: AppIconConstant.filtersAll,
+    return SDChoiceChip(
       label: count == 0
           ? title
           : context.l10n.historyFilterWithCount(title, count),
-      active: count > 0,
+      selected: count > 0,
+      leading: SDIcon(
+        AppIconConstant.filtersAll,
+        size: SDIconSize.small,
+        color: count > 0 ? context.palette.primary : context.palette.muted,
+      ),
       onTap: onTap,
     );
   }

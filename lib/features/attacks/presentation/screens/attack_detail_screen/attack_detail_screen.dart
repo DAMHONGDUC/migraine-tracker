@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/aura_label.dart';
 import '../../../../../core/extensions/context_extensions.dart';
@@ -15,8 +15,12 @@ import '../../../../../core/extensions/medication_effect_label.dart';
 import '../../../../../core/extensions/symptom_tag_label.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_colour_dot.dart';
+import '../../../../../core/widgets/app_skeleton.dart';
+import '../../../../../core/widgets/app_slot_header.dart';
 import '../../../../../core/widgets/weather/weather_card.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../domain/entities/attack.dart';
@@ -59,9 +63,8 @@ class AttackDetailScreen extends HookConsumerWidget {
     WidgetRef ref,
     Attack attack,
   ) async {
-    final int? picked = await IntensitySheet(
-      initial: attack.intensity,
-    ).show(context);
+    final int? picked = await IntensitySheet(initial: attack.intensity)
+        .show(context);
 
     if (picked == null) return;
     await ref
@@ -233,29 +236,13 @@ class AttackDetailScreen extends HookConsumerWidget {
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final confirmed = await showSdDialogV2<bool>(
-      context,
-      builder: (dialogContext) => SdDialogV2(
-        title: l10n.attackDetailDeleteTitle,
-        content: Text(
-          l10n.attackDetailDeleteBody,
-          style: AppTextStyle.bodyMedium,
-        ),
-        actions: [
-          SdButtonV2(
-            variant: SdButtonVariantV2.text,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: l10n.commonCancel,
-          ),
-          SdButtonV2(
-            variant: SdButtonVariantV2.destructive,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: l10n.settingsDeleteConfirmAction,
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+    final confirmed = await SDConfirmDialog(
+      title: l10n.attackDetailDeleteTitle,
+      body: l10n.attackDetailDeleteBody,
+      confirmLabel: l10n.settingsDeleteConfirmAction,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
+    if (!confirmed) return;
 
     await ref.read(attackDetailControllerProvider).delete(attackId);
     if (context.mounted) context.pop();
@@ -278,54 +265,62 @@ class AttackDetailScreen extends HookConsumerWidget {
       return () => controller.removeListener(onScroll);
     }, <Object?>[controller]);
 
-    return SdScaffoldV2(
-      title: _ScrollAwareTitle(
-        collapsed: collapsed,
-        attack: attack.value,
-        title: Text(l10n.attackDetailTitle, style: AppTextStyle.titleLarge),
-      ),
-      actions: [
-        // Only once the attack has actually loaded — a share button over a deleted or still-loading record has nothing to render.
-        if (attack.value case final Attack loaded) ...[
-          SdAppBarButtonV2(
-            icon: AppIconConstant.share,
-            color: AppColors.secondary,
-            tooltip: l10n.attackShareTitle,
-            onPressed: () => AttackShareSheet.show(context, loaded),
-          ),
-          SdHorizontalSpacingV2(),
-        ],
-        SdAppBarButtonV2(
-          icon: AppIconConstant.delete,
-          color: context.colorScheme.error,
-          tooltip: l10n.attackDetailDeleteTitle,
-          onPressed: () => _delete(context, ref),
+    return SDScaffold(
+      header: AppSlotHeader(
+        leading: SDRoundButton(
+          icon: SDGlyph.back,
+          label: MaterialLocalizations.of(context).backButtonTooltip,
+          onTap: () => Navigator.of(context).maybePop(),
         ),
-        SizedBox(width: SdSpacingConstant.w4),
-      ],
+        title: _ScrollAwareTitle(
+          collapsed: collapsed,
+          attack: attack.value,
+          title: Text(l10n.attackDetailTitle, style: AppTextStyle.titleMedium),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Only once the attack has actually loaded — a share button over a deleted or still-loading record has nothing to render.
+            if (attack.value case final Attack loaded) ...[
+              SDRoundButton(
+                icon: AppIconConstant.share,
+                label: l10n.attackShareTitle,
+                onTap: () => AttackShareSheet.show(context, loaded),
+                iconColor: AppColors.secondary,
+              ),
+            ],
+            SDRoundButton(
+              icon: AppIconConstant.delete,
+              label: l10n.attackDetailDeleteTitle,
+              onTap: () => _delete(context, ref),
+              iconColor: context.palette.danger,
+            ),
+          ],
+        ),
+      ),
       body: switch (attack) {
         AsyncData(value: null) || AsyncError() => Center(
           child: Text(l10n.attackDetailDeleted, style: AppTextStyle.bodyLarge),
         ),
         AsyncData(value: final a?) => ListView(
           controller: controller,
-          padding: SdContentPaddingV2.screen(context),
+          padding: AppPadding.screen(context),
           children: [
             _Header(attack: a),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             _LocationDiagram(
               regions: a.regions,
               onTap: () => _editLocation(context, ref, a),
             ),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             _Section(
               children: [
                 // First, because every other reading on this screen hangs off it — the weather snapshot above all.
                 _EditableRow(
                   label: l10n.attackDetailStartedAt,
-                  value: DateFormat.yMMMd(
-                    l10n.localeName,
-                  ).add_jm().format(a.startedAt.toLocal()),
+                  value: DateFormat.yMMMd(l10n.localeName)
+                      .add_jm()
+                      .format(a.startedAt.toLocal()),
                   onTap: () => _editStartedAt(context, ref, a),
                 ),
                 _EditableRow(
@@ -382,16 +377,16 @@ class AttackDetailScreen extends HookConsumerWidget {
                 ),
               ],
             ),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             _WeatherSection(attack: a),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             _DetailsSection(attack: a),
           ],
         ),
         // The detail is a stack of rows and it is always the same stack, so the wait is drawn in that shape rather than spun for.
         _ => Padding(
-          padding: SdContentPaddingV2.screen(context),
-          child: const SdListSkeletonV2(),
+          padding: AppPadding.screen(context),
+          child: const AppListSkeleton(),
         ),
       },
     );

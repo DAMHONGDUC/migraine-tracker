@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
+
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
+import '../theme/app_theme_context.dart';
 
 /// The "there is more inside" mark every dashboard card that opens something wears at its trailing edge.
 class DashboardChevron extends StatelessWidget {
@@ -9,10 +10,10 @@ class DashboardChevron extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdIconV2(
-      icon: AppIconConstant.disclosure,
-      size: AppIconSize.small,
-      color: context.colorScheme.onSurfaceVariant,
+    return SDIcon(
+      AppIconConstant.disclosure,
+      size: SDIconSize.medium,
+      color: context.palette.muted,
     );
   }
 }

@@ -1,16 +1,20 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/extensions/medication_effectiveness_label.dart';
 import '../../../../../core/permissions/app_permission.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_action_view.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_section_header.dart';
 import '../../../../../core/widgets/app_time_picker_sheet.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../insights/domain/entities/medication_effectiveness_result.dart';
@@ -37,30 +41,14 @@ class MedicationDetailScreen extends ConsumerWidget {
     Medication medication,
   ) async {
     final AppLocalizations l10n = context.l10n;
-    final bool? confirmed = await showSdDialogV2<bool>(
-      context,
-      builder: (BuildContext dialogContext) => SdDialogV2(
-        title: l10n.medicationsDeleteTitle,
-        content: Text(
-          l10n.medicationsDeleteBody,
-          style: AppTextStyle.bodyMedium,
-        ),
-        actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.text,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: l10n.commonCancel,
-          ),
-          SdButtonV2(
-            variant: SdButtonVariantV2.destructive,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: l10n.settingsDeleteConfirmAction,
-          ),
-        ],
-      ),
-    );
+    final bool confirmed = await SDConfirmDialog(
+      title: l10n.medicationsDeleteTitle,
+      body: l10n.medicationsDeleteBody,
+      confirmLabel: l10n.settingsDeleteConfirmAction,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
 
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     await ref.read(medicationsControllerProvider).delete(medication.id);
     // Nothing left to look at — go back to the list rather than showing "deleted".
@@ -114,11 +102,12 @@ class MedicationDetailScreen extends ConsumerWidget {
 
     // Deleted from under us (or a stale deep link): nothing to show.
     if (medication == null) {
-      return SdScaffoldV2(
-        title: Text(l10n.medicationsTitle, style: AppTextStyle.titleLarge),
-        body: SdEmptyStateV2(
+      return SDScaffold(
+        header: AppHeader(title: l10n.medicationsTitle),
+        body: SDEmptyState(
           icon: AppIconConstant.medication,
-          message: l10n.medicationDetailMissing,
+          title: l10n.medicationDetailMissing,
+          kind: SDEmptyKind.page,
         ),
       );
     }
@@ -128,35 +117,35 @@ class MedicationDetailScreen extends ConsumerWidget {
     );
     // Null while premium — there is no limit to draw.
 
-    return SdScaffoldV2(
-      title: Text(medication.name, style: AppTextStyle.titleLarge),
-      actions: <Widget>[
-        SdAppBarButtonV2(
-          icon: AppIconConstant.delete,
-          color: context.colorScheme.error,
-          tooltip: l10n.settingsDeleteConfirmAction,
-          onPressed: () => _delete(context, ref, medication),
-        ),
-        SizedBox(width: SdSpacingConstant.w12),
-      ],
-      body: SdActionViewV2(
-        // The reminder list grows without bound, and a user with a dozen of them would have to scroll to the end to reach "Add reminder".
-        placement: SdActionsPlacementV2.pinned,
-        // - Full-bleed: header/"no reminders" text and `SdSectionHeaderV2` pad themselves.
+    return SDScaffold(
+      header: AppHeader(
+        title: medication.name,
+        actions: <Widget>[
+          SDRoundButton(
+            icon: AppIconConstant.delete,
+            label: l10n.settingsDeleteConfirmAction,
+            onTap: () => _delete(context, ref, medication),
+            iconColor: context.palette.danger,
+          ),
+        ],
+      ),
+      body: AppActionView(
+        pinned: true,
+        // - Full-bleed: header/"no reminders" text and `AppSectionHeader` pad themselves.
         contentPadding: EdgeInsets.zero,
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _Header(medication: medication),
-            SizedBox(height: SdSpacingConstant.h24),
-            SdSectionHeaderV2(l10n.medicationDetailEffectiveness, first: true),
+            SizedBox(height: SDSpacingConstant.h24),
+            AppSectionHeader(l10n.medicationDetailEffectiveness, first: true),
             _Effectiveness(medicationName: medication.name),
-            SizedBox(height: SdSpacingConstant.h24),
-            SdSectionHeaderV2(l10n.medicationDetailReminders),
+            SizedBox(height: SDSpacingConstant.h24),
+            AppSectionHeader(l10n.medicationDetailReminders),
             if (reminders.isEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: SdContentPaddingV2.horizontal,
+                  horizontal: AppPadding.horizontal,
                 ),
                 child: Text(
                   l10n.medicationDetailNoReminders,
@@ -166,15 +155,15 @@ class MedicationDetailScreen extends ConsumerWidget {
             else
               Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: SdContentPaddingV2.horizontal,
+                  horizontal: AppPadding.horizontal,
                 ),
-                child: SdCardV2(
+                child: SDCard(
                   child: Column(
                     children: <Widget>[
                       // Between rows only — a rule above the first or below the last would draw a line on the card's own edge.
                       for (final (int index, MedicationReminderView view)
                           in reminders.indexed) ...<Widget>[
-                        if (index > 0) const SdDividerV2(),
+                        if (index > 0) const SDDivider(),
                         _ReminderRow(view: view),
                       ],
                     ],
@@ -184,11 +173,10 @@ class MedicationDetailScreen extends ConsumerWidget {
           ],
         ),
         actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.primary,
+          SDButton(
+            label: l10n.remindersAdd,
             icon: AppIconConstant.reminderAdd,
             onPressed: () => _addReminder(context, ref, medication),
-            label: l10n.remindersAdd,
           ),
         ],
       ),

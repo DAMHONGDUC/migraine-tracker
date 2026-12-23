@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/navigation_utils.dart';
 import '../../../../core/theme/app_icon_constant.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../core/widgets/premium_gate.dart';
 import '../../../premium/providers.dart';
@@ -18,12 +19,12 @@ class DashboardExploreSection extends ConsumerWidget {
 
   /// The cell's height, stated outright rather than derived from a ratio.
   static double get cellHeight =>
-      SdSpacingConstant.h12 * 2 +
+      SDSpacingConstant.h12 * 2 +
       DashboardExploreCard.headerHeight +
-      SdSpacingConstant.h8 +
-      SdSpacingConstant.h24 +
-      SdSpacingConstant.h4 +
-      SdSpacingConstant.h16 * 2;
+      SDSpacingConstant.h8 +
+      SDSpacingConstant.h24 +
+      SDSpacingConstant.h4 +
+      SDSpacingConstant.h16 * 2;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,18 +34,18 @@ class DashboardExploreSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Padding(
-          padding: EdgeInsets.only(left: SdSpacingConstant.w4),
+          padding: EdgeInsets.only(left: SDSpacingConstant.w4),
           child: Text(
             l10n.dashboardExplore.toUpperCase(),
             style: AppTextStyle.labelSmall.secondary,
           ),
         ),
-        SizedBox(height: SdSpacingConstant.h12),
+        SizedBox(height: SDSpacingConstant.h12),
         GridView.count(
           crossAxisCount: 2,
           mainAxisExtent: cellHeight,
-          mainAxisSpacing: SdContentPaddingV2.listItemGap,
-          crossAxisSpacing: SdContentPaddingV2.listItemGap,
+          mainAxisSpacing: AppPadding.listItemGap,
+          crossAxisSpacing: AppPadding.listItemGap,
           // Explicit padding prevents ScrollView from adding the safe area twice.
           padding: EdgeInsets.zero,
           // The dashboard's own list owns the scrolling.

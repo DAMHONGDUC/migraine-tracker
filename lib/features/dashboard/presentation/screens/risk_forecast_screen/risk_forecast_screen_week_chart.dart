@@ -12,7 +12,7 @@ class _WeekChart extends StatelessWidget {
   final List<DailyRisk> days;
 
   /// The bar a 100% day would draw. Everything else is a share of it.
-  static double get _maxBar => SdSpacingConstant.h56;
+  static double get _maxBar => SDSpacingConstant.h56;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +25,7 @@ class _WeekChart extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         for (final (int index, DailyRisk day) in days.indexed) ...<Widget>[
-          if (index > 0) SizedBox(width: SdSpacingConstant.w4),
+          if (index > 0) SizedBox(width: SDSpacingConstant.w4),
           Expanded(
             child: Semantics(
               label:
@@ -66,32 +66,27 @@ class _DayColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h8),
+      padding: EdgeInsets.symmetric(vertical: SDSpacingConstant.h8),
       decoration: BoxDecoration(
-        color: isToday ? context.sdTheme.surfaceModal : null,
-        borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+        color: isToday ? context.palette.surface : null,
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          SdFittedTextV2(
-            value,
-            maxLines: 1,
-            style: AppTextStyle.labelSmall.w600,
-          ),
-          SizedBox(height: SdSpacingConstant.h4),
+          AppFittedText(value, style: AppTextStyle.labelSmall.w600),
+          SizedBox(height: SDSpacingConstant.h4),
           Container(
-            width: SdSpacingConstant.w14,
+            width: SDSpacingConstant.w14,
             height: barHeight,
             decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(SdSpacingConstant.r4),
+              borderRadius: BorderRadius.circular(SDSpacingConstant.r4),
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h4),
-          SdFittedTextV2(
+          SizedBox(height: SDSpacingConstant.h4),
+          AppFittedText(
             label,
-            maxLines: 1,
             style: isToday
                 ? AppTextStyle.labelSmall
                 : AppTextStyle.labelSmall.secondary,

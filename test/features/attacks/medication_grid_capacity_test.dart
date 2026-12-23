@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/db/app_database.dart';
 import 'package:system_design_core/common.dart';
 
@@ -12,7 +12,7 @@ Future<void> _seedMedications(AppDatabase db, int count) async {
         .into(db.medications)
         .insert(
           MedicationsCompanion.insert(
-            id: SdId.unique(),
+            id: SDId.unique(),
             name: 'Medication ${i.toString().padLeft(2, '0')}',
           ),
         );

@@ -34,12 +34,12 @@ class PluginAttackLiveActivity implements AttackLiveActivity {
       return await _plugin.areActivitiesEnabled();
     } catch (error, stackTrace) {
       // Below 16.1 the channel simply refuses; that is a device fact, not a failure worth reporting.
-      SdLogger.warning(
+      SDLogger.warning(
         LogTagConstant.attackLog,
         'Live Activities unavailable on this device',
         error,
       );
-      SdLogger.debug(
+      SDLogger.debug(
         LogTagConstant.attackLog,
         'Live Activity stack',
         stackTrace,
@@ -56,7 +56,7 @@ class PluginAttackLiveActivity implements AttackLiveActivity {
   }) async {
     if (!await isAvailable) return;
 
-    SdLogger.action(
+    SDLogger.action(
       LogTagConstant.attackLog,
       'Start live activity',
       <String, Object?>{'attack': attack.id},
@@ -72,14 +72,14 @@ class PluginAttackLiveActivity implements AttackLiveActivity {
             .toString(),
       }, removeWhenAppIsKilled: false);
       await _store.setString(PrefsKeyConstant.liveActivityId, attack.id);
-      SdLogger.info(
+      SDLogger.info(
         LogTagConstant.attackLog,
         'Live activity started',
         attack.id,
       );
     } catch (error, stackTrace) {
       // The attack is already saved; a card that would not open costs nothing else.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackLog,
         'Starting the live activity failed',
         error: error,
@@ -95,14 +95,14 @@ class PluginAttackLiveActivity implements AttackLiveActivity {
 
     if (id == null || !Platform.isIOS) return;
 
-    SdLogger.action(LogTagConstant.attackLog, 'End live activity', id);
+    SDLogger.action(LogTagConstant.attackLog, 'End live activity', id);
     try {
       await _ensureInitialized();
       await _plugin.endActivity(id);
       await _store.remove(PrefsKeyConstant.liveActivityId);
-      SdLogger.info(LogTagConstant.attackLog, 'Live activity ended', id);
+      SDLogger.info(LogTagConstant.attackLog, 'Live activity ended', id);
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.attackLog,
         'Ending the live activity failed',
         error: error,

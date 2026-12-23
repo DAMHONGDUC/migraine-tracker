@@ -54,13 +54,13 @@ class RevenueCatClient {
       'entitlement': entitlementId,
     };
 
-    SdLogger.action(LogTagConstant.revenueCat, 'Configure RevenueCat', what);
+    SDLogger.action(LogTagConstant.revenueCat, 'Configure RevenueCat', what);
     try {
       await Purchases.configure(PurchasesConfiguration(apiKey));
-      SdLogger.info(LogTagConstant.revenueCat, 'RevenueCat configured', what);
+      SDLogger.info(LogTagConstant.revenueCat, 'RevenueCat configured', what);
     } catch (error, stackTrace) {
       // A StateError from `apiKey` lands here, which is the handled "no key in this build" path the paywall reports as notConfigured.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.revenueCat,
         'Configure RevenueCat failed',
         error: error,

@@ -1,15 +1,22 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/attack_filter_labels.dart';
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/extensions/symptom_tag_label.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/widgets/active_filter_summary.dart';
 import '../../../../../core/widgets/all_filters_pill.dart';
 import '../../../../../core/widgets/all_filters_sheet.dart';
+import '../../../../../core/widgets/app_filter_chip.dart';
+import '../../../../../core/widgets/app_filter_section.dart';
+import '../../../../../core/widgets/app_filter_strip.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_refresh.dart';
+import '../../../../../core/widgets/app_scroll_fill.dart';
+import '../../../../../core/widgets/app_skeleton.dart';
 import '../../../../../core/widgets/charts/severity_breakdown_chart.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../attacks/domain/entities/attack.dart';
@@ -57,47 +64,39 @@ class HistoryScreen extends ConsumerWidget {
     final bool hasAttacks = (allAttacks.value ?? const <Attack>[]).isNotEmpty;
     // The calendar ignores the filters, so it does not carry them either: a strip that changes nothing on the screen it sits over is worse than none.
     final bool showFilter = hasAttacks && mode != HistoryViewMode.calendar;
-    // Fixed regardless of the strip's collapse state, so the list never jumps mid-scroll (see SdCollapsingFilterScaffoldV2).
-    final double topInset = showFilter
-        ? SdContentPaddingV2.belowPinnedFilterBar(context)
-        : SdContentPaddingV2.top(context);
 
-    return SdCollapsingFilterScaffoldV2(
-      title: Text(l10n.historyTitle, style: AppTextStyle.titleLarge),
-      actions: <Widget>[
-        HistoryViewToggle(
-          mode: mode,
-          onChanged: ref.read(historyViewModeProvider.notifier).select,
-        ),
-        SizedBox(width: SdSpacingConstant.w12),
-      ],
+    return SDScaffold(
       // - The all-filters pill, then one chip per axis, like the medications tab (owner's call). - Pinned under the app bar and never lifted into it (owner's call): the strip is where the filters are, and a bar that takes them over moves them mid-scroll.
-      filter: showFilter ? const _FilterRow() : null,
-      collapsible: false,
-      // No outer top padding: each view pads INSIDE its own scrollable, so content scrolls behind the app bar.
-      body: SdRefreshIndicatorV2(
-        // Drop the spinner below the filter strip, not over its chips.
-        edgeOffset: showFilter ? topInset + SdSpacingConstant.h8 : 0,
-        onRefresh: () => SdRefreshIndicatorV2.run(
-          () => ref.invalidate(attacksStreamProvider),
-        ),
+      header: AppHeader(
+        title: l10n.historyTitle,
+        actions: <Widget>[
+          HistoryViewToggle(
+            mode: mode,
+            onChanged: ref.read(historyViewModeProvider.notifier).select,
+          ),
+        ],
+        bottom: showFilter ? const AppFilterStrip(child: _FilterRow()) : null,
+      ),
+      body: SDRefreshIndicator(
+        onRefresh: () =>
+            AppRefresh.run(() => ref.invalidate(attacksStreamProvider)),
         child: switch (allAttacks) {
           // Signed in on a new device: the list is empty because the history is still arriving, not because there is none.
           AsyncData(value: final List<Attack> all)
               when all.isEmpty && isFirstSync =>
-            SdScrollFillV2(
-              topInset: SdContentPaddingV2.appBarInset(context),
-              child: SdEmptyStateV2(
+            AppScrollFill(
+              child: SDEmptyState(
                 icon: AppIconConstant.cloudDownload,
-                message: l10n.historyFirstSyncLoading,
+                title: l10n.historyFirstSyncLoading,
+                kind: SDEmptyKind.page,
               ),
             ),
           AsyncData(value: final List<Attack> all) when all.isEmpty =>
-            SdScrollFillV2(
-              topInset: SdContentPaddingV2.appBarInset(context),
-              child: SdEmptyStateV2(
+            AppScrollFill(
+              child: SDEmptyState(
                 icon: AppIconConstant.attackList,
-                message: l10n.historyEmpty,
+                title: l10n.historyEmpty,
+                kind: SDEmptyKind.page,
               ),
             ),
           AsyncData(value: final List<Attack> all) => Builder(
@@ -107,7 +106,7 @@ class HistoryScreen extends ConsumerWidget {
                 _ => const <Attack>[],
               };
               // One shared inset keeps all history views above the floating navigation.
-              final double bottomInset = SdContentPaddingV2.bottom(
+              final double bottomInset = AppPadding.bottom(
                 context,
                 floatingNav: true,
               );
@@ -116,42 +115,25 @@ class HistoryScreen extends ConsumerWidget {
               return IndexedStack(
                 index: HistoryViewMode.values.indexOf(mode),
                 children: <Widget>[
-                  _AttackList(
-                    attacks: list,
-                    topInset: topInset,
-                    bottomInset: bottomInset,
-                  ),
+                  _AttackList(attacks: list, bottomInset: bottomInset),
                   // Calendar ignores the filters by design.
-                  HistoryCalendarView(
-                    attacks: all,
-                    topInset: topInset,
-                    bottomInset: bottomInset,
-                  ),
-                  _ChartView(
-                    attacks: list,
-                    topInset: topInset,
-                    bottomInset: bottomInset,
-                  ),
+                  HistoryCalendarView(attacks: all, bottomInset: bottomInset),
+                  _ChartView(attacks: list, bottomInset: bottomInset),
                 ],
               );
             },
           ),
-          AsyncError() => SdScrollFillV2(
-            topInset: SdContentPaddingV2.appBarInset(context),
-            child: SdEmptyStateV2(
+          AsyncError() => AppScrollFill(
+            child: SDEmptyState(
               icon: AppIconConstant.attackList,
-              message: l10n.historyEmpty,
+              title: l10n.historyEmpty,
+              kind: SDEmptyKind.page,
             ),
           ),
           // The list's own shape.
           _ => Padding(
-            padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              SdContentPaddingV2.top(context),
-              SdContentPaddingV2.horizontal,
-              0,
-            ),
-            child: const SdListSkeletonV2(),
+            padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
+            child: const AppListSkeleton(),
           ),
         },
       ),

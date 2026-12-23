@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../domain/enums/exertion_level.dart';
 import 'exertion_level_picker.dart';
 
@@ -21,9 +22,8 @@ class _ExertionPickerSheetState extends State<ExertionPickerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SdSheetContentV2(
+    return AppSheet(
       title: context.l10n.logExertionTitle,
-      closeTooltip: context.l10n.commonClose,
       confirmLabel: context.l10n.commonUpdate,
       onConfirm: () => Navigator.of(context).pop(_selected),
       child: ExertionLevelPicker(
@@ -37,9 +37,5 @@ class _ExertionPickerSheetState extends State<ExertionPickerSheet> {
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension ExertionPickerSheetExt on ExertionPickerSheet {
   Future<ExertionLevel?> show(BuildContext context) =>
-      showSdBottomSheetV2<ExertionLevel>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<ExertionLevel>(context, sheet: this);
 }

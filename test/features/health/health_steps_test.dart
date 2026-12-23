@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/constants/prefs_key_constant.dart';
 import 'package:migraine_tracker/features/attacks/data/repositories/drift_attack_repository.dart';
 import 'package:migraine_tracker/features/attacks/domain/entities/attack.dart';
@@ -43,9 +43,7 @@ void main() {
       await finishTest(tester);
     });
 
-    testWidgets('a free user gets the step correlation', (
-      tester,
-    ) async {
+    testWidgets('a free user gets the step correlation', (tester) async {
       final PumpedApp app = await pumpApp(
         tester,
         healthAvailable: true,

@@ -25,19 +25,23 @@ class _RainfallForecast extends StatelessWidget {
           context.l10n.weatherRainfallTitle(WeatherReport.forecastDayCount),
           style: AppTextStyle.titleSmall,
         ),
-        SizedBox(height: SdSpacingConstant.h8),
+        SizedBox(height: SDSpacingConstant.h8),
         Expanded(
           child: ListView.separated(
             padding: EdgeInsets.zero,
             itemCount: days.length,
             // Between rows only, which is what `separated` means — a rule above the first would sit on the gap under the heading.
-            separatorBuilder: (_, _) => const SdDividerV2(),
-            itemBuilder: (BuildContext context, int index) => _DayRow(
-              day: days[index],
-              isToday: index == 0,
-              isSelected: index == selected,
-              onTap: () => onSelected(index),
-            ),
+            separatorBuilder: (_, _) {
+              return const SDDivider();
+            },
+            itemBuilder: (BuildContext context, int index) {
+              return _DayRow(
+                day: days[index],
+                isToday: index == 0,
+                isSelected: index == selected,
+                onTap: () => onSelected(index),
+              );
+            },
           ),
         ),
       ],
@@ -78,30 +82,30 @@ class _DayRow extends StatelessWidget {
             day.precipitationAmountMm!.toStringAsFixed(1),
           );
 
-    return SdPressableScaleV2(
-      pressedScale: 0.99,
+    final String name = isToday
+        ? l10n.weatherToday
+        : DateFormat.EEEE(l10n.localeName).format(day.date.toLocal());
+
+    return SDPressableScale(
+      label: <String>[name, ?chance, ?amount].join(', '),
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primary.withValues(alpha: selectedTint)
               : null,
-          borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+          borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
         ),
         padding: EdgeInsets.symmetric(
-          horizontal: SdSpacingConstant.w8,
-          vertical: SdSpacingConstant.h8,
+          horizontal: SDSpacingConstant.w8,
+          vertical: SDSpacingConstant.h8,
         ),
         child: Row(
           children: <Widget>[
             Expanded(
               flex: 4,
               child: Text(
-                isToday
-                    ? l10n.weatherToday
-                    : DateFormat.EEEE(
-                        l10n.localeName,
-                      ).format(day.date.toLocal()),
+                name,
                 style: isToday
                     ? AppTextStyle.bodyMedium.w600
                     : AppTextStyle.bodyMedium,
@@ -109,14 +113,14 @@ class _DayRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            SdIconV2(
-              icon: WeatherConditionUtils.icon(day.condition),
-              size: AppIconSize.medium,
+            SDIcon(
+              WeatherConditionUtils.icon(day.condition),
+              size: SDIconSize.large,
               color: AppColors.primary,
             ),
             // Beside the glyph it belongs to, and only where Apple gave a figure — a dash here would be a forecast the app invented.
             SizedBox(
-              width: SdSpacingConstant.w40,
+              width: SDSpacingConstant.w40,
               child: chance == null
                   ? null
                   : Text(
@@ -126,7 +130,7 @@ class _DayRow extends StatelessWidget {
                       maxLines: 1,
                     ),
             ),
-            SizedBox(width: SdSpacingConstant.w8),
+            SizedBox(width: SDSpacingConstant.w8),
             // The reading this list is named after, so it ends the row and carries the row's own weight of type.
             Expanded(
               flex: 3,

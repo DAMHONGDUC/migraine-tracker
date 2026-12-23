@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/extensions/step_count_label.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icon_constant.dart';
+import '../../../../core/theme/app_padding.dart';
 import '../../../../core/theme/app_text_style.dart';
 import '../../../../core/widgets/analysis_info_sheet.dart';
 import '../../../../core/widgets/health_connection_tile.dart';
@@ -49,7 +50,7 @@ class ActivityCard extends ConsumerWidget {
         // No title — the tab above it is it.
         if (hasHealth) ...<Widget>[
           const InsightCard(child: _StepsSection()),
-          SizedBox(height: SdContentPaddingV2.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
         ],
         _Analysis(result: result, hasHealth: hasHealth),
       ],

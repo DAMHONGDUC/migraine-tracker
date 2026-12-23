@@ -73,32 +73,35 @@ void main() {
   }
 
   group('register', () {
-    test('writes the five fields, merged, to the caller own users doc', () async {
-      final harnessed = harness();
+    test(
+      'writes the five fields, merged, to the caller own users doc',
+      () async {
+        final harnessed = harness();
 
-      await harnessed.repository.register(thresholdHpa: 7.5);
+        await harnessed.repository.register(thresholdHpa: 7.5);
 
-      expect(harnessed.firestore.collectionPaths, <String>['users']);
-      expect(harnessed.firestore.document.paths, <String?>['uid-1']);
-      // Hard rule 1: the doc holds these five and nothing else — no health data, and never `premium`, which is the webhook's to write.
-      expect(harnessed.firestore.document.sets.single.keys, <String>[
-        'geohash5',
-        'fcmToken',
-        'alertThreshold',
-        'tz',
-        'tzOffsetMinutes',
-      ]);
-      expect(harnessed.firestore.document.sets.single['geohash5'], 'w7er8');
-      expect(harnessed.firestore.document.sets.single['fcmToken'], 'token-1');
-      expect(harnessed.firestore.document.sets.single['alertThreshold'], 7.5);
-      // The one field the cron can act on: `tz` beside it is an abbreviation the server cannot parse.
-      expect(
-        harnessed.firestore.document.sets.single['tzOffsetMinutes'],
-        DateTime.now().timeZoneOffset.inMinutes,
-      );
-      // Merge, never a plain set: a plain one would take `premium` with it.
-      expect(harnessed.firestore.document.setOptions.single?.merge, isTrue);
-    });
+        expect(harnessed.firestore.collectionPaths, <String>['users']);
+        expect(harnessed.firestore.document.paths, <String?>['uid-1']);
+        // Hard rule 1: the doc holds these five and nothing else — no health data, and never `premium`, which is the webhook's to write.
+        expect(harnessed.firestore.document.sets.single.keys, <String>[
+          'geohash5',
+          'fcmToken',
+          'alertThreshold',
+          'tz',
+          'tzOffsetMinutes',
+        ]);
+        expect(harnessed.firestore.document.sets.single['geohash5'], 'w7er8');
+        expect(harnessed.firestore.document.sets.single['fcmToken'], 'token-1');
+        expect(harnessed.firestore.document.sets.single['alertThreshold'], 7.5);
+        // The one field the cron can act on: `tz` beside it is an abbreviation the server cannot parse.
+        expect(
+          harnessed.firestore.document.sets.single['tzOffsetMinutes'],
+          DateTime.now().timeZoneOffset.inMinutes,
+        );
+        // Merge, never a plain set: a plain one would take `premium` with it.
+        expect(harnessed.firestore.document.setOptions.single?.merge, isTrue);
+      },
+    );
 
     test('refuses a signed-out device and writes nothing', () async {
       final harnessed = harness(user: null);

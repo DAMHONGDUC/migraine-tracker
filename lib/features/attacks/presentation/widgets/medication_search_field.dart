@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
 import '../../../../core/theme/app_icon_constant.dart';
-import '../../../../core/theme/app_icon_size.dart';
 
 /// Name-search field that filters a [MedicationGrid].
 class MedicationSearchField extends StatelessWidget {
@@ -25,7 +24,7 @@ class MedicationSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdTextFieldV2(
+    return SDTextField(
       controller: controller,
       hint: context.l10n.medicationsSearchHint,
       prefixIcon: AppIconConstant.search,
@@ -33,14 +32,12 @@ class MedicationSearchField extends StatelessWidget {
       onChanged: onChanged,
       suffix: hasText
           ? IconButton(
-              icon: SdIconV2(
-                icon: AppIconConstant.close,
-                size: AppIconSize.small,
-              ),
+              icon: const SDIcon(AppIconConstant.close),
               tooltip: context.l10n.medicationsSearchClear,
               onPressed: onClear,
             )
           : null,
+      capitalize: true,
     );
   }
 }

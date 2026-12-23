@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/extensions/context_extensions.dart';
 import '../../../../../core/extensions/intensity_severity_label.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
 import '../../../../../core/utils/date_time_utils.dart';
+import '../../../../../core/widgets/app_fitted_text.dart';
+import '../../../../../core/widgets/app_header.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../domain/entities/attack.dart';
 import '../../../providers.dart';
@@ -23,7 +26,7 @@ class AttackNowScreen extends ConsumerWidget {
   const AttackNowScreen({super.key});
 
   /// The clock's round well: wide enough for "12h 45m" at display size, narrow enough to leave the two answers in reach.
-  static double get _dialSize => SdSpacingConstant.w240;
+  static double get _dialSize => SDSpacingConstant.w240;
 
   Future<void> _takeMedication(
     BuildContext context,
@@ -62,7 +65,7 @@ class AttackNowScreen extends ConsumerWidget {
         .updateEndedAt(attack.id, DateTime.now().toUtc());
     if (!context.mounted) return;
 
-    SdSnackBarUtilsV2.success(context, l10n.attackNowEndedToast);
+    SDNotice(message: l10n.attackNowEndedToast).show(context);
     context.pop();
   }
 
@@ -73,8 +76,8 @@ class AttackNowScreen extends ConsumerWidget {
 
     // Ended from somewhere else, or aged out of the window while this was open.
     if (attack == null) {
-      return SdScaffoldV2(
-        title: Text(l10n.attackNowTitle, style: AppTextStyle.titleLarge),
+      return SDScaffold(
+        header: AppHeader(title: l10n.attackNowTitle),
         body: const SizedBox.shrink(),
       );
     }
@@ -82,10 +85,10 @@ class AttackNowScreen extends ConsumerWidget {
         ref.watch(attackElapsedProvider(attack.startedAt)).value ??
         DateTime.now().toUtc().difference(attack.startedAt);
 
-    return SdScaffoldV2(
-      title: Text(l10n.attackNowTitle, style: AppTextStyle.titleLarge),
+    return SDScaffold(
+      header: AppHeader(title: l10n.attackNowTitle),
       body: Padding(
-        padding: SdContentPaddingV2.screen(context),
+        padding: AppPadding.screen(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -99,7 +102,7 @@ class AttackNowScreen extends ConsumerWidget {
                   shape: BoxShape.circle,
                   color: AppColors.surface,
                 ),
-                padding: EdgeInsets.all(SdSpacingConstant.w20),
+                padding: EdgeInsets.all(SDSpacingConstant.w20),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -110,13 +113,13 @@ class AttackNowScreen extends ConsumerWidget {
                       textAlign: TextAlign.center,
                       style: AppTextStyle.bodyMedium.secondary,
                     ),
-                    SizedBox(height: SdSpacingConstant.h8),
-                    SdFittedTextV2(
+                    SizedBox(height: SDSpacingConstant.h8),
+                    AppFittedText(
                       DateTimeUtils.elapsed(since),
                       style: AppTextStyle.displaySmall,
                     ),
-                    SizedBox(height: SdSpacingConstant.h8),
-                    SdTagV2(
+                    SizedBox(height: SDSpacingConstant.h8),
+                    SDTagPill(
                       label:
                           '${attack.intensity} · ${attack.intensity.severityTitle(l10n)}',
                       color: AppColors.intensity(attack.intensity),
@@ -125,7 +128,7 @@ class AttackNowScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            SizedBox(height: SdSpacingConstant.h24),
+            SizedBox(height: SDSpacingConstant.h24),
             Text(
               l10n.attackNowRest,
               textAlign: TextAlign.center,
@@ -134,16 +137,15 @@ class AttackNowScreen extends ConsumerWidget {
             const Spacer(),
             // Offered only where nothing has been taken yet: a second dose is a decision this screen must not nudge.
             if (attack.medicationName == null) ...<Widget>[
-              SdButtonV2(
+              SDButton(
                 label: l10n.attackNowTookMedication,
-                variant: SdButtonVariantV2.secondary,
+                variant: SDButtonVariant.secondary,
                 onPressed: () => _takeMedication(context, ref, attack),
               ),
-              SizedBox(height: SdSpacingConstant.h8),
+              SizedBox(height: SDSpacingConstant.h8),
             ],
-            SdButtonV2(
+            SDButton(
               label: l10n.attackNowEnded,
-              variant: SdButtonVariantV2.primary,
               onPressed: () => _end(context, ref, attack),
             ),
           ],

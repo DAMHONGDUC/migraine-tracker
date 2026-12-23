@@ -11,8 +11,8 @@ class _LegalLinks extends ConsumerWidget {
     // Wrap, not Row: side by side these overflowed the sheet by 23px in English and Vietnamese is longer again.
     return Wrap(
       alignment: WrapAlignment.center,
-      spacing: SdSpacingConstant.w16,
-      runSpacing: SdSpacingConstant.h4,
+      spacing: SDSpacingConstant.w16,
+      runSpacing: SDSpacingConstant.h4,
       children: <Widget>[
         _LegalLink(
           label: l10n.paywallTermsOfUse,
@@ -36,7 +36,8 @@ class _LegalLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SdPressableScaleV2(
+    return SDPressableScale(
+      label: label,
       onTap: () => unawaited(_open(context, ref)),
       child: Text(
         label,
@@ -56,10 +57,9 @@ class _LegalLink extends ConsumerWidget {
 
     if (opened || !context.mounted) return;
 
-    SdSnackBarUtilsV2.error(
-      context,
-      l10n.paywallLinkFailed,
-      placement: PaywallScreen._placement,
-    );
+    SDNotice(
+      message: l10n.paywallLinkFailed,
+      kind: SDNoticeKind.error,
+    ).show(context);
   }
 }

@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_style.dart';
 import '../extensions/context_extensions.dart';
+import 'app_sheet.dart';
 
 /// Opens the picker and returns the picked time, or null if dismissed — `AppTimePickerSheet(initialTime: ...).show(context)`.
 class AppTimePickerSheet extends StatefulWidget {
@@ -20,7 +21,7 @@ class AppTimePickerSheet extends StatefulWidget {
   final String? title;
 
   /// Row height shared by both wheels and the selection band behind them — must match for the band to sit exactly behind the centered row.
-  static double get rowExtent => SdSpacingConstant.h44;
+  static double get rowExtent => SDSpacingConstant.h44;
 
   /// Rows visible at once (odd, so one sits exactly centered).
   static const visibleRows = 5;
@@ -34,11 +35,7 @@ class AppTimePickerSheet extends StatefulWidget {
 /// Presents the picker as a scroll-controlled bottom sheet and returns the picked time, or null.
 extension AppTimePickerSheetExt on AppTimePickerSheet {
   Future<TimeOfDay?> show(BuildContext context) =>
-      showSdBottomSheetV2<TimeOfDay>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<TimeOfDay>(context, sheet: this);
 }
 
 class _AppTimePickerSheetState extends State<AppTimePickerSheet> {
@@ -50,9 +47,8 @@ class _AppTimePickerSheetState extends State<AppTimePickerSheet> {
     final l10n = context.l10n;
 
     // The shared shell, rather than a hand-built Column: it is what puts this sheet's commit on the same bottom edge as every other one, and what clears the home indicator under it.
-    return SdSheetContentV2(
+    return AppSheet(
       title: widget.title ?? l10n.remindersPickTimeTitle,
-      closeTooltip: l10n.commonClose,
       // "Update" only when a time is being overwritten — the word is what tells the user which of the two this is.
       confirmLabel: widget.isEditMode ? l10n.commonUpdate : l10n.commonSave,
       onConfirm: () =>
@@ -75,9 +71,9 @@ class _AppTimePickerSheetState extends State<AppTimePickerSheet> {
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: SdSpacingConstant.w4,
+                    horizontal: SDSpacingConstant.w4,
                   ),
-                  child: Text(':', style: AppTextStyle.headlineSmall),
+                  child: Text(':', style: AppTextStyle.titleLarge),
                 ),
                 Expanded(
                   child: _NumberWheel(
@@ -107,7 +103,7 @@ class _SelectionBand extends StatelessWidget {
         height: AppTimePickerSheet.rowExtent,
         decoration: BoxDecoration(
           color: AppColors.primary.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+          borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
           border: Border.symmetric(
             horizontal: BorderSide(
               color: AppColors.primary.withValues(alpha: 0.35),
@@ -158,42 +154,44 @@ class _NumberWheelState extends State<_NumberWheel> {
       onSelectedItemChanged: widget.onChanged,
       childDelegate: ListWheelChildBuilderDelegate(
         childCount: widget.itemCount,
-        builder: (context, index) => AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            final centerItem = _controller.hasClients
-                ? _controller.offset / AppTimePickerSheet.rowExtent
-                : widget.initial.toDouble();
-            final distance = (index - centerItem).abs();
-            final emphasis = (1 - distance).clamp(0.0, 1.0);
-            final label = index.toString().padLeft(2, '0');
-            return Semantics(
-              label: '${widget.semanticsLabel} $label',
-              excludeSemantics: true,
-              child: Center(
-                child: Opacity(
-                  opacity: 0.35 + 0.65 * emphasis,
-                  child: Text(
-                    label,
-                    style: AppTextStyle.titleLarge
-                        .copyWith(
-                          color: Color.lerp(
-                            AppColors.textPrimary,
-                            AppColors.primary,
-                            emphasis,
+        builder: (context, index) {
+          return AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final centerItem = _controller.hasClients
+                  ? _controller.offset / AppTimePickerSheet.rowExtent
+                  : widget.initial.toDouble();
+              final distance = (index - centerItem).abs();
+              final emphasis = (1 - distance).clamp(0.0, 1.0);
+              final label = index.toString().padLeft(2, '0');
+              return Semantics(
+                label: '${widget.semanticsLabel} $label',
+                excludeSemantics: true,
+                child: Center(
+                  child: Opacity(
+                    opacity: 0.35 + 0.65 * emphasis,
+                    child: Text(
+                      label,
+                      style: AppTextStyle.titleLarge
+                          .copyWith(
+                            color: Color.lerp(
+                              AppColors.textPrimary,
+                              AppColors.primary,
+                              emphasis,
+                            ),
+                          )
+                          .copyWith(
+                            fontWeight: emphasis > 0.8
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
-                        )
-                        .copyWith(
-                          fontWeight: emphasis > 0.8
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                        ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        ),
+              );
+            },
+          );
+        },
       ),
     );
   }

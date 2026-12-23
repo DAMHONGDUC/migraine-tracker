@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/history/providers.dart';
 import '../analytics/app_analytics.dart';
 import '../constants/log_tag_constant.dart';
 import '../extensions/context_extensions.dart';
 import '../theme/app_icon_constant.dart';
+import '../widgets/app_bottom_navigation.dart';
 import 'app_router.dart';
 
 class AppShell extends ConsumerStatefulWidget {
@@ -69,7 +70,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   /// Logs the value, not just that something changed — "toggled" is not a state anything can be read back out of.
   void _setNavPanelExpanded(bool expanded) {
-    SdLogger.action(LogTagConstant.shell, 'Nav panel toggled', <String, Object>{
+    SDLogger.action(LogTagConstant.shell, 'Nav panel toggled', <String, Object>{
       'expanded': expanded,
     });
     setState(() => _navPanelExpanded = expanded);
@@ -85,21 +86,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     // what is its own: which branches exist, what they are called, and the
     // analytics. The log flow is a pushed route, not a tab, so the chrome
     // always shows the tab nav (no step-progress morph mid-log).
-    final List<SdNavDestinationV2> destinations = <SdNavDestinationV2>[
-      SdNavDestinationV2(icon: AppIconConstant.home, label: l10n.navDashboard),
-      SdNavDestinationV2(icon: AppIconConstant.history, label: l10n.navHistory),
-      SdNavDestinationV2(
-        icon: AppIconConstant.medication,
-        label: l10n.navMedications,
-      ),
-      SdNavDestinationV2(
-        icon: AppIconConstant.insights,
-        label: l10n.navInsights,
-      ),
-      SdNavDestinationV2(
-        icon: AppIconConstant.settings,
-        label: l10n.navSettings,
-      ),
+    final List<SDGlassTab> destinations = <SDGlassTab>[
+      SDGlassTab(icon: AppIconConstant.home, label: l10n.navDashboard),
+      SDGlassTab(icon: AppIconConstant.history, label: l10n.navHistory),
+      SDGlassTab(icon: AppIconConstant.medication, label: l10n.navMedications),
+      SDGlassTab(icon: AppIconConstant.insights, label: l10n.navInsights),
+      SDGlassTab(icon: AppIconConstant.settings, label: l10n.navSettings),
     ];
 
     void select(int index) {
@@ -118,20 +110,20 @@ class _AppShellState extends ConsumerState<AppShell> {
     //
     // Same list, same order, both ways: the breakpoint chooses the frame and
     // never the contents.
-    return switch (SdBreakpointV2.of(context)) {
-      SdWindowClassV2.compact => SdBottomNavigationV2(
-        selectedIndex: navigationShell.currentIndex,
-        onSelected: select,
-        destinations: destinations,
+    return switch (SDBreakpointConstant.of(MediaQuery.sizeOf(context).width)) {
+      SDBreakpoint.compact => AppBottomNavigation(
+        selected: navigationShell.currentIndex,
+        onSelect: select,
+        tabs: destinations,
         body: navigationShell,
       ),
-      SdWindowClassV2.medium || SdWindowClassV2.expanded => SdNavPanelV2(
-        selectedIndex: navigationShell.currentIndex,
-        onSelected: select,
-        destinations: destinations,
+      SDBreakpoint.medium || SDBreakpoint.expanded => SDNavPanel(
+        selected: navigationShell.currentIndex,
+        onSelect: select,
+        tabs: destinations,
         body: navigationShell,
-        isExpanded: _navPanelExpanded,
-        onExpansionChanged: _setNavPanelExpanded,
+        expanded: _navPanelExpanded,
+        onExpanded: _setNavPanelExpanded,
         expandLabel: l10n.navPanelExpand,
         collapseLabel: l10n.navPanelCollapse,
       ),

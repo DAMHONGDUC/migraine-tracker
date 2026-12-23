@@ -22,7 +22,7 @@ class _MedicationFilterSheetState extends State<_MedicationFilterSheet> {
 
     return AllFiltersSheet(
       sections: <Widget>[
-        SdFilterSectionV2<MedicationDateFilter>(
+        AppFilterSection<MedicationDateFilter>(
           title: l10n.medicationsFilterDateTitle,
           // "All" is last in the enum; it leads here, as every axis' resting value does.
           options: const <MedicationDateFilter>[
@@ -38,7 +38,7 @@ class _MedicationFilterSheetState extends State<_MedicationFilterSheet> {
           onSelected: (MedicationDateFilter value) =>
               _update(_draft.copyWith(date: value)),
         ),
-        SdFilterSectionV2<MedicationReminderFilter>(
+        AppFilterSection<MedicationReminderFilter>(
           title: l10n.medicationsFilterReminderTitle,
           options: MedicationReminderFilter.values,
           selected: _draft.reminder,
@@ -47,7 +47,7 @@ class _MedicationFilterSheetState extends State<_MedicationFilterSheet> {
           onSelected: (MedicationReminderFilter value) =>
               _update(_draft.copyWith(reminder: value)),
         ),
-        SdFilterSectionV2<MedicationUsageFilter>(
+        AppFilterSection<MedicationUsageFilter>(
           title: l10n.medicationsFilterUsageTitle,
           options: MedicationUsageFilter.values,
           selected: _draft.usage,
@@ -68,9 +68,5 @@ class _MedicationFilterSheetState extends State<_MedicationFilterSheet> {
 /// Sheets expose their opener as `.show(context)` (CLAUDE.md § Code style).
 extension _MedicationFilterSheetExt on _MedicationFilterSheet {
   Future<MedicationFilters?> show(BuildContext context) =>
-      showSdBottomSheetV2<MedicationFilters>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<MedicationFilters>(context, sheet: this);
 }

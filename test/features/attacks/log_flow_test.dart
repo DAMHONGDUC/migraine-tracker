@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_icon_constant.dart';
+import 'package:migraine_tracker/core/theme/app_padding.dart';
+import 'package:migraine_tracker/core/widgets/app_slot_header.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/exertion_level.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/exertion_level_picker.dart';
 import 'package:migraine_tracker/features/weather/domain/entities/weather_snapshot.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -63,7 +65,7 @@ void main() {
     double titleSize(String question) => tester
         .widget<Text>(
           find.descendant(
-            of: find.byType(AppBar),
+            of: find.byType(AppSlotHeader),
             matching: find.text(question),
           ),
         )
@@ -139,7 +141,7 @@ void main() {
 
     final Finder tiles = find.descendant(
       of: find.byType(ExertionLevelPicker),
-      matching: find.byType(SdPressableScaleV2),
+      matching: find.byType(SDPressableScale),
     );
     expect(tiles, findsNWidgets(ExertionLevel.values.length));
 
@@ -164,7 +166,7 @@ void main() {
       rects[1].right - rects[0].left,
       moreOrLessEquals(
         tester.view.physicalSize.width / tester.view.devicePixelRatio -
-            SdContentPaddingV2.horizontal * 2,
+            AppPadding.horizontal * 2,
         epsilon: 1,
       ),
     );
@@ -230,12 +232,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    SdButtonV2 clear() => tester.widget<SdButtonV2>(
-      find.ancestor(
-        of: find.text('Deselect all'),
-        matching: find.byType(SdButtonV2),
-      ),
-    );
+    SDButton clear() {
+      return tester.widget<SDButton>(
+        find.ancestor(
+          of: find.text('Deselect all'),
+          matching: find.byType(SDButton),
+        ),
+      );
+    }
+
     // Nothing to clear yet: there, but off.
     expect(clear().onPressed, isNull);
     expect(
@@ -264,8 +269,8 @@ void main() {
     // Scoped to the app bar: the dashboard sits under the pushed log route, so both its own bar button and a row chevron drawn with the same glyph are.
     await tester.tap(
       find.descendant(
-        of: find.byType(SdAppBarV2),
-        matching: find.byIcon(SdAppBarButtonV2.backIcon),
+        of: find.byType(AppSlotHeader),
+        matching: find.byIcon(SDGlyph.back),
       ),
     );
     await tester.pump();
@@ -295,6 +300,8 @@ void main() {
     // Chips first — the ids are what the analyses can count — then the free-text field for a word the list has no chip for.
     await tester.tap(find.text('Nausea'));
     await tester.pump();
+    await tester.ensureVisible(find.text('Alcohol'));
+    await tester.pump();
     await tester.tap(find.text('Alcohol'));
     await tester.pump();
     await tester.enterText(findLabelledField('Other symptoms'), 'ringing ears');
@@ -306,9 +313,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     final row = (await app.db.select(app.db.attacks).get()).single;
-    expect(row.symptoms, <String>['nausea', 'ringing ears']);
-    expect(row.triggers, <String>['alcohol', 'argument']);
-    expect(row.notes, 'bad one');
+    // A field for words starts them with a capital.
+    expect(row.symptoms, <String>['nausea', 'Ringing ears']);
+    expect(row.triggers, <String>['alcohol', 'Argument']);
+    expect(row.notes, 'Bad one');
 
     // The half that makes a trigger gradeable: the same factor lands on the day.
     final dayRow = (await app.db.select(app.db.dailyLogs).get()).single;

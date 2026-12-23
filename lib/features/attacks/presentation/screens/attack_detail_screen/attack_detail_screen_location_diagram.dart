@@ -30,7 +30,7 @@ class _LocationDiagram extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Small enough to sit above the rows rather than take the screen, unlike the log step where the diagram is the whole question.
-  static double get height => SdSpacingConstant.h160;
+  static double get height => SDSpacingConstant.h160;
 
   /// What is left of this route's slide-in — the dots hold until then, so the model's first parse and draw do not stutter the push (owner's report, 2026-10-06). Zero once the route has settled: a diagram that mounts after the slide, when the attack arrives late, loads at once.
   Duration _loadAfter(BuildContext context) {
@@ -57,8 +57,8 @@ class _LocationDiagram extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.only(
-            top: SdSpacingConstant.h16,
-            bottom: SdSpacingConstant.h8,
+            top: SDSpacingConstant.h16,
+            bottom: SDSpacingConstant.h8,
           ),
           child: SizedBox(
             height: height,

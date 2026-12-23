@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../extensions/context_extensions.dart';
 import '../theme/app_text_style.dart';
@@ -39,11 +39,11 @@ class ActiveFilterSummary extends StatelessWidget {
             style: AppTextStyle.bodySmall.secondary,
           ),
         ),
-        SdTextActionV2(
+        SDButton(
           label: context.l10n.filtersClearAll,
-          // The row is already spaced by the list gap around it.
-          padding: EdgeInsets.symmetric(vertical: SdSpacingConstant.h4),
-          onTap: onClear,
+          variant: SDButtonVariant.secondary,
+          size: SDButtonSize.small,
+          onPressed: onClear,
         ),
       ],
     );

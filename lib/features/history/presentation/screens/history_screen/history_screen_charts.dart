@@ -28,8 +28,8 @@ class _Charts extends StatelessWidget {
     return Column(
       children: [
         for (final (int index, Widget chart) in charts.indexed) ...[
-          if (index > 0) SizedBox(height: SdSpacingConstant.h16),
-          SdChartCardV2(child: chart),
+          if (index > 0) SizedBox(height: SDSpacingConstant.h16),
+          SDCard(padding: AppPadding.card, child: chart),
         ],
       ],
     );

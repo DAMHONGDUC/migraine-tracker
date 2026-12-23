@@ -10,19 +10,19 @@ class _EmptyState extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: SdContentPaddingV2.horizontal,
-        vertical: SdSpacingConstant.h32,
+        horizontal: AppPadding.horizontal,
+        vertical: SDSpacingConstant.h32,
       ),
       child: Column(
         children: <Widget>[
-          SdIconV2(
-            icon: AppIconConstant.inbox,
-            size: AppIconSize.xLarge,
-            color: context.colorScheme.onSurfaceVariant,
+          SDIcon(
+            AppIconConstant.inbox,
+            size: SDIconSize.hero,
+            color: context.palette.muted,
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           Text(l10n.exportEmptyTitle, style: AppTextStyle.titleSmall),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             l10n.exportEmptyBody,
             textAlign: TextAlign.center,

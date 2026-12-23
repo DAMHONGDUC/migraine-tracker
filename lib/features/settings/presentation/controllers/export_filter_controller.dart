@@ -11,7 +11,7 @@ class ExportFilterController extends Notifier<ExportDateFilter> {
 
   /// Applies a window, or clears the filter when handed an inactive one.
   void select(ExportDateFilter filter) {
-    SdLogger.action(LogTagConstant.export, 'Export date filter', filter);
+    SDLogger.action(LogTagConstant.export, 'Export date filter', filter);
     state = filter;
   }
 }

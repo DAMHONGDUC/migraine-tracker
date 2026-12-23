@@ -37,7 +37,7 @@ class BackendWeatherDataSource {
       'full': full,
     };
 
-    SdLogger.action(LogTagConstant.weather, 'Call getWeather', request);
+    SDLogger.action(LogTagConstant.weather, 'Call getWeather', request);
     try {
       final HttpsCallableResult<dynamic> result = await _functions
           .httpsCallable('getWeather')
@@ -50,7 +50,7 @@ class BackendWeatherDataSource {
           });
       final Map<Object?, Object?>? data = result.data as Map<Object?, Object?>?;
 
-      SdLogger.info(LogTagConstant.weather, 'getWeather ok', <String, Object?>{
+      SDLogger.info(LogTagConstant.weather, 'getWeather ok', <String, Object?>{
         ...request,
         'hours': (data?['hours'] as List<Object?>?)?.length ?? 0,
         'days': (data?['days'] as List<Object?>?)?.length ?? 0,
@@ -62,7 +62,7 @@ class BackendWeatherDataSource {
       return data;
     } on FirebaseFunctionsException catch (error, stackTrace) {
       // Best-effort by rule, silent by accident: every weather failure reaches the UI as "no weather" and nowhere else.
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.weather,
         'getWeather failed',
         error: error,
@@ -77,7 +77,7 @@ class BackendWeatherDataSource {
 
       return null;
     } catch (error, stackTrace) {
-      SdLogger.error(
+      SDLogger.error(
         LogTagConstant.weather,
         'getWeather failed',
         error: error,

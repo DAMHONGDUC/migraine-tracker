@@ -67,11 +67,11 @@ first and update the snapshot after.
 keeps the Keychain across a delete, so the Firebase session came back and the
 user was still signed in on what they thought was a clean install; dev and prod
 share one bundle id, so installing either over the other leaves the new binary
-reading the old one's session and cached documents. `SdFreshInstall.run` answers
+reading the old one's session and cached documents. `SDFreshInstall.run` answers
 both — it lives in `system_design_core` (`core/common/`), over three things this app
-supplies: `PrefsInstallStore` (`SdInstallScopedStore`, deleted with the app),
-`SecureDeviceStore` (`SdDeviceScopedStore`, survives it) and `AppFreshInstall`
-(`SdFreshInstallHost` — the sign-out and the Firestore cache clear).
+supplies: `PrefsInstallStore` (`SDInstallScopedStore`, deleted with the app),
+`SecureDeviceStore` (`SDDeviceScopedStore`, survives it) and `AppFreshInstall`
+(`SDFreshInstallHost` — the sign-out and the Firestore cache clear).
 
 **One stamp, one comparison.** The stamp is the flavour name in
 `shared_preferences`, and what it says decides the launch:
@@ -214,20 +214,12 @@ exist.
 Must appear in onboarding and the App Store description. Never generate copy
 promising diagnosis, treatment or prevention.
 
-## 13. Never read `env/` — or `env_assets/`
+## 13. Never read `env_assets/`
 
-Not with Read, not with `cat`/`grep`/`sed`, not "just one field".
-`env/dev.json` and `env/prod.json` hold live Firebase and RevenueCat keys, and
-anything read there is copied into a transcript that outlives the session.
-**There is no read small enough to be safe: the harm is the copy, not the
-size.**
+Not with Read, not with `cat`/`grep`/`sed`, not "just one field". `env_assets/<flavor>/env.json` holds live Firebase and RevenueCat keys, and anything read there is copied into a transcript that outlives the session. **There is no read small enough to be safe: the harm is the copy, not the size.** An old checkout may still have `env/`; the same rule covers it.
 
-- **Use instead**: `env/*.example.json` are committed key-only templates — they
-  answer "what keys exist" with no values. The Firebase project id is in
-  `.firebaserc`, and `firebase use` prints it. Anything else, ask the owner.
-- Reading the *names* of files in `env/` is fine. Writing is fine too —
-  `make set-up` and `packages/script-tools/flutter/prepare_env.sh dev|prod` create them, and they
-  are the only things that should.
+- **Use instead**: `AppEnv` names every key, and `make check-env` names what is missing or blank without a value. The Firebase project id is in `.firebaserc`. Anything else, ask the owner.
+- Reading the *names* of files there is fine.
 - **`ios/Flutter/Generated.xcconfig` is the same secret under another name.**
   Flutter writes every `--dart-define-from-file` value into its `DART_DEFINES=`
   line as base64: live keys in a form that looks like build config and reads
@@ -237,14 +229,9 @@ size.**
   `pubspec.yaml`'s `version:` — and referencing it from an xcconfig is fine as
   long as nothing opens it. Same for `ios/Flutter/{Debug,Release,Profile}.xcconfig`,
   which `#include` it.
-- **`env_assets/` is the same folder one step upstream, and it is covered by
-  every word above.** It holds `dev.json`, `prod.json`, both
-  `GoogleService-Info.plist`s, both `google-services.json`s, the two
-  `function.env` files and `fastlane.env` — the originals that
-  `prepare-env` copies *into* `env/`. It is gitignored for that reason.
-- **Do not WRITE there either, whatever the reason.** The bullet above says
-  writing is fine; it means `set-up` and `prepare-env` writing, and nothing
-  else. This was tested the hard way on 2026-09-17: the iOS Flutter GPU key was
+- **It also holds** both flavors' `GoogleService-Info.plist`, `google-services.json`, `Info.plist` and `function.env`, and `fastlane/` for both.
+- **Do not WRITE there either, whatever the reason.** Only `make setup-env` does.
+  This was tested the hard way on 2026-09-17: the iOS Flutter GPU key was
   missing, the owner had been asked to add it, and a session added it with
   `plutil -insert` instead — reasoning that inserting a boolean reads nothing
   out. `plutil` rewrites the whole file, and both `*-Info.plist`s lost every

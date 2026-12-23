@@ -1,6 +1,6 @@
-[submodule "packages/flutter-system-design-kit"]
-	path = packages/flutter-system-design-kit
-	url = https://github.com/DAMHONGDUC/flutter-system-design-kit
+[submodule "packages/mobile-system-design-kit"]
+	path = packages/mobile-system-design-kit
+	url = https://github.com/DAMHONGDUC/mobile-system-design-kit
 	branch = main
 [submodule "packages/script-tools"]
 	path = packages/script-tools

@@ -5,6 +5,18 @@ Read it before changing a rule that looks arbitrary: every entry WAS done the
 other way and cost something. The rule itself lives where `CLAUDE.md`'s routing
 table says; this file only says why it is what it is.
 
+## The app's own generation of the design system
+
+Until 2026-12-22 the app drew with `system_design_v2`, one generation of a kit that kept one per product. Every fix had to be made once per generation, and the apps drifted apart. The kit now has one version per platform, and this app uses it. Entries below that name `Sd…V2` widgets describe the time before.
+
+| Changed with it | From | To |
+|---|---|---|
+| Header | Frosted, the list ran behind it | Solid, the list starts under it |
+| Sheets and dialogs | A shade darker than a card | The card colour |
+| Messages | From the bottom | From the top |
+| Filters on medications and exports | Lifted into the header on scroll | Stay in a strip under the title |
+| Weather card | A gradient | A flat wash |
+
 ## The tablet's glyph-only floating rail
 
 Shipped for the whole of the tablet work: the phone's glass pill stood on its
@@ -293,7 +305,7 @@ package that rendered a model but picked against a second collision shape would
 have reintroduced the drift the rule exists to prevent.
 
 The cost was real and paid up front: the SDK moved from 3.44.5 to 3.47.2 for
-Flutter GPU, and `env_assets/*-Info.plist` grew a key. Detail in
+Flutter GPU, and `env_assets/*/Info.plist` grew a key. Detail in
 `docs/plans/HEAD_3D_PLAN.md`.
 
 ## Deleting the flat head diagram once the model shipped

@@ -20,11 +20,14 @@ class _DevSeedTileState extends ConsumerState<_DevSeedTile> {
     try {
       await ref.read(settingsControllerProvider).seedDevData();
       if (mounted) {
-        SdSnackBarUtilsV2.success(context, l10n.settingsDevSeedDone);
+        SDNotice(message: l10n.settingsDevSeedDone).show(context);
       }
     } catch (_) {
       if (mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.settingsDevSeedFailed);
+        SDNotice(
+          message: l10n.settingsDevSeedFailed,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
     } finally {
       if (mounted) setState(() => _running = false);
@@ -41,8 +44,8 @@ class _DevSeedTileState extends ConsumerState<_DevSeedTile> {
       title: l10n.settingsDevSeed,
       trailing: _running
           ? SizedBox(
-              width: SdSpacingConstant.r20,
-              height: SdSpacingConstant.r20,
+              width: SDSpacingConstant.r20,
+              height: SDSpacingConstant.r20,
               child: const CircularProgressIndicator(strokeWidth: 2),
             )
           : null,

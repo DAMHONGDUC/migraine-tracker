@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../features/alerts/domain/entities/alert_threshold_range.dart';
 import '../../features/alerts/domain/entities/alerts_settings.dart';
@@ -10,8 +10,9 @@ import '../../l10n/gen/app_localizations.dart';
 import '../extensions/context_extensions.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_icon_constant.dart';
-import '../theme/app_icon_size.dart';
 import '../theme/app_text_style.dart';
+import '../theme/app_theme_context.dart';
+import 'app_sheet.dart';
 
 /// Everything the pressure alert is: whether it fires at all, and how far
 /// pressure has to fall before it does.
@@ -96,98 +97,83 @@ class _AlertThresholdSheetState extends State<AlertThresholdSheet> {
     final AppLocalizations l10n = widget.l10n;
     final String reading = l10n.onboardingThresholdValue(_value.round());
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: l10n.alertsScreenTitle,
-      closeTooltip: l10n.commonClose,
       // Everything here already has a value, even a fresh install's default.
       confirmLabel: l10n.commonUpdate,
-      // Null while the box is refused: SdSheetContentV2 disables the button rather than hiding it, so nothing moves and the line under the box is what explains it.
+      // Null while the box is refused: AppSheet disables the button rather than hiding it, so nothing moves and the line under the box is what explains it.
       onConfirm: _error != null
           ? null
-          : () => Navigator.of(
-              context,
-            ).pop(AlertsSettings(enabled: _enabled, thresholdHpa: _value)),
+          : () => Navigator.of(context)
+                .pop(AlertsSettings(enabled: _enabled, thresholdHpa: _value)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            secondary: SdIconV2(
-              icon: AppIconConstant.reminderActive,
-              size: AppIconSize.medium,
-              color: context.colorScheme.onSurfaceVariant,
+            secondary: SDIcon(
+              AppIconConstant.reminderActive,
+              size: SDIconSize.large,
+              color: context.palette.muted,
             ),
             title: Text(l10n.alertsToggleTitle, style: AppTextStyle.bodyLarge),
             value: _enabled,
             // Local until the button at the bottom: a switch that registered the device on the way past would make the X a lie.
             onChanged: (bool value) => setState(() => _enabled = value),
           ),
-          const SdDividerV2(),
-          SizedBox(height: SdSpacingConstant.h12),
-          Text(l10n.alertsThresholdTitle, style: AppTextStyle.bodyLarge),
-          SizedBox(height: SdSpacingConstant.h8),
-          SdValueSliderV2(
-            label: reading,
+          const SDDivider(),
+          SizedBox(height: SDSpacingConstant.h12),
+          SDSlider(
+            label: l10n.alertsThresholdTitle,
+            readout: reading,
             value: _value,
             min: AlertThresholdRange.min,
             max: AlertThresholdRange.max,
             divisions: AlertThresholdRange.divisions,
             // A bigger drop is worth warning more, so it reads redder as it climbs — the same ramp the onboarding page sets it on.
-            accent: AppColors.intensity(_value.round()),
+            tone: AppColors.intensity(_value.round()),
             onChanged: _onDragged,
-            // Typed as well as dragged: 18 stops is a lot to hit with a thumb, and a field is the only way in for someone who cannot drag at all.
-            readout: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    SizedBox(
-                      width: SdSpacingConstant.w160,
-                      child: _NumberField(
-                        controller: _field,
-                        onChanged: _onTyped,
-                      ),
-                    ),
-                    SizedBox(width: SdSpacingConstant.w8),
-                    // Outside the box, not a suffix inside it: the unit never changes, and inside it takes width from the digits that do.
-                    Text(
-                      l10n.commonHpaUnit,
-                      style: AppTextStyle.bodyMedium.secondary,
-                    ),
-                  ],
-                ),
-                if (_error != null) ...<Widget>[
-                  SizedBox(height: SdSpacingConstant.h8),
-                  Text(
-                    _error!,
-                    style: AppTextStyle.bodySmall.copyWith(
-                      color: context.colorScheme.error,
-                    ),
-                  ),
-                ],
-              ],
-            ),
           ),
+          // Typed as well as dragged: 18 stops is a lot to hit with a thumb, and a field is the only way in for someone who cannot drag at all.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              SizedBox(
+                width: SDSpacingConstant.w160,
+                child: _NumberField(controller: _field, onChanged: _onTyped),
+              ),
+              SizedBox(width: SDSpacingConstant.w8),
+              // Outside the box, not a suffix inside it: the unit never changes, and inside it takes width from the digits that do.
+              Text(
+                l10n.commonHpaUnit,
+                style: AppTextStyle.bodyMedium.secondary,
+              ),
+            ],
+          ),
+          if (_error case final String message) ...<Widget>[
+            SizedBox(height: SDSpacingConstant.h8),
+            SDErrorLine(text: message),
+          ],
+          SizedBox(height: SDSpacingConstant.h8),
           Text(l10n.alertsSheetRange, style: AppTextStyle.bodySmall.secondary),
-          SizedBox(height: SdSpacingConstant.h16),
-          const SdDividerV2(),
-          SizedBox(height: SdSpacingConstant.h16),
+          SizedBox(height: SDSpacingConstant.h16),
+          const SDDivider(),
+          SizedBox(height: SDSpacingConstant.h16),
           Text(l10n.alertsSheetHowTitle, style: AppTextStyle.bodyLarge),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           // The number means nothing without what it is measured against: a threshold is a delta over 24h, not the pressure itself.
           Text(
             l10n.alertsSheetFormula,
             style: AppTextStyle.bodySmall.secondary,
           ),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           // The sentence above states the rule; this states one case of it, in numbers that move with the slider — drag it and the arrival pressure changes, which is the whole lesson in one gesture.
           _Example(l10n: l10n, thresholdHpa: _value.round()),
-          SizedBox(height: SdSpacingConstant.h12),
+          SizedBox(height: SDSpacingConstant.h12),
           // Says the quiet part the server enforces, so dragging to 3 does not read as asking to be woken hourly.
           Text(l10n.alertsSheetLimit, style: AppTextStyle.bodySmall.secondary),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           // Its own line, not folded into the one above: "two a day" is about how often, this is about being woken, and someone deciding whether to turn alerts on at all is reading for the second.
           Text(
             l10n.alertsSheetQuietHours,
@@ -211,7 +197,7 @@ class _NumberField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SdTextFieldV2(
+    return SDTextField(
       controller: controller,
       keyboardType: TextInputType.number,
       textInputAction: TextInputAction.done,
@@ -240,11 +226,11 @@ class _Example extends StatelessWidget {
     final int alertAt = AlertThresholdSheet.exampleHpa - thresholdHpa;
 
     return Container(
-      padding: EdgeInsets.all(SdSpacingConstant.w12),
+      padding: EdgeInsets.all(SDSpacingConstant.w12),
       decoration: BoxDecoration(
         // Elevated, not the sheet's own colour: a worked example is a thing sitting ON the sheet, and on `surfaceModal` it would disappear into it.
         color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(SdSpacingConstant.r12),
+        borderRadius: BorderRadius.circular(SDSpacingConstant.r12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -253,23 +239,23 @@ class _Example extends StatelessWidget {
             l10n.alertsSheetExampleTitle,
             style: AppTextStyle.labelSmall.secondary,
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           _Row(
             label: l10n.alertsSheetExampleNow,
             value: l10n.onboardingThresholdValue(
               AlertThresholdSheet.exampleHpa,
             ),
           ),
-          SizedBox(height: SdSpacingConstant.h4),
+          SizedBox(height: SDSpacingConstant.h4),
           _Row(
             label: l10n.alertsSheetExampleThreshold,
             value: l10n.onboardingThresholdValue(thresholdHpa),
             // The one number on this block the user controls, in the colour the slider above already gave it.
             valueColor: AppColors.intensity(thresholdHpa),
           ),
-          SizedBox(height: SdSpacingConstant.h8),
-          const SdDividerV2(),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
+          const SDDivider(),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(
             l10n.alertsSheetExampleResult(
               l10n.onboardingThresholdValue(alertAt),
@@ -309,11 +295,7 @@ class _Row extends StatelessWidget {
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension AlertThresholdSheetExt on AlertThresholdSheet {
   Future<AlertsSettings?> show(BuildContext context) =>
-      showSdBottomSheetV2<AlertsSettings>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<AlertsSettings>(context, sheet: this);
 }
 
 /// Opening the sheet and applying what it comes back with, in one place.

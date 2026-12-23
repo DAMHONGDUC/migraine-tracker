@@ -10,7 +10,7 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--dart-define-from-file=env/dev.json"
+                "--dart-define-from-file=env_assets/dev/env.json"
             ],
             "deviceId": "A1435826-B732-4BE8-A6BC-E360A720E0D5"
         },
@@ -20,7 +20,7 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--dart-define-from-file=env/dev.json"
+                "--dart-define-from-file=env_assets/dev/env.json"
             ],
             "deviceId": "EA48B046-909E-4708-BAA2-9F5875EC8386"
         },
@@ -30,7 +30,7 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--dart-define-from-file=env/dev.json"
+                "--dart-define-from-file=env_assets/dev/env.json"
             ],
             "deviceId": "0EE13131-255E-481E-BA82-3F5FCBE292E2"
         },
@@ -40,7 +40,7 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--dart-define-from-file=env/prod.json"
+                "--dart-define-from-file=env_assets/prod/env.json"
             ],
             "deviceId": "A1435826-B732-4BE8-A6BC-E360A720E0D5"
         },
@@ -50,7 +50,7 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--dart-define-from-file=env/prod.json"
+                "--dart-define-from-file=env_assets/prod/env.json"
             ],
             "deviceId": "EA48B046-909E-4708-BAA2-9F5875EC8386"
         },
@@ -60,7 +60,7 @@
             "type": "dart",
             "program": "lib/main.dart",
             "args": [
-                "--dart-define-from-file=env/prod.json"
+                "--dart-define-from-file=env_assets/prod/env.json"
             ],
             "deviceId": "0EE13131-255E-481E-BA82-3F5FCBE292E2"
         },

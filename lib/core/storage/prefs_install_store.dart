@@ -2,7 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:system_design_core/common.dart';
 
 /// `shared_preferences` as the store iOS deletes with the app — where
-/// [SdFreshInstall] keeps its stamp, and the only thing this app writes there.
+/// [SDFreshInstall] keeps its stamp, and the only thing this app writes there.
 ///
 /// A wrapper rather than an `implements` on the plugin's own class:
 /// `SharedPreferences` is final, and this is the only place in the app that
@@ -10,7 +10,7 @@ import 'package:system_design_core/common.dart';
 ///
 /// Every method is async because the interface is: one host awaits the plugin
 /// on each call, this one reads an instance loaded at startup.
-final class PrefsInstallStore implements SdInstallScopedStore {
+final class PrefsInstallStore implements SDInstallScopedStore {
   const PrefsInstallStore(this._prefs);
 
   final SharedPreferences _prefs;

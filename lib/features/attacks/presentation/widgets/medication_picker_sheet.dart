@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../core/extensions/context_extensions.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../medications/providers.dart';
 import 'medication_grid.dart';
 import 'medication_search_field.dart';
@@ -40,9 +41,8 @@ class _MedicationPickerSheetState extends ConsumerState<MedicationPickerSheet> {
         .watch(medicationsByRecentUseProvider)
         .isNotEmpty;
 
-    return SdSheetContentV2(
+    return AppSheet(
       title: context.l10n.logMedicationTitle,
-      closeTooltip: context.l10n.commonClose,
       confirmLabel: context.l10n.commonUpdate,
       onConfirm: () => Navigator.of(context).pop((name: _selectedName)),
       child: Column(
@@ -56,7 +56,7 @@ class _MedicationPickerSheetState extends ConsumerState<MedicationPickerSheet> {
               onChanged: (String value) => setState(() => _query = value),
               onClear: _clearQuery,
             ),
-            SdVerticalSpacingV2(height: SdSpacingConstant.h12),
+            SDVerticalSpacing(height: SDSpacingConstant.h12),
           ],
           MedicationGrid(
             // Editing an attack: there's always a pick already made.
@@ -74,9 +74,5 @@ class _MedicationPickerSheetState extends ConsumerState<MedicationPickerSheet> {
 /// Sheets expose their opener as `.show(context)`, never a top-level `showX` (CLAUDE.md § Code style).
 extension MedicationPickerSheetExt on MedicationPickerSheet {
   Future<({String? name})?> show(BuildContext context) =>
-      showSdBottomSheetV2<({String? name})>(
-        context,
-        isScrollControlled: true,
-        builder: (_) => this,
-      );
+      showSDSheet<({String? name})>(context, sheet: this);
 }

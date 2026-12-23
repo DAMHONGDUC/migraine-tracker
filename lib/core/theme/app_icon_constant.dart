@@ -20,7 +20,7 @@ final class AppIconConstant {
   /// The Settings tab.
   static const IconData settings = Symbols.settings_rounded;
 
-  /// A row opens something. Paired with [AppIconSize.small] — it says "tappable" and must never outweigh the glyph naming the row.
+  /// A row opens something. Paired with [SDIconSize.medium] — it says "tappable" and must never outweigh the glyph naming the row.
   static const IconData disclosure = Symbols.chevron_right_rounded;
 
   /// Step back — the calendar's previous month.
@@ -48,6 +48,9 @@ final class AppIconConstant {
 
   /// Add anything: the log button, a new medication, a new reminder.
   static const IconData add = Symbols.add_rounded;
+
+  /// One fewer.
+  static const IconData minus = Symbols.remove_rounded;
 
   /// Logging an attack, where the action needs a shape of its own.
   static const IconData attackLog = Symbols.add_circle_rounded;

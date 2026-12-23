@@ -1,11 +1,11 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:migraine_tracker/core/theme/app_theme.dart';
 import 'package:migraine_tracker/features/attacks/domain/enums/head_region.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/head_gesture_surface.dart';
@@ -16,7 +16,7 @@ import 'package:migraine_tracker/features/attacks/presentation/widgets/head_scen
 import 'package:migraine_tracker/features/attacks/presentation/widgets/head_scene_store.dart';
 import 'package:migraine_tracker/features/attacks/presentation/widgets/head_viewport.dart';
 import 'package:migraine_tracker/l10n/gen/app_localizations.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:system_design/system_design.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 void main() {
@@ -102,33 +102,36 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(393, 852),
         minTextAdapt: true,
-        builder: (BuildContext context, Widget? child) => MaterialApp(
-          builder: (BuildContext context, Widget? child) =>
-              RepaintBoundary(key: previewKey, child: child!),
-          theme: AppTheme.dark,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SafeArea(
-              child: StatefulBuilder(
-                builder: (BuildContext context, StateSetter setState) {
-                  resizePicker = setState;
-                  return Align(
-                    child: SizedBox(
-                      height: pickerHeight,
-                      child: HeadRegionPicker(
-                        selected: selected,
-                        onChanged: (List<HeadRegion> value) =>
-                            setState(() => selected = value),
+        builder: (BuildContext context, Widget? child) {
+          return MaterialApp(
+            builder: (BuildContext context, Widget? child) {
+              return RepaintBoundary(key: previewKey, child: child!);
+            },
+            theme: AppTheme.dark,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SafeArea(
+                child: StatefulBuilder(
+                  builder: (BuildContext context, StateSetter setState) {
+                    resizePicker = setState;
+                    return Align(
+                      child: SizedBox(
+                        height: pickerHeight,
+                        child: HeadRegionPicker(
+                          selected: selected,
+                          onChanged: (List<HeadRegion> value) =>
+                              setState(() => selected = value),
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     await tester.pump(const Duration(seconds: 2));
@@ -147,6 +150,10 @@ void main() {
     // an overlay there sits on the crown, which is a region to be tapped.
     final Rect zoomIn = tester.getRect(find.byTooltip('Zoom in'));
 
+    final Finder segmented = find.byWidgetPredicate(
+      (Widget widget) => widget is SDSegmented,
+    );
+
     expect(
       zoomIn.bottom,
       lessThanOrEqualTo(surfaceRect.top + 0.5),
@@ -154,13 +161,13 @@ void main() {
     );
     expect(
       zoomIn.center.dy,
-      closeTo(tester.getRect(find.byType(SdSegmentedTabsV2)).center.dy, 1),
+      closeTo(tester.getRect(segmented).center.dy, 1),
       reason: 'The controls share the tabs row.',
     );
     // And the tabs gave up the width they were not using rather than the
     // controls being squeezed in on top of a full-width control.
     expect(
-      tester.getRect(find.byType(SdSegmentedTabsV2)).right,
+      tester.getRect(segmented).right,
       lessThan(tester.getRect(find.byTooltip('Rotation speed 100%')).left),
     );
 
@@ -297,12 +304,10 @@ void main() {
     final List<SceneView> views = tester
         .widgetList<SceneView>(find.byType(SceneView))
         .toList();
-    final Node left = HeadModelContract.nodes(
-      views[0].scene!.root,
-    ).firstWhere((Node n) => n.name == 'region_templeL');
-    final Node right = HeadModelContract.nodes(
-      views[1].scene!.root,
-    ).firstWhere((Node n) => n.name == 'region_templeL');
+    final Node left = HeadModelContract.nodes(views[0].scene!.root)
+        .firstWhere((Node n) => n.name == 'region_templeL');
+    final Node right = HeadModelContract.nodes(views[1].scene!.root)
+        .firstWhere((Node n) => n.name == 'region_templeL');
     final PhysicallyBasedMaterial first =
         left.mesh!.primitives.first.material as PhysicallyBasedMaterial;
     final PhysicallyBasedMaterial second =
@@ -318,9 +323,9 @@ void main() {
     }
     final Node duplicate = template.clone();
     duplicate.add(
-      HeadModelContract.nodes(
-        duplicate,
-      ).firstWhere((Node n) => n.name == 'region_templeL').clone(),
+      HeadModelContract.nodes(duplicate)
+          .firstWhere((Node n) => n.name == 'region_templeL')
+          .clone(),
     );
     expect(() => HeadModelContract.validate(duplicate), throwsFormatException);
     final Node unbounded = template.clone()

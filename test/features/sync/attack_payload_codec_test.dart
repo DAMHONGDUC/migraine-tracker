@@ -109,9 +109,9 @@ void main() {
 
   group('payload versions', () {
     test('a newer payload than this build knows is refused', () {
-      final Map<String, dynamic> json =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> json = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       json['v'] = AttackPayloadCodec.schemaVersion + 1;
 
       // Half-reading would overwrite a good local copy with a worse one.
@@ -122,9 +122,9 @@ void main() {
     });
 
     test('an older payload still reads', () {
-      final Map<String, dynamic> json =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> json = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       json['v'] = 0;
 
       // The day the version is bumped, everything already uploaded is a version behind. Refusing it would orphan the user's whole history.
@@ -135,9 +135,9 @@ void main() {
     });
 
     test('an unknown field is ignored rather than fatal', () {
-      final Map<String, dynamic> json =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> json = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       json['fieldFromALaterBuild'] = 'whatever';
 
       // Adding an optional field must not need a version bump, or two builds in the wild could never read each other.
@@ -148,9 +148,9 @@ void main() {
     });
 
     test('a missing version is refused', () {
-      final Map<String, dynamic> json =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> json = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       json.remove('v');
 
       expect(
@@ -162,9 +162,9 @@ void main() {
 
   group('refuses what it cannot faithfully rebuild', () {
     test('a regions list holding no area this build knows', () {
-      final Map<String, dynamic> json =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> json = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       json['regions'] = <String>['sideways'];
 
       // An attack with no location cannot be rebuilt faithfully and the entity forbids it.
@@ -175,9 +175,9 @@ void main() {
     });
 
     test('but one unknown area among known ones is only dropped', () {
-      final Map<String, dynamic> json =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> json = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       json['regions'] = <String>['templeR', 'sideways'];
 
       // A newer build's record: losing one area beats losing the record.
@@ -188,9 +188,9 @@ void main() {
     });
 
     test('a missing required field', () {
-      final Map<String, dynamic> json =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> json = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       json.remove('intensity');
 
       expect(
@@ -210,9 +210,9 @@ void main() {
   group('endedAt', () {
     // It arrived after schemaVersion 1 shipped, and adding an optional field is deliberately not a bump.
     test('a payload written before it existed still decodes', () {
-      final Map<String, dynamic> old =
-          jsonDecode(const AttackPayloadCodec().encode(full()))
-              as Map<String, dynamic>;
+      final Map<String, dynamic> old = jsonDecode(
+        const AttackPayloadCodec().encode(full()),
+      ) as Map<String, dynamic>;
       old.remove('endedAt');
       old.remove('medicationEffect');
 

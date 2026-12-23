@@ -75,11 +75,11 @@ class _HeaderState extends ConsumerState<_Header> {
           );
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: SdContentPaddingV2.horizontal),
+      padding: EdgeInsets.symmetric(horizontal: AppPadding.horizontal),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          SdTextFieldV2(
+          SDTextField(
             controller: _controller,
             focusNode: _focus,
             label: l10n.medicationDetailName,
@@ -87,22 +87,19 @@ class _HeaderState extends ConsumerState<_Header> {
             prefixIcon: AppIconConstant.medication,
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _focus.unfocus(),
-            suffix: SdIconButtonV2(
-              icon: SdIconV2(
-                icon: _editing ? AppIconConstant.confirm : AppIconConstant.edit,
-                size: AppIconSize.medium,
-                color: _editing
-                    ? context.colorScheme.secondary
-                    : context.colorScheme.onSurfaceVariant,
-              ),
-              tooltip: _editing
+            suffix: SDRoundButton(
+              icon: _editing ? AppIconConstant.confirm : AppIconConstant.edit,
+              label: _editing
                   ? l10n.medicationDetailSaveName
                   : l10n.medicationDetailEditName,
-              onPressed: () =>
-                  _editing ? _focus.unfocus() : _focus.requestFocus(),
+              onTap: () => _editing ? _focus.unfocus() : _focus.requestFocus(),
+              iconColor: _editing
+                  ? context.palette.secondary
+                  : context.palette.muted,
             ),
+            capitalize: true,
           ),
-          SizedBox(height: SdSpacingConstant.h8),
+          SizedBox(height: SDSpacingConstant.h8),
           Text(addedLabel, style: AppTextStyle.bodySmall.secondary),
         ],
       ),

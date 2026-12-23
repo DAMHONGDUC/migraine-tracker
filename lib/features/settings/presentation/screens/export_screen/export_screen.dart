@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../../../../core/constants/file_size_utils.dart';
 import '../../../../../core/extensions/context_extensions.dart';
@@ -10,8 +10,12 @@ import '../../../../../core/extensions/doctor_report_strings_l10n.dart';
 import '../../../../../core/extensions/export_kind_label.dart';
 import '../../../../../core/router/app_router.dart';
 import '../../../../../core/theme/app_icon_constant.dart';
-import '../../../../../core/theme/app_icon_size.dart';
+import '../../../../../core/theme/app_padding.dart';
 import '../../../../../core/theme/app_text_style.dart';
+import '../../../../../core/theme/app_theme_context.dart';
+import '../../../../../core/widgets/app_filter_strip.dart';
+import '../../../../../core/widgets/app_header.dart';
+import '../../../../../core/widgets/app_skeleton.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../insights/presentation/widgets/midas_row.dart';
 import '../../../domain/entities/export_date_filter.dart';
@@ -49,7 +53,7 @@ class ExportScreen extends ConsumerWidget {
               ? l10n.doctorReportStrings(DateTime.now())
               : null,
         );
-    if (context.mounted) SdSnackBarUtilsV2.success(context, l10n.exportCreated);
+    if (context.mounted) SDNotice(message: l10n.exportCreated).show(context);
   }
 
   Future<void> _openActions(
@@ -59,16 +63,18 @@ class ExportScreen extends ConsumerWidget {
   ) async {
     final l10n = context.l10n;
     final ExportController controller = ref.read(exportControllerProvider);
-    final ExportAction? action = await ExportActionsSheet(
-      record: record,
-    ).show(context);
+    final ExportAction? action = await ExportActionsSheet(record: record)
+        .show(context);
 
     if (action == null || !context.mounted) return;
 
     // Delete is the one action that works on a missing file — clears a row whose file is gone.
     if (action != ExportAction.delete && !await controller.fileExists(record)) {
       if (context.mounted) {
-        SdSnackBarUtilsV2.error(context, l10n.exportFileMissing);
+        SDNotice(
+          message: l10n.exportFileMissing,
+          kind: SDNoticeKind.error,
+        ).show(context);
       }
       return;
     }
@@ -86,7 +92,7 @@ class ExportScreen extends ConsumerWidget {
         final bool saved = await controller.saveToDevice(record);
         // False means the user dismissed the picker — say nothing.
         if (saved && context.mounted) {
-          SdSnackBarUtilsV2.success(context, l10n.exportSaved);
+          SDNotice(message: l10n.exportSaved).show(context);
         }
       case ExportAction.delete:
         await _confirmDelete(context, controller, record);
@@ -99,30 +105,17 @@ class ExportScreen extends ConsumerWidget {
     ExportRecord record,
   ) async {
     final l10n = context.l10n;
-    final bool? confirmed = await showSdDialogV2<bool>(
-      context,
-      builder: (BuildContext dialogContext) => SdDialogV2(
-        title: l10n.exportDeleteTitle,
-        content: Text(l10n.exportDeleteBody, style: AppTextStyle.bodyMedium),
-        actions: <Widget>[
-          SdButtonV2(
-            variant: SdButtonVariantV2.text,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            label: l10n.commonCancel,
-          ),
-          SdButtonV2(
-            variant: SdButtonVariantV2.destructive,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: l10n.exportDeleteAction,
-          ),
-        ],
-      ),
-    );
+    final bool confirmed = await SDConfirmDialog(
+      title: l10n.exportDeleteTitle,
+      body: l10n.exportDeleteBody,
+      confirmLabel: l10n.exportDeleteAction,
+      cancelLabel: l10n.commonCancel,
+    ).show(context);
 
-    if (confirmed != true) return;
+    if (!confirmed) return;
 
     await controller.delete(record);
-    if (context.mounted) SdSnackBarUtilsV2.success(context, l10n.exportDeleted);
+    if (context.mounted) SDNotice(message: l10n.exportDeleted).show(context);
   }
 
   @override
@@ -132,30 +125,28 @@ class ExportScreen extends ConsumerWidget {
     final bool hasAny =
         ref.watch(exportHistoryProvider).value?.isNotEmpty ?? false;
 
-    return SdCollapsingFilterScaffoldV2(
-      title: Text(l10n.exportTitle, style: AppTextStyle.titleLarge),
-      actions: <Widget>[
-        SdButtonV2(
-          variant: SdButtonVariantV2.primary,
-          label: l10n.exportNewAction,
-          icon: AppIconConstant.share,
-          onPressed: () => _create(context, ref),
-        ),
-        SizedBox(width: SdSpacingConstant.w4),
-      ],
-      filter: hasAny ? const _DateFilterPill() : null,
+    return SDScaffold(
+      header: AppHeader(
+        title: l10n.exportTitle,
+        actions: <Widget>[
+          SDButton(
+            label: l10n.exportNewAction,
+            icon: AppIconConstant.share,
+            onPressed: () => _create(context, ref),
+          ),
+        ],
+        bottom: hasAny ? const AppFilterStrip(child: _DateFilterPill()) : null,
+      ),
       // - pads itself to scroll behind the frosted bar and strip.
       body: ListView(
         padding: EdgeInsets.only(
-          top: hasAny
-              ? SdContentPaddingV2.belowPinnedFilterBar(context)
-              : SdContentPaddingV2.top(context),
-          bottom: SdContentPaddingV2.bottom(context),
+          top: hasAny ? 0 : 0,
+          bottom: AppPadding.bottom(context),
         ),
         children: <Widget>[
           // Above the history: the score is an input to the next report, not one of the files already made.
           const MidasRow(),
-          SizedBox(height: SdContentPaddingV2.sectionGap),
+          SizedBox(height: AppPadding.sectionGap),
           _History(
             onRecordTap: (ExportRecord record) =>
                 _openActions(context, ref, record),

@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:system_design_v2/v2.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:system_design/system_design.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_style.dart';
 import '../extensions/context_extensions.dart';
 import '../permissions/app_permission_types.dart';
 import '../theme/app_icon_constant.dart';
-import '../theme/app_icon_size.dart';
+import '../theme/app_padding.dart';
 
 /// Shown when a permission is permanently denied — explains why the feature needs it and offers a jump to the OS Settings (the only way to re-enable it).
 class PermissionSettingsSheet extends StatelessWidget {
@@ -42,46 +42,45 @@ class PermissionSettingsSheet extends StatelessWidget {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          SdContentPaddingV2.horizontal,
-          SdSpacingConstant.h8,
-          SdContentPaddingV2.horizontal,
-          SdSpacingConstant.h16,
+          AppPadding.horizontal,
+          SDSpacingConstant.h8,
+          AppPadding.horizontal,
+          SDSpacingConstant.h16,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SdIconV2(
-              icon: content.icon,
-              size: AppIconSize.xLarge,
+            SDIcon(
+              content.icon,
+              size: SDIconSize.hero,
               color: AppColors.primary,
             ),
-            SizedBox(height: SdSpacingConstant.h16),
+            SizedBox(height: SDSpacingConstant.h16),
             Text(
               content.title,
               textAlign: TextAlign.center,
               style: AppTextStyle.titleMedium,
             ),
-            SizedBox(height: SdSpacingConstant.h8),
+            SizedBox(height: SDSpacingConstant.h8),
             Text(
               content.body,
               textAlign: TextAlign.center,
               style: AppTextStyle.bodyMedium.secondary,
             ),
-            SizedBox(height: SdSpacingConstant.h24),
-            SdButtonV2(
-              variant: SdButtonVariantV2.primary,
+            SizedBox(height: SDSpacingConstant.h24),
+            SDButton(
+              label: l10n.permissionOpenSettings,
               onPressed: () async {
                 Navigator.of(context).pop();
                 await onOpenSettings();
               },
-              label: l10n.permissionOpenSettings,
             ),
-            SizedBox(height: SdSpacingConstant.h8),
-            SdButtonV2(
-              variant: SdButtonVariantV2.text,
-              onPressed: () => Navigator.of(context).pop(),
+            SizedBox(height: SDSpacingConstant.h8),
+            SDButton(
               label: l10n.permissionNotNow,
+              variant: SDButtonVariant.secondary,
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         ),
@@ -93,5 +92,5 @@ class PermissionSettingsSheet extends StatelessWidget {
 /// Presents [PermissionSettingsSheet] as a bottom sheet.
 extension PermissionSettingsSheetExt on PermissionSettingsSheet {
   Future<void> show(BuildContext context) =>
-      showSdBottomSheetV2<void>(context, builder: (_) => this);
+      showSDSheet<void>(context, sheet: this);
 }

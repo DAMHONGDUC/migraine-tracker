@@ -283,27 +283,30 @@ void main() {
       expect(await attacks.getAll(), hasLength(1));
     });
 
-    test('a server that never answers ends the wipe, it does not hang', () async {
-      final db = AppDatabase(NativeDatabase.memory());
-      addTearDown(db.close);
-      final attacks = DriftAttackRepository(db);
-      final remote = FakeRemoteSyncRepository()..hangOnDeleteAll = true;
+    test(
+      'a server that never answers ends the wipe, it does not hang',
+      () async {
+        final db = AppDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final attacks = DriftAttackRepository(db);
+        final remote = FakeRemoteSyncRepository()..hangOnDeleteAll = true;
 
-      await attacks.insert(anAttack());
+        await attacks.insert(anAttack());
 
-      await expectLater(
-        wipeFor(
-          db,
-          auth: FakeAuthRepository(signedIn: true),
-          remote: remote,
-          remoteTimeout: const Duration(milliseconds: 20),
-        ).wipeAll(),
-        throwsA(isA<TimeoutException>()),
-      );
+        await expectLater(
+          wipeFor(
+            db,
+            auth: FakeAuthRepository(signedIn: true),
+            remote: remote,
+            remoteTimeout: const Duration(milliseconds: 20),
+          ).wipeAll(),
+          throwsA(isA<TimeoutException>()),
+        );
 
-      // A Firestore write settles only on a server ack, so without the timeout this await never returned and the dev tiles span forever with no error.
-      expect(await attacks.getAll(), hasLength(1));
-    });
+        // A Firestore write settles only on a server ack, so without the timeout this await never returned and the dev tiles span forever with no error.
+        expect(await attacks.getAll(), hasLength(1));
+      },
+    );
 
     test('gives up the push token, or alerts keep arriving', () async {
       final db = AppDatabase(NativeDatabase.memory());

@@ -2,16 +2,9 @@ part of 'history_screen.dart';
 
 /// Chart mode — same filtered data as the list, and the same summary above it.
 class _ChartView extends ConsumerWidget {
-  const _ChartView({
-    required this.attacks,
-    required this.topInset,
-    required this.bottomInset,
-  });
+  const _ChartView({required this.attacks, required this.bottomInset});
 
   final List<Attack> attacks;
-
-  /// Clears the app bar and the pinned filter strip. Whichever sliver comes first carries it; the ones under it start flush.
-  final double topInset;
 
   final double bottomInset;
 
@@ -26,10 +19,10 @@ class _ChartView extends ConsumerWidget {
         if (hasSummary)
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              topInset,
-              SdContentPaddingV2.horizontal,
-              SdContentPaddingV2.listItemGap,
+              AppPadding.horizontal,
+              0,
+              AppPadding.horizontal,
+              AppPadding.listItemGap,
             ),
             sliver: SliverToBoxAdapter(
               child: ActiveFilterSummary(
@@ -41,20 +34,18 @@ class _ChartView extends ConsumerWidget {
         if (attacks.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Padding(
-              padding: EdgeInsets.only(top: hasSummary ? 0 : topInset),
-              child: SdEmptyStateV2(
-                icon: AppIconConstant.filter,
-                message: context.l10n.historyEmptyFiltered,
-              ),
+            child: SDEmptyState(
+              icon: AppIconConstant.filter,
+              title: context.l10n.historyEmptyFiltered,
+              kind: SDEmptyKind.page,
             ),
           )
         else
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
-              SdContentPaddingV2.horizontal,
-              hasSummary ? 0 : topInset,
-              SdContentPaddingV2.horizontal,
+              AppPadding.horizontal,
+              0,
+              AppPadding.horizontal,
               bottomInset,
             ),
             sliver: SliverToBoxAdapter(child: _Charts(attacks: attacks)),

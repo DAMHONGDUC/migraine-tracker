@@ -21,6 +21,6 @@ final class _ReminderSnack {
         ? l10n.remindersScheduledTomorrow(time)
         : l10n.remindersScheduledToday(time);
 
-    SdSnackBarUtilsV2.success(context, message);
+    SDNotice(message: message).show(context);
   }
 }

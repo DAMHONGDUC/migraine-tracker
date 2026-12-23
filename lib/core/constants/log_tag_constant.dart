@@ -1,4 +1,4 @@
-/// Every flow name `SdLogger` prints, in one place.
+/// Every flow name `SDLogger` prints, in one place.
 final class LogTagConstant {
   /// App-wide wiring: the root widget's listeners, not a user flow.
   static const String app = 'App';
@@ -12,7 +12,7 @@ final class LogTagConstant {
   /// `SecureStore` itself — the Keychain, not a user flow.
   static const String storage = 'Storage';
 
-  /// `SdFreshInstall`: what this launch turned out to be, and the wipe when it
+  /// `SDFreshInstall`: what this launch turned out to be, and the wipe when it
   /// is a reinstall or a build pointed at another environment.
   static const String freshInstall = 'Fresh Install';
 

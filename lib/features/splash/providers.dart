@@ -13,7 +13,7 @@ import 'presentation/controllers/splash_controller.dart';
 /// Widget tests override it with a resolved value: no other build shares a
 /// test process's sandbox, and a pending check would hold back every tree they
 /// pump.
-final freshInstallProvider = FutureProvider<SdFreshInstallOutcome>(
+final freshInstallProvider = FutureProvider<SDFreshInstallOutcome>(
   AppFreshInstall.run,
 );
 
