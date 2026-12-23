@@ -49,7 +49,7 @@ final class AppPadding {
   static EdgeInsets screen(BuildContext context, {bool floatingNav = false}) =>
       EdgeInsets.fromLTRB(
         horizontal,
-        0,
+        SDSpacingConstant.h8,
         horizontal,
         bottom(context, floatingNav: floatingNav),
       );

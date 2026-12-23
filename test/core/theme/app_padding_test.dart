@@ -63,7 +63,7 @@ void main() {
   testWidgets('a detail screen rests on the home indicator', (tester) async {
     final EdgeInsets insets = await readAt(tester, AppPadding.screen);
 
-    expect(insets, const EdgeInsets.fromLTRB(20, 0, 20, 34));
+    expect(insets, const EdgeInsets.fromLTRB(20, 8, 20, 34));
   });
 
   testWidgets('without a home indicator the last row keeps off the edge', (

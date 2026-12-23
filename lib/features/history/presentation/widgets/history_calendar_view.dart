@@ -127,6 +127,14 @@ class HistoryCalendarView extends HookWidget {
                       size: SDIconSize.large,
                     ),
                   ),
+                  daysOfWeekStyle: DaysOfWeekStyle(
+                    weekdayStyle: AppTextStyle.bodySmall.copyWith(
+                      color: context.palette.muted,
+                    ),
+                    weekendStyle: AppTextStyle.bodySmall.copyWith(
+                      color: context.palette.muted,
+                    ),
+                  ),
                   calendarStyle: CalendarStyle(
                     outsideDaysVisible: false,
                     defaultTextStyle: AppTextStyle.bodyMedium,
